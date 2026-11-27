@@ -10,7 +10,7 @@ export type UbigeoNames = { departamento: string; provincia: string; distrito: s
 
 // Las listas casi nunca cambian: se piden una vez por visita (el servidor también las guarda en caché).
 const lists = new Map<string, Promise<SelectItem[]>>();
-function load(path: string): Promise<SelectItem[]> {
+export function loadUbigeoList(path: string): Promise<SelectItem[]> {
   let promise = lists.get(path);
   if (!promise) {
     promise = api<SelectItem[]>(path).catch((err) => {
@@ -41,7 +41,7 @@ export function UbigeoSelect({ value, onChange, onUnavailable }: {
   useEffect(() => {
     for (const path of [depPath, provPath, distPath]) {
       if (!path) continue;
-      load(path)
+      loadUbigeoList(path)
         .then((items) => {
           if (path === depPath && items.length === 0) onUnavailable();
           setData((d) => (d[path] === items ? d : { ...d, [path]: items }));
@@ -61,7 +61,7 @@ export function UbigeoSelect({ value, onChange, onUnavailable }: {
   function pickDep(dep: string) {
     // Si el departamento tiene una sola provincia (Callao), se elige sola.
     emit({ dep, prov: "", dist: "" }, [], []);
-    load(`/ubigeo/departamentos/${dep}/provincias/`)
+    loadUbigeoList(`/ubigeo/departamentos/${dep}/provincias/`)
       .then((items) => items.length === 1 && emit({ dep, prov: items[0].codigo, dist: "" }, items, []))
       .catch(() => undefined);
   }

@@ -24,6 +24,29 @@ export type AdminVariant = {
   stock_disponible: number;
   stock_reservado: number;
   libre: number;
+  peso_g: number | null;
+  largo_cm: string | null;
+  ancho_cm: string | null;
+  alto_cm: string | null;
+};
+
+export type ShippingRate = {
+  id: number;
+  nombre: string;
+  metodo: "delivery_lima" | "recojo" | "courier_provincia";
+  alcance: string;
+  alcance_nombre: string;
+  courier: string;
+  costo: string;
+  peso_base_kg: string;
+  costo_kg_adicional: string;
+  plazo_dias: number | null;
+  envio_gratis_desde: string | null;
+  instrucciones: string;
+  cobertura: string;
+  activa: boolean;
+  orden: number;
+  usada: boolean;
 };
 
 export type AdminImage = { id: number; url: string; alt: string; orden: number };
@@ -71,6 +94,8 @@ export type AdminOrder = {
   metodo_entrega: string;
   cliente: { nombre: string; telefono: string; email: string };
   direccion: Record<string, string>;
+  ubigeo?: string;
+  envio?: { tarifa?: string; courier?: string; plazo_dias?: number | null; peso_kg?: string; peso_estimado?: boolean };
   notas: string;
   items: { nombre: string; sku: string; precio: string; cantidad: number }[];
   historial: { estado: string; nota: string; fecha: string; usuario: string | null }[];

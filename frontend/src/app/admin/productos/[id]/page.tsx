@@ -26,6 +26,8 @@ export default function EditProduct() {
   const [busy, setBusy] = useState(false);
   const [adjust, setAdjust] = useState<{ v: AdminVariant; tipo: "entrada" | "ajuste"; cantidad: string; motivo: string } | null>(null);
   const [newVariant, setNewVariant] = useState("");
+  // Peso y medidas del paquete: sirven para cotizar el envío (peso facturable).
+  const [sizes, setSizes] = useState<{ v: AdminVariant; peso_g: string; largo_cm: string; ancho_cm: string; alto_cm: string } | null>(null);
 
   const load = useCallback(async () => {
     const data = await api<AdminProduct>(`/admin/products/${id}/`);
@@ -109,14 +111,35 @@ export default function EditProduct() {
                 <div>
                   <p className={`font-medium ${v.activo ? "" : "text-umber line-through"}`}>{v.nombre}</p>
                   <p className="text-xs text-umber">{v.sku} · en Lima {v.stock_disponible} · reservadas {v.stock_reservado} · libres <strong className="text-ink">{v.libre}</strong></p>
+                  <p className="text-xs text-umber">{v.peso_g ? `${v.peso_g} g` : "Sin peso (se usa el de Ajustes)"}{v.largo_cm && v.ancho_cm && v.alto_cm ? ` · ${Number(v.largo_cm)} × ${Number(v.ancho_cm)} × ${Number(v.alto_cm)} cm` : ""}</p>
                 </div>
                 {can("catalog.change_productvariant") && (
                   <div className="flex shrink-0 gap-2">
                     <button disabled={busy} onClick={() => setAdjust({ v, tipo: "entrada", cantidad: "1", motivo: "" })} className="min-h-11 border border-ink px-3 text-xs uppercase tracking-widest">Stock</button>
+                    <button disabled={busy} onClick={() => setSizes({ v, peso_g: v.peso_g ? String(v.peso_g) : "", largo_cm: v.largo_cm ?? "", ancho_cm: v.ancho_cm ?? "", alto_cm: v.alto_cm ?? "" })} className="min-h-11 px-2 text-xs uppercase tracking-widest text-umber underline underline-offset-4">Medidas</button>
                     <button disabled={busy} onClick={() => run(() => api(`/admin/variants/${v.id}/`, { method: "PATCH", json: { activo: !v.activo } }), v.activo ? "Variante desactivada." : "Variante activada.")} className="min-h-11 px-2 text-xs uppercase tracking-widest text-umber underline underline-offset-4">{v.activo ? "Ocultar" : "Mostrar"}</button>
                   </div>
                 )}
               </div>
+              {sizes?.v.id === v.id && (
+                <form className="mt-3 space-y-3 bg-paper p-3" onSubmit={(e) => {
+                  e.preventDefault();
+                  const n = (x: string) => (x.trim() === "" ? null : x.replace(",", "."));
+                  void run(async () => {
+                    await api(`/admin/variants/${v.id}/`, { method: "PATCH", json: { peso_g: sizes.peso_g ? Number(sizes.peso_g) : null, largo_cm: n(sizes.largo_cm), ancho_cm: n(sizes.ancho_cm), alto_cm: n(sizes.alto_cm) } });
+                    setSizes(null);
+                  }, "Medidas guardadas.");
+                }}>
+                  <p className="text-xs text-umber">Del producto ya empacado. Con las medidas se calcula el peso volumétrico; el courier cobra el mayor.</p>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <div><label className={labelClass} htmlFor="sz-peso">Peso (g)</label><input id="sz-peso" inputMode="numeric" value={sizes.peso_g} onChange={(e) => setSizes({ ...sizes, peso_g: e.target.value.replace(/\D/g, "") })} className={inputClass} /></div>
+                    <div><label className={labelClass} htmlFor="sz-largo">Largo (cm)</label><input id="sz-largo" inputMode="decimal" value={sizes.largo_cm} onChange={(e) => setSizes({ ...sizes, largo_cm: e.target.value.replace(/[^\d.,]/g, "") })} className={inputClass} /></div>
+                    <div><label className={labelClass} htmlFor="sz-ancho">Ancho (cm)</label><input id="sz-ancho" inputMode="decimal" value={sizes.ancho_cm} onChange={(e) => setSizes({ ...sizes, ancho_cm: e.target.value.replace(/[^\d.,]/g, "") })} className={inputClass} /></div>
+                    <div><label className={labelClass} htmlFor="sz-alto">Alto (cm)</label><input id="sz-alto" inputMode="decimal" value={sizes.alto_cm} onChange={(e) => setSizes({ ...sizes, alto_cm: e.target.value.replace(/[^\d.,]/g, "") })} className={inputClass} /></div>
+                  </div>
+                  <div className="flex gap-2"><button disabled={busy} className="min-h-12 flex-1 bg-ink text-xs font-medium uppercase tracking-[0.16em] text-white">Guardar medidas</button><button type="button" onClick={() => setSizes(null)} className="min-h-12 px-4 text-xs uppercase tracking-widest text-umber">Cancelar</button></div>
+                </form>
+              )}
               {adjust?.v.id === v.id && (
                 <form className="mt-3 space-y-3 bg-paper p-3" onSubmit={(e) => { e.preventDefault(); void run(async () => { await api(`/admin/variants/${v.id}/adjust-stock/`, { json: { tipo: adjust.tipo, cantidad: Number(adjust.cantidad), motivo: adjust.motivo } }); setAdjust(null); }, "Stock actualizado."); }}>
                   <div className="grid grid-cols-2 gap-2">

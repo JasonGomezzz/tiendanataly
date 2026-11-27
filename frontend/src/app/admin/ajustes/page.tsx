@@ -18,6 +18,8 @@ const FIELDS: { key: string; label: string; hint?: string; group: string }[] = [
   { key: "ruc", label: "RUC (si tiene)", group: "Tienda" },
   { key: "punto_recojo_nombre", label: "Nombre del punto de recojo", hint: "Ej: Parque Kennedy, Miraflores", group: "Recojo" },
   { key: "punto_recojo_direccion", label: "Dirección del punto de recojo", hint: "Tal como la buscarías en Google Maps. Con ella la clienta ve el mapa.", group: "Recojo" },
+  { key: "divisor_volumetrico", label: "Divisor volumétrico (cm³ por kg)", hint: "El de tu courier; casi siempre 5000. Peso volumétrico = largo × ancho × alto ÷ divisor. Las tarifas se editan en Envíos.", group: "Envíos" },
+  { key: "peso_default_g", label: "Peso por defecto de un producto (g)", hint: "Se usa al cotizar si una variante no tiene su peso cargado.", group: "Envíos" },
   { key: "yape_numero", label: "Número de Yape", group: "Pagos" },
   { key: "yape_titular", label: "Titular de Yape", group: "Pagos" },
   { key: "plin_numero", label: "Número de Plin", group: "Pagos" },
