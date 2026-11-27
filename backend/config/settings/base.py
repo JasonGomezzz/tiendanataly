@@ -3,6 +3,8 @@ from pathlib import Path
 
 import environ
 
+from config.database import database_settings
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 env = environ.Env()
@@ -80,17 +82,9 @@ TEMPLATES = [
     },
 ]
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": env("POSTGRES_DB", default="tiendanataly"),
-        "USER": env("POSTGRES_USER", default="tiendanataly"),
-        "PASSWORD": env("POSTGRES_PASSWORD", default=""),
-        "HOST": env("POSTGRES_HOST", default="db"),
-        "PORT": env("POSTGRES_PORT", default="5432"),
-        "CONN_MAX_AGE": 60,
-    }
-}
+# Sin DATABASE_URL: el Postgres del compose (POSTGRES_*), como siempre. Con DATABASE_URL: base externa
+# (Supabase) con SSL obligatorio y modo del pooler en DATABASE_POOL_MODE. Detalle en config/database.py.
+DATABASES = {"default": database_settings(env)}
 
 REDIS_URL = env("REDIS_URL", default="redis://redis:6379/0")
 CACHES = {

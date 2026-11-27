@@ -1,7 +1,8 @@
+from config.database import assert_ssl
 from config.observability import init_sentry
 
 from .base import *  # noqa: F401,F403
-from .base import env
+from .base import DATABASES, env
 
 DEBUG = False
 
@@ -15,6 +16,10 @@ SECURE_REDIRECT_EXEMPT = [r"^media/", r"^health/"]
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 ADMIN_REQUIRE_2FA = True
+
+# Base externa (DATABASE_URL, p. ej. Supabase): sin SSL la app no arranca.
+if env("DATABASE_URL", default=""):
+    assert_ssl(DATABASES["default"])
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 
