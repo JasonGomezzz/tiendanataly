@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { Honeypot, useAntispam } from "@/components/Antispam";
 import { btnPrimary, inputClass, labelClass } from "@/components/ui";
 import { api, ApiError, messageFrom } from "@/lib/client";
 
@@ -15,9 +16,12 @@ function Form() {
   const [state, setState] = useState<"idle" | "sent" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const antispam = useAntispam();
+  const confirming = Boolean(uid && token);
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const spam = antispam.fields(e.currentTarget);
     setBusy(true);
     setError(null);
     try {
@@ -25,11 +29,12 @@ function Form() {
         await api("/auth/password/reset/confirm/", { json: { uid, token, password } });
         setState("done");
       } else {
-        await api("/auth/password/reset/", { json: { email } });
+        await api("/auth/password/reset/", { json: { email, ...spam } });
         setState("sent");
       }
     } catch (err) {
       setError(err instanceof ApiError ? messageFrom(err.data) : "No pudimos completar la solicitud.");
+      antispam.reset();
     } finally {
       setBusy(false);
     }
@@ -45,8 +50,10 @@ function Form() {
       ) : (
         <div><label htmlFor="e" className={labelClass}>Tu correo</label><input id="e" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} /></div>
       )}
+      {!confirming && <Honeypot />}
+      {!confirming && antispam.widget}
       {error && <p role="alert" className="text-sm text-rose-text">{error}</p>}
-      <button disabled={busy} className={btnPrimary}>{busy ? "Un momento…" : uid && token ? "Guardar contraseña" : "Enviar enlace"}</button>
+      <button disabled={busy || (!confirming && !antispam.ready)} className={btnPrimary}>{busy ? "Un momento…" : uid && token ? "Guardar contraseña" : "Enviar enlace"}</button>
     </form>
   );
 }

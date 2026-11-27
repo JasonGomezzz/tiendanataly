@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AddressSuggest } from "@/components/AddressSuggest";
+import { Honeypot, useAntispam } from "@/components/Antispam";
 import { useCart } from "@/components/CartProvider";
 import { MapaRecojo } from "@/components/MapaRecojo";
 import { btnPrimary, inputClass, labelClass } from "@/components/ui";
@@ -25,6 +26,7 @@ export default function CheckoutPage() {
   const [marketing, setMarketing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const antispam = useAntispam();
 
   useEffect(() => {
     api<Zone[]>("/shipping/zones/").then((z) => {
@@ -50,6 +52,7 @@ export default function CheckoutPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!zone) return;
+    const spam = antispam.fields(e.currentTarget as HTMLFormElement);
     setBusy(true);
     setError(null);
     try {
@@ -58,12 +61,14 @@ export default function CheckoutPage() {
           nombre: form.nombre, telefono: form.telefono, email: form.email, metodo_entrega: zone.metodo, zona_id: zone.id, notas: form.notas,
           direccion: needsAddress ? { departamento: form.departamento, provincia: form.provincia, distrito: form.distrito, direccion: form.direccion, referencia: form.referencia } : undefined,
           acepta_privacidad: privacy, acepta_terminos: terms, acepta_marketing: marketing,
+          ...spam,
         },
       });
       await refresh();
       router.push(`/pedido/${order.token}`);
     } catch (err) {
       setError(err instanceof ApiError ? messageFrom(err.data) : "No pudimos crear tu pedido. Inténtalo de nuevo.");
+      antispam.reset();
       if (err instanceof ApiError && err.status === 409) await refresh();
       window.scrollTo({ top: 0, behavior: "smooth" });
       setBusy(false);
@@ -81,6 +86,7 @@ export default function CheckoutPage() {
 
   return (
     <form onSubmit={submit} className="mx-auto grid max-w-6xl gap-12 px-4 py-10 sm:px-8 lg:grid-cols-[1fr_380px]">
+      <Honeypot />
       <div className="space-y-10">
         <h1 className="font-serif text-4xl sm:text-5xl">Finalizar compra</h1>
         {error && <p role="alert" className="border border-rose bg-blush px-4 py-3 text-sm text-umber-dark">{error}</p>}
@@ -160,7 +166,8 @@ export default function CheckoutPage() {
           <div className="flex justify-between"><dt>Envío</dt><dd>{zone ? (shipping === 0 ? "Gratis" : money(shipping)) : "—"}</dd></div>
           <div className="flex justify-between border-t border-stone/40 pt-3 text-base font-medium"><dt>Total</dt><dd>{money(total)}</dd></div>
         </dl>
-        <button disabled={busy || blocked || !zone || !privacy || !terms} className={`${btnPrimary} mt-6`}>{busy ? "Creando pedido…" : "Confirmar pedido"}</button>
+        {antispam.widget && <div className="mt-6">{antispam.widget}</div>}
+        <button disabled={busy || blocked || !zone || !privacy || !terms || !antispam.ready} className={`${btnPrimary} mt-6`}>{busy ? "Creando pedido…" : "Confirmar pedido"}</button>
         <p className="mt-3 text-center text-xs text-umber">El total final lo confirma el sistema al crear tu pedido.</p>
       </aside>
     </form>

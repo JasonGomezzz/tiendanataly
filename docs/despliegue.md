@@ -80,6 +80,16 @@ En `/admin` → Ajustes: WhatsApp, Yape/Plin, tipo de cambio, margen y comisión
   docker run --rm -v "$PWD/infra:/etc/caddy" -e SITE_ADDRESS=tu-dominio.pe -e SITE_WWW_ADDRESS=www.tu-dominio.pe caddy:2 caddy validate --config /etc/caddy/Caddyfile
   ```
 
+### Antispam de formularios (honeypot y Cloudflare Turnstile)
+
+Checkout, registro, recuperar contraseña, subir comprobante y Libro de Reclamaciones tienen, además del límite de envíos por IP:
+
+- **Honeypot (siempre activo):** un campo oculto (`sitio_web`) que las personas no ven. Si llega lleno, Django responde como si todo hubiera salido bien, pero no crea nada (ni pedido, ni cuenta, ni correo, ni pago, ni hoja) y deja una línea en el log con la ruta, sin datos del formulario.
+- **Turnstile (opcional, gratis):** en el panel de Cloudflare → *Turnstile* → *Add widget*, con el dominio de la tienda (y el de staging) y modo *Managed*. Copia la llave pública a `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y la secreta a `TURNSTILE_SECRET_KEY` en `.env.prod`, y vuelve a compilar (`up -d --build`): la pública se fija al compilar la tienda y la CSP solo permite `challenges.cloudflare.com` si existe. Van **las dos o ninguna**; sin llaves no se pide nada ni se carga ningún script de terceros.
+- Django valida cada token con Cloudflare (`siteverify`) enviando solo la llave secreta y el token: **ni la IP ni datos del formulario**. Espera como máximo `TURNSTILE_TIMEOUT` segundos (5 por defecto).
+- **Decisión: si Cloudflare no responde, falla abierto.** Ante una caída, un tiempo agotado o una llave secreta mal puesta, el formulario pasa y queda un aviso en el log (error si es la llave, visible en Sentry): una caída ajena no debe frenar las ventas, y el honeypot y los límites por IP siguen activos. Un token ausente, falso, vencido o ya usado siempre se rechaza con «No pudimos comprobar que eres una persona…».
+- Para probar en local sin cuenta, Cloudflare publica llaves de prueba que funcionan en `localhost`: pública `1x00000000000000000000AA` con secreta `1x0000000000000000000000000000000AA` (siempre pasa) o `2x0000000000000000000000000000000AA` (siempre falla).
+
 ## 3. Actualizar
 
 ```bash

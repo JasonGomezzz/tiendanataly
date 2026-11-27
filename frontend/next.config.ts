@@ -27,13 +27,29 @@ const csp = [
   .map(withoutCulqi)
   .join("; ");
 
+/** Suma un origen a directivas de la CSP base (para bloques opcionales que no tocan la lista de arriba). */
+function allowOrigin(policy: string, directives: string[], origin: string) {
+  const parts = policy.split("; ");
+  for (const name of directives) {
+    const i = parts.findIndex((p) => p.split(" ")[0] === name);
+    if (i >= 0) parts[i] = `${parts[i]} ${origin}`;
+    else parts.push(`${name} 'self' ${origin}`);
+  }
+  return parts.join("; ");
+}
+
+// Antispam con Cloudflare Turnstile (script e iframe): solo si hay llave pública. Sin llave la CSP no cambia.
+const cspWithTurnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  ? allowOrigin(csp, ["script-src", "frame-src"], "https://challenges.cloudflare.com")
+  : csp;
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" },
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
-  ...(isProd ? [{ key: "Content-Security-Policy", value: csp }] : []),
+  ...(isProd ? [{ key: "Content-Security-Policy", value: cspWithTurnstile }] : []),
 ];
 
 const nextConfig: NextConfig = {
