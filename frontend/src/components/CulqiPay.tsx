@@ -23,7 +23,11 @@ declare global {
 // Script oficial de Culqi Checkout v4 (la documentación avisa que se reemplazará por Checkout Custom: ver docs/pagos-culqi.md).
 const SCRIPT = "https://checkout.culqi.com/js/v4";
 
-/** Pago con tarjeta: el navegador habla con Culqi y solo el token llega a nuestro servidor (SAQ-A). */
+/**
+ * Pago con tarjeta: el navegador habla con Culqi y solo el token llega a nuestro servidor (SAQ-A).
+ * EN PAUSA desde el 27 nov 2026 (para después del lanzamiento): solo aparece si el backend ofrece Culqi
+ * (CULQI_ENABLED) y el build trae NEXT_PUBLIC_CARD_PAYMENTS=true para la CSP. Ver docs/pagos-culqi.md.
+ */
 export function CulqiPay({ token, publicKey, amount, storeName }: { token: string; publicKey: string; amount: string; storeName: string }) {
   const router = useRouter();
   const key = useRef(crypto.randomUUID());

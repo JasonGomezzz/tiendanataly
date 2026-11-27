@@ -1,7 +1,48 @@
 # Pagos con Culqi y avisos con n8n
 
-El lanzamiento usa **Yape/Plin manual** (`PAYMENTS_PROVIDER=manual_yape_plin`). Culqi se activa con el feature flag
-`PAYMENTS_PROVIDER=culqi` **y** llaves configuradas; si falta alguna, la tienda sigue ofreciendo Yape/Plin manual.
+> **EN PAUSA (decisión del 27 nov 2026).** Por ahora la tienda cobra solo con **Yape, Plin y transferencia
+> (BCP, Interbank)**: la clienta sube su comprobante y la administradora lo aprueba en `/admin` → Pedidos.
+> Culqi se retoma después del lanzamiento. Su código y sus tests se conservan, pero queda apagado y oculto.
+
+## Qué hace la pausa
+
+- `CULQI_ENABLED=false` (valor por defecto): la configuración pública nunca devuelve `payments_provider: "culqi"` ni la
+  llave pública, así que la tienda no muestra tarjeta en ningún lado. Los endpoints de Culqi (cobro, orden de pago y
+  webhook) responden **404**, como si no existieran. Todo esto aplica **aunque** lleguen `PAYMENTS_PROVIDER=culqi` y llaves.
+- La app arranca igual y avisa con dos *system checks* (salen en `python manage.py check` y en el log del backend al
+  correr `migrate` al arrancar):
+  - `payments.W001`: `PAYMENTS_PROVIDER=culqi` con `CULQI_ENABLED` apagado.
+  - `payments.W002`: `CULQI_ENABLED` encendido sin `CULQI_PUBLIC_KEY` y `CULQI_SECRET_KEY`.
+- Frontend: los dominios de Culqi solo entran a la CSP si el build se hace con `NEXT_PUBLIC_CARD_PAYMENTS=true`
+  (argumento de build en `frontend/Dockerfile.prod` y `docker-compose.prod.yml`; por defecto `false`).
+- Los tests de Culqi (`backend/tests/test_culqi_and_preorder.py`) encienden el interruptor y siguen corriendo; los de
+  la pausa están en `test_culqi_en_pausa.py`.
+
+¿Por qué un interruptor aparte y no solo `PAYMENTS_PROVIDER`? Porque un `.env.prod` viejo con `PAYMENTS_PROVIDER=culqi`
+y llaves de prueba encendería la tarjeta sin querer. Con `CULQI_ENABLED` encenderla es una decisión explícita, y si los
+dos valores no cuadran el backend lo avisa al arrancar.
+
+## Cómo reactivarlo (después del lanzamiento)
+
+1. Cuenta de Culqi a nombre de la dueña, aprobada, y los puntos **no verificados** de abajo validados en sandbox.
+2. En `.env.prod`: `CULQI_ENABLED=true`, `PAYMENTS_PROVIDER=culqi`, `CULQI_PUBLIC_KEY`, `CULQI_SECRET_KEY` y
+   `CULQI_WEBHOOK_SECRET` (y `CULQI_WEBHOOK_BASIC_USER`/`_PASSWORD` si activas autenticación en el webhook).
+3. En el mismo `.env.prod`: `NEXT_PUBLIC_CARD_PAYMENTS=true` y **recompilar el frontend**, porque la CSP se fija al compilar:
+   `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build frontend backend`.
+   Los dos interruptores van juntos: sin el del frontend, el navegador bloquea el script de Culqi.
+4. `docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend python manage.py check` sin avisos `payments.W00x`, y
+   `/api/v1/store-settings/public/` devuelve `"payments_provider": "culqi"`.
+5. Registrar el webhook (ver abajo) y probar un cargo, un rechazo y un reintento.
+6. Actualizar los textos: en términos, quitar «por ahora no aceptamos pagos con tarjeta» y agregar la tarjeta a los
+   medios de pago; en privacidad, decir que el pago con tarjeta lo procesa Culqi y que nunca recibimos ni guardamos los
+   datos de la tarjeta. Configurar la comisión real en `/admin` → Ajustes y recalcular precios.
+
+Para volver a pausarlo basta `CULQI_ENABLED=false` (y `NEXT_PUBLIC_CARD_PAYMENTS=false` en el siguiente build).
+
+## Cómo funciona cuando está activo
+
+Culqi se ofrece solo con `CULQI_ENABLED=true`, `PAYMENTS_PROVIDER=culqi` **y** ambas llaves configuradas; si falta
+algo, la tienda sigue ofreciendo Yape, Plin y transferencia.
 
 ## Qué se verificó en la documentación oficial de Culqi
 
@@ -25,7 +66,7 @@ La documentación técnica de la API no cargó en el entorno de desarrollo, por 
 5. Estados de orden (`paid`, `expired`…) y si `data` llega como texto JSON u objeto (se aceptan ambos).
 
 Todo está concentrado en `backend/apps/payments/providers/culqi_client.py`, `culqi.py` y `webhooks.py`. Cómo validarlo:
-1. Poner `PAYMENTS_PROVIDER=culqi` y las llaves `sk_test_`/`pk_test_` en `.env`.
+1. Poner `CULQI_ENABLED=true`, `PAYMENTS_PROVIDER=culqi` y las llaves `sk_test_`/`pk_test_` en `.env`.
 2. Hacer un pedido y pagar con la tarjeta de prueba; verificar que el pedido pase a `PAGADO`.
 3. Probar tarjeta con error de fondos y confirmar que el pedido queda pendiente.
 4. Registrar el webhook (ver abajo) y revisar `Eventos de pago` en el admin.
@@ -49,7 +90,7 @@ Aproximadamente 3.3 % a 4.2 % + IGV según tarjeta y pasarela (confirmar con el 
 
 ## Pedidos por encargo
 
-`Product.tipo_venta = por_encargo`: el checkout cobra el **adelanto** (`% de adelanto` en la configuración) y guarda el saldo. El pedido pasa a `PAGADO` con el adelanto. Cuando llega a Lima (`EN_LIMA`) la clienta ve "Falta pagar tu saldo" en su seguimiento y paga el resto (Yape/Plin o tarjeta). No se mezclan productos en stock con productos por encargo en un mismo pedido.
+`Product.tipo_venta = por_encargo`: el checkout cobra el **adelanto** (`% de adelanto` en la configuración) y guarda el saldo. El pedido pasa a `PAGADO` con el adelanto. Cuando llega a Lima (`EN_LIMA`) la clienta ve "Falta pagar tu saldo" en su seguimiento y paga el resto (Yape, Plin o transferencia; tarjeta solo cuando Culqi esté activo). No se mezclan productos en stock con productos por encargo en un mismo pedido.
 
 ## Avisos por WhatsApp con n8n
 
@@ -59,6 +100,6 @@ Cada cambio importante escribe un evento en la tabla `WebhookOutbox` (patrón ou
 |---|---|---|
 | `order.created` | se crea un pedido | `pedido`, `token`, `total`, `tipo_venta` |
 | `order.status_changed` | cambia el estado | `pedido`, `token`, `anterior`, `nuevo`, `cliente`, `telefono`, `total`, `tipo_venta`, `saldo_pendiente` |
-| `payment.proof_uploaded` | la clienta sube un comprobante Yape/Plin | `pedido`, `pago`, `monto` |
+| `payment.proof_uploaded` | la clienta sube un comprobante de Yape, Plin o transferencia | `pedido`, `pago`, `monto` |
 
 Flujo sugerido en n8n: Webhook → verificar HMAC → Switch por `evento` → enviar WhatsApp (Cloud API de Meta o proveedor) con el enlace `https://TU-DOMINIO/pedido/<token>`. Mientras `N8N_WEBHOOK_URL` esté vacío no se envía nada.
