@@ -4,12 +4,14 @@ Arquitectura de producción (`docker-compose.prod.yml`):
 
 ```
 Internet ─► Caddy (80/443, HTTPS automático)
-              ├─ /media/*, /static/*  → archivos desde disco
+              ├─ /media/*, /static/*  → archivos desde disco (/media/comprobantes/* siempre 404)
               ├─ /api/*, /health/, /<ADMIN_URL_PATH>  → backend (gunicorn)
               └─ todo lo demás         → frontend (Next.js standalone)
 backend ─► PostgreSQL 17, Redis (cache, rate limit, Celery) · worker y beat (expiración de reservas, n8n)
-backup  ─► pg_dump + fotos cada 24 h, retención configurable
+backup  ─► pg_dump + fotos y comprobantes cada 24 h, retención configurable
 ```
+
+Con la base y los archivos en **Supabase** (decidido para producción) se suma `docker-compose.supabase.yml` y el Postgres local deja de arrancar: guía completa, costos y mudanza paso a paso en [supabase.md](supabase.md).
 
 Probado localmente con este mismo compose: HTTPS, CSP, HSTS, enrutamiento, optimizador de imágenes, respaldo y restauración,
 bloqueo por IP real detrás del proxy y prueba de carga (ver `docs/checklist-salida.md`).
@@ -97,9 +99,16 @@ git pull && $P up -d --build          # migra solo; las reservas y pedidos no se
 ```
 Antes de actualizar, haz un respaldo manual (`$P exec backup sh /scripts/backup.sh`). Si algo sale mal: `git checkout <commit anterior>` y `up -d --build`; si hubo migraciones destructivas, restaura el respaldo (ver `docs/respaldos.md`).
 
-## 4. Imágenes (decisión)
+## 4. Fotos y comprobantes
 
-Las fotos y comprobantes viven en el disco del VPS (volumen `media`), se sirven con Caddy y entran en el respaldo diario. Para el volumen de este negocio es suficiente y barato. Cloudinary/S3 **no está integrado**; si el catálogo crece mucho o quieres CDN, es un cambio acotado de `STORAGES` en `settings`.
+- **Por defecto (`MEDIA_STORAGE=local`)**: las fotos viven en el volumen `media` y Caddy las sirve en `/media`. Los **comprobantes de pago** viven aparte, en el volumen `private_media`, que Caddy no monta: el panel los ve solo por `/api/v1/admin/payments/<id>/comprobante/`, que exige el permiso de ver pagos y 2FA. Ambos volúmenes entran en el respaldo diario.
+- **Con Supabase Storage (`MEDIA_STORAGE=s3`)**: fotos en un bucket público y comprobantes en uno privado, vistos con una URL firmada que vence en 120 s. Ver [supabase.md](supabase.md#4-archivos-en-supabase-storage-media_storages3).
+- **Al actualizar desde una versión anterior** (los comprobantes estaban en `media`): después del `up -d --build`, pásalos a la carpeta privada y borra las copias públicas:
+  ```bash
+  $P exec backend python manage.py migrar_medios --origen /app/media --borrar-comprobantes-publicos --dry-run   # revisa
+  $P exec backend python manage.py migrar_medios --origen /app/media --borrar-comprobantes-publicos
+  ```
+  Mientras tanto Caddy ya responde 404 en `/media/comprobantes/`.
 
 ## 5. Monitoreo mínimo
 
@@ -123,3 +132,5 @@ Las fotos y comprobantes viven en el disco del VPS (volumen `media`), se sirven 
 | gunicorn en vez de `runserver` | Hecho (3 workers) |
 | Una sola instancia de `beat` | Hecho; no escalar `beat` (el worker sí se puede escalar) |
 | Avisos de errores (Sentry) | Hecho en el backend, apagado hasta poner `SENTRY_DSN`; falta el frontend |
+| Comprobantes de pago privados | Hecho: carpeta `private_media` (o bucket privado) y vista protegida del panel; Caddy da 404 en `/media/comprobantes/` |
+| Base y archivos en Supabase | Hecho en el código y probado en local; falta crear el proyecto (ver `docs/supabase.md`) |
