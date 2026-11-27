@@ -22,7 +22,7 @@ Todo el trabajo está unido en `main`. Lo que falta para abrir al público (domi
 | Producción | Respaldos con copia externa cifrada y aviso, healthchecks, un solo `beat`, Sentry opcional | Hecha; falta crear las cuentas externas |
 | Mujer y hombre | Público por producto (mujer, hombre o unisex), secciones `/tienda/mujer` y `/tienda/hombre`, 48 productos de noviembre con fotos propias | Hecha; los nuevos quedan en borrador hasta tener precio, stock y talla |
 
-Documentación: [despliegue](docs/despliegue.md) · [VPS o Vercel](docs/hosting-opciones.md) · [direcciones y envío con Google](docs/direcciones-y-envio.md) · [respaldos](docs/respaldos.md) · [checklist de salida](docs/checklist-salida.md) · [Culqi y n8n](docs/pagos-culqi.md) · [marca](docs/marca.md) · [guía de fotos](docs/guia-fotos.md).
+Documentación: [despliegue](docs/despliegue.md) · [VPS o Vercel](docs/hosting-opciones.md) · [envíos por ubigeo y Google Maps](docs/direcciones-y-envio.md) · [respaldos](docs/respaldos.md) · [checklist de salida](docs/checklist-salida.md) · [Culqi y n8n](docs/pagos-culqi.md) · [marca](docs/marca.md) · [guía de fotos](docs/guia-fotos.md).
 
 Analítica: [GA4 con aviso de cookies y página «Ventas» del panel](docs/analitica.md) (opcional con `NEXT_PUBLIC_GA_ID`; la página Ventas funciona siempre).
 
@@ -99,6 +99,7 @@ docker compose exec backend python manage.py audit_stock
 
 - **Stock**: `ProductVariant.stock_disponible` (físico) y `stock_reservado`, solo modificables por `apps/inventory/services.py` (bloqueo de fila con `select_for_update`, un `InventoryMovement` por cambio). Reservas con expiración configurable (`StoreSettings.minutos_reserva`); el job de Celery libera y pasa el pedido a `EXPIRADO`.
 - **Precios**: `apps/pricing/services.py`, función pura con `Decimal`: `(precio_usd + envío + impuestos) × tipo de cambio + margen`, con la comisión de pasarela incorporada y redondeo comercial hacia arriba.
+- **Envíos**: cotización por ubigeo del INEI en `apps/shipping/quote.py` (función pura con `Decimal`: gana la tarifa más específica, peso facturable = máx(real, volumétrico)). El checkout recalcula el costo en el servidor. Los 1 891 distritos se cargan con `load_ubigeo` (corre solo al iniciar el backend). Ver [direcciones y envío](docs/direcciones-y-envio.md).
 - **Pedidos**: máquina de estados en `apps/orders/services.py` con historial y eventos al outbox (n8n, fase 3). El cliente consulta por `public_token` (UUID), no por id.
 - **Pagos**: interfaz `PaymentProvider` + adaptadores. Hoy solo `manual_yape_plin` (Yape, Plin y transferencia con comprobante y aprobación en el panel). Culqi está **en pausa** desde el 27 nov 2026: su código se conserva, apagado con `CULQI_ENABLED=false` (ver [docs/pagos-culqi.md](docs/pagos-culqi.md)).
 - **Sesión**: cookies `HttpOnly`, `SameSite=Lax`, CSRF activo. El frontend habla solo con Next, que reenvía `/api/v1/*` al backend.
