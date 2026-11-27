@@ -42,6 +42,17 @@
 - [ ] Probar un pedido completo real: Yape/Plin con comprobante → aprobación en el panel → entrega.
 - [ ] Alta en Google Search Console con el `sitemap.xml`; revisar la vista previa al compartir un producto en WhatsApp/Instagram.
 
+## Analítica y cookies (ver `docs/analitica.md`)
+
+- [x] Aviso de cookies propio (aceptar / rechazar / configurar), cookie `mf_consent` de 6 meses, Consent Mode v2 con todo denegado por defecto y gtag.js sin cargar hasta aceptar; se reabre desde «Preferencias de cookies» en el pie. No aparece en `/admin` ni se abre solo en checkout y pedido.
+- [x] GA4 opcional con `NEXT_PUBLIC_GA_ID` (sin la variable no se carga nada y la CSP no lo permite). Eventos de ecommerce estándar con URLs limpias; `purchase` al ver el pedido ya pagado, con `transaction_id` opaco (HMAC), una vez por pedido.
+- [x] Origen del pedido (UTM y página de llegada) guardado en el pedido, y página **Ventas** en el panel solo para la Administradora (departamento, distrito, productos, ticket promedio, canales, conversión).
+- [x] Política de privacidad con la sección «Cookies y analítica» (qué cookies, para qué, cuánto duran, cómo retirar el consentimiento).
+- [ ] Crear la propiedad GA4 con la cuenta de la dueña, poner `NEXT_PUBLIC_GA_ID` en `.env.prod` y reconstruir el frontend.
+- [ ] En GA4 → flujo web → Medición mejorada: **desactivar «cambios de página basados en el historial»** y «búsqueda en el sitio» (obligatorio, ver `docs/analitica.md`, sección 2); activar la redacción de datos; Google Signals apagado.
+- [ ] Probar el consentimiento en el dominio real (sin aceptar no hay peticiones a Google; al rechazar se borran las `_ga`) y ver un `purchase` de prueba en Tiempo real.
+- [ ] Vincular Search Console con GA4 y armar los enlaces con UTM de la bio de Instagram, WhatsApp y TikTok.
+
 ## P0 de lanzamiento (Fase 3)
 
 - [x] **Staging con noindex y contraseña** (en código): `SITE_ENV=staging` → `robots.txt` con `Disallow: /`, `X-Robots-Tag: noindex, nofollow` en todas las respuestas (también errores) y contraseña en Caddy (`STAGING_AUTH_USER` / `STAGING_AUTH_HASH`). Producción no cambia. Falta: levantar el servidor de staging (ver `docs/despliegue.md`).
