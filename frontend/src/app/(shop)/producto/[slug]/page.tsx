@@ -11,6 +11,9 @@ type Params = { params: Promise<{ slug: string }> };
 
 export const revalidate = 120;
 
+// Categoría sin cambios ni devoluciones por higiene (ver /cambios-y-devoluciones). Se identifica por su slug.
+const UNDERWEAR_CATEGORY = "ropa-interior";
+
 // Los productos existentes se generan al compilar; los nuevos, bajo demanda (ISR) y se regeneran al editar.
 export async function generateStaticParams() {
   const data = await getProducts({ page_size: "200" });
@@ -92,6 +95,12 @@ export default async function ProductPage({ params }: Params) {
             whatsappUrl={waNumber ? `https://wa.me/${waNumber}?text=` : null}
             advancePct={store?.pct_adelanto ?? "50"}
           />
+          {product.categoria.slug === UNDERWEAR_CATEGORY && (
+            <p className="mt-3 text-xs text-umber">
+              Ropa interior: sin cambios ni devoluciones por higiene, salvo falla de fábrica o si no es lo que pediste.{" "}
+              <Link href="/cambios-y-devoluciones" className="underline underline-offset-4 hover:text-ink">Ver política</Link>
+            </p>
+          )}
 
           <ul className="mt-6 space-y-2 border-t border-stone/40 pt-5 text-xs text-umber">
             <li>Entrega en Lima por delivery o recojo. Envíos a provincias con courier.</li>

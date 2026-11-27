@@ -19,6 +19,11 @@ export default function Returns() {
         <p>Por higiene, las fragancias y cremas solo tienen cambio si llegaron dañadas o derramadas y se reportan con fotos al recibirlas.</p>
       </section>
       <section>
+        <h2>Ropa interior</h2>
+        <p>Por higiene, la ropa interior (bóxers, tangas, panties y medias en pack abierto) no tiene cambios ni devoluciones.</p>
+        <p>Si te llega con una falla de fábrica o no es lo que pediste, sí lo atendemos: esa garantía te corresponde por ley (Código de Protección y Defensa del Consumidor, Ley 29571). Escríbenos con fotos apenas la recibas.</p>
+      </section>
+      <section>
         <h2>Pedidos por encargo</h2>
         <p>El adelanto confirma el encargo. Si cancelas antes de que compremos el producto, devolvemos el adelanto descontando comisiones de pago. Una vez comprado, el adelanto no es reembolsable salvo falla del producto.</p>
       </section>
