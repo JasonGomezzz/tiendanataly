@@ -23,6 +23,8 @@ SECRET = "secreto-webhook"
 
 @pytest.fixture(autouse=True)
 def culqi_settings(settings):
+    # Culqi está en pausa (CULQI_ENABLED apagado por defecto); estos tests lo encienden para seguir cubriéndolo.
+    settings.CULQI_ENABLED = True
     settings.CULQI_SECRET_KEY = "sk_test_x"
     settings.CULQI_PUBLIC_KEY = "pk_test_x"
     settings.CULQI_WEBHOOK_SECRET = SECRET
