@@ -13,7 +13,7 @@ class StoreSettings(models.Model):
     whatsapp = models.CharField("WhatsApp para pedidos", max_length=20, blank=True, help_text="Con código de país, sin +. Ej: 51999999999")
     aviso_legal = models.CharField(
         max_length=255,
-        default="Tienda independiente de importación, no afiliada a Victoria's Secret.",
+        default="Tienda independiente de importación. No estamos afiliados a las marcas que vendemos.",
     )
 
     # Datos del proveedor (Libro de Reclamaciones, comprobantes). Completar cuando se confirme RUC/persona natural.
