@@ -51,7 +51,13 @@
 		Referrer-Policy strict-origin-when-cross-origin
 	}
 
-	# Archivos subidos (fotos y comprobantes de pago): se sirven directo desde el disco.
+	# Comprobantes de pago: nunca públicos. Viven fuera de /media (volumen private_media) y el panel los ve por
+	# /api/v1/admin/payments/<id>/comprobante/; esto cubre copias antiguas que hubieran quedado en /media.
+	handle /media/comprobantes/* {
+		respond 404
+	}
+
+	# Fotos subidas: se sirven directo desde el disco.
 	handle /media/* {
 		root * /srv
 		header Cache-Control "public, max-age=2592000, immutable"

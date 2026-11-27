@@ -12,6 +12,8 @@ x-backend: &backend
   restart: unless-stopped
   volumes:
     - media:/app/media
+    # Comprobantes de pago en disco (MEDIA_STORAGE=local): carpeta privada que Caddy no monta.
+    - private_media:/app/private_media
     - static:/app/staticfiles
     - ./seed:/seed:ro
   depends_on:
@@ -143,6 +145,7 @@ services:
       - ./scripts:/scripts:ro
       - backups:/backups
       - media:/media:ro
+      - private_media:/media-privado:ro
     depends_on:
       db:
         condition: service_healthy
@@ -152,6 +155,7 @@ services:
 volumes:
   pgdata:
   media:
+  private_media:
   static:
   backups:
   caddy_data:
