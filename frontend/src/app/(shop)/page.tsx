@@ -43,7 +43,8 @@ export default async function Home() {
           <div>
             <div className="relative mx-auto aspect-4/5 max-w-md bg-paper">
               {featured?.imagen_principal && (
-                <Image src={featured.imagen_principal} alt={featured.nombre} fill priority fetchPriority="high" quality={60} sizes="(min-width: 640px) 448px, 85vw" className="object-cover" />
+                // LCP del home: única imagen precargada y con prioridad alta. 85vw a propósito: en celular baja la versión de 640 px.
+                <Image src={featured.imagen_principal} alt={featured.nombre} fill preload fetchPriority="high" quality={60} sizes="(min-width: 640px) 448px, 85vw" className="object-cover" />
               )}
             </div>
           </div>
@@ -94,8 +95,9 @@ export default async function Home() {
           <p className="mt-8 text-umber">Pronto publicaremos nuestros productos.</p>
         ) : (
           <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
-            {products.slice(0, 8).map((p, i) => (
-              <li key={p.slug}><ProductCard product={p} priority={i < 2} /></li>
+            {/* Sin prioridad: esta grilla está bajo el pliegue y no debe competir con la foto principal. */}
+            {products.slice(0, 8).map((p) => (
+              <li key={p.slug}><ProductCard product={p} /></li>
             ))}
           </ul>
         )}
