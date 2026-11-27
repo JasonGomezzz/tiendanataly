@@ -40,7 +40,8 @@ ROLE_PERMISSIONS = {
         ("core", "storesettings"): VER_EDITAR,
         ("core", "exchangerate"): CRUD,
         ("core", "auditlog"): VER,
-        ("shipping", "shippingzone"): CRUD,
+        ("shipping", "shippingrate"): CRUD,
+        ("shipping", "ubigeo"): VER,
         ("legal", "complaint"): VER_EDITAR,
         ("integrations", "webhookoutbox"): VER,
     },
@@ -56,7 +57,7 @@ ROLE_PERMISSIONS = {
         ("orders", "order"): VER_EDITAR,
         ("orders", "orderitem"): VER,
         ("orders", "orderstatushistory"): VER,
-        ("shipping", "shippingzone"): VER,
+        # Las tarifas de envío son solo de la Administradora.
     },
 }
 

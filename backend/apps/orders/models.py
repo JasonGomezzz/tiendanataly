@@ -36,7 +36,8 @@ class Order(models.Model):
     saldo_pen = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0"))
 
     metodo_entrega = models.CharField(max_length=20, choices=Entrega.choices, default=Entrega.DELIVERY_LIMA)
-    zona_envio = models.ForeignKey("shipping.ShippingZone", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    # Tarifa de envío usada (antes «zona»).
+    zona_envio = models.ForeignKey("shipping.ShippingRate", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     direccion_entrega = models.JSONField(default=dict, blank=True, help_text="Copia de la dirección al momento de comprar.")
     notas = models.TextField(blank=True)
 
