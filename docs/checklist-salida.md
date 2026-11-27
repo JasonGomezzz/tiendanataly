@@ -42,6 +42,31 @@
 - [ ] Probar un pedido completo real: Yape/Plin con comprobante → aprobación en el panel → entrega.
 - [ ] Alta en Google Search Console con el `sitemap.xml`; revisar la vista previa al compartir un producto en WhatsApp/Instagram.
 
+## P0 de lanzamiento (Fase 3)
+
+- [x] **Staging con noindex y contraseña** (en código): `SITE_ENV=staging` → `robots.txt` con `Disallow: /`, `X-Robots-Tag: noindex, nofollow` en todas las respuestas (también errores) y contraseña en Caddy (`STAGING_AUTH_USER` / `STAGING_AUTH_HASH`). Producción no cambia. Falta: levantar el servidor de staging (ver `docs/despliegue.md`).
+- [x] **HTTPS, HSTS y un solo dominio** (en código): Caddy pone HSTS de un año en todas las respuestas HTTPS (tienda, API y fotos; nunca en `localhost`) y responde 301 de `www` al dominio principal con `SITE_WWW_ADDRESS`. Caddyfile validado con `caddy:2` en modo producción, staging y local (`localhost` y `:80`). Falta: registro DNS de `www` y probar con el dominio real (`curl -I https://www.tu-dominio.pe/x?y=1` → 301 a `https://tu-dominio.pe/x?y=1`).
+- [x] **Antispam** en checkout, registro, recuperar contraseña, comprobante y Libro de Reclamaciones: honeypot siempre activo (rechazo silencioso que parece éxito) + Cloudflare Turnstile validado en Django, opcional. Si Cloudflare no responde, **falla abierto** (decisión documentada en `docs/despliegue.md`). Falta (opcional): crear el widget en Cloudflare y poner `TURNSTILE_SECRET_KEY` y `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+- [x] **Botón flotante de WhatsApp** en la tienda con mensaje según la página (en producto: nombre y enlace), 56 px, `aria-label` y foco visible. No aparece en `/admin`, `/checkout` ni en la página del pedido (que ya tiene su botón de WhatsApp con los datos del pedido: una sola llamada a la acción). Sube sola si hay aviso de cookies (`--consent-offset`).
+- [ ] **LCP del home < 2.5 s en móvil**: cambios hechos, **medición pendiente** con Lighthouse móvil al integrar (antes: 2.7–3.3 s). Qué cambió: la foto principal es la única imagen precargada (`preload` + `fetchPriority="high"`, AVIF/WebP, `sizes` que en celular pide la versión de 640 px); las 2 primeras tarjetas de «Toda la colección» ya no se precargan (están bajo el pliegue y competían por ancho de banda); el logo de la cabecera carga con prioridad baja y sin precarga. Se revisó y ya estaba bien: `next/font` autoalojado con `display: swap` (solo 2 fuentes precargadas, ≈ 64 KB), home estático con ISR y el script de Turnstile no se carga en el home.
+- [x] **Accesibilidad**: fotos de la galería con alt «Producto, foto N de M», logo del pie «Logo de …»; las fotos de categoría quedan con `alt=""` a propósito (el nombre ya está en el enlace). Contraste AA: todos los colores de texto del tema pasan (umber 6.8:1, rose-text 5.4:1 sobre blanco); se corrigió el texto de error de la bolsa (rose 2.8:1 → rose-text), los placeholders (→ umber) y el anillo de foco (rose → rose-text, 5.4:1). No se cambió ningún color del tema.
+- [x] **Borrar datos de prueba**: `python manage.py purge_test_data --dry-run` (solo cuenta) y `--confirm` (borra en una transacción). Ver abajo.
+
+### Antes de abrir: limpiar datos y rotar llaves
+
+1. Respaldo manual (`$P exec backup sh /scripts/backup.sh`), luego `$P exec backend python manage.py purge_test_data --dry-run`, revisar los números y correr `--confirm`. Borra pedidos, pagos y comprobantes (con sus archivos), eventos de pago, clientas, direcciones, consentimientos, cuentas de clientas, carritos, avisos de stock, reclamaciones y eventos salientes. Devuelve el stock **reservado** con su movimiento (`audit_stock` queda limpio). Lo que un pedido de prueba ya **vendió** no se devuelve solo: el comando lo lista por SKU para ajustarlo con motivo en `/admin`. La numeración de pedidos y reclamaciones continúa (no se reinicia, para no confundir el registro de auditoría).
+2. Rotar o crear de cero, sin reutilizar nada de desarrollo ni staging:
+   - [ ] `DJANGO_SECRET_KEY` (cierra todas las sesiones de prueba), `POSTGRES_PASSWORD` y `ADMIN_URL_PATH`.
+   - [ ] `REVALIDATE_SECRET` y `N8N_WEBHOOK_SECRET` (también en n8n).
+   - [ ] Contraseñas de las cuentas de staff usadas en pruebas y su 2FA (`enroll_2fa correo --reset`); borrar cuentas de staff de prueba desde el admin.
+   - [ ] `EMAIL_HOST_PASSWORD` (contraseña de aplicación del correo).
+   - [ ] `GOOGLE_PLACES_KEY` y `GOOGLE_MAPS_EMBED_KEY`: restringidas por IP del servidor y por dominio; si se compartieron en pruebas, crear nuevas.
+   - [ ] `TURNSTILE_SECRET_KEY` y `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: nunca las llaves de prueba `1x000…` en producción.
+   - [ ] `CULQI_*`: en producción vacías mientras Culqi siga en pausa; nunca llaves `test` en producción.
+   - [ ] `STAGING_AUTH_USER` / `STAGING_AUTH_HASH`: una contraseña propia de staging, distinta de cualquier otra.
+   - [ ] Respaldos: `RCLONE_CONFIG_B2_KEY` y `RCLONE_CONFIG_OFFSITE_PASSWORD` (guardar esta última fuera del servidor: sin ella no se restaura), `BACKUP_PING_URL`.
+   - [ ] `SENTRY_DSN` del proyecto de producción (`SENTRY_ENVIRONMENT=production`; staging con el suyo).
+
 ## Para activar Culqi (EN PAUSA desde el 27 nov 2026; después del lanzamiento)
 
 - [x] Pago con tarjeta apagado y oculto con `CULQI_ENABLED=false` (por defecto): la tienda cobra solo con Yape, Plin y transferencia (BCP, Interbank) con comprobante y aprobación en el panel; los endpoints de Culqi responden 404 y la CSP no incluye sus dominios. El código y los tests de Culqi se conservan.
