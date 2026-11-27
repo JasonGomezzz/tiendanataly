@@ -36,7 +36,7 @@ export function CartLines({ onNavigate }: { onNavigate?: () => void }) {
             <p className="mt-1 text-sm">{money(line.precio_unitario)}</p>
             {hint && <p className="mt-1 text-xs text-rose-text">{hint}</p>}
             {!line.ok && (
-              <p role="alert" className="mt-1 text-xs text-rose">
+              <p role="alert" className="mt-1 text-xs text-rose-text">
                 {line.disponible > 0 ? `Solo quedan ${line.disponible}.` : "Ya no está disponible."}
               </p>
             )}

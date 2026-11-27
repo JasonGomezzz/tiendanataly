@@ -119,7 +119,7 @@ export function PhotoPicker({ files, onChange }: { files: File[]; onChange: (f: 
           {files.map((f, i) => (
             <li key={`${f.name}-${i}`} className="relative aspect-4/5 bg-paper">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={URL.createObjectURL(f)} alt={`Foto ${i + 1}`} className="h-full w-full object-cover" />
+              <img src={URL.createObjectURL(f)} alt={`Foto nueva ${i + 1} (vista previa: ${f.name})`} className="h-full w-full object-cover" />
               <button type="button" aria-label={`Quitar foto ${i + 1}`} onClick={() => onChange(files.filter((_, j) => j !== i))} className="absolute right-1 top-1 h-8 w-8 bg-white/90 text-lg leading-none">×</button>
             </li>
           ))}

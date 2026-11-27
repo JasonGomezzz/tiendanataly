@@ -8,7 +8,7 @@ export const btnPrimary =
 export const btnOutline =
   "inline-flex min-h-12 w-full items-center justify-center border border-ink px-6 text-xs font-medium uppercase tracking-[0.2em] text-ink transition-colors hover:bg-ink hover:text-white";
 export const inputClass =
-  "w-full border border-stone/70 bg-white px-3 py-3 text-sm outline-none focus:border-ink focus-visible:outline-2 focus-visible:outline-rose";
+  "w-full border border-stone/70 bg-white px-3 py-3 text-sm outline-none focus:border-ink focus-visible:outline-2 focus-visible:outline-rose-text";
 export const labelClass = "mb-1 block text-[11px] font-medium uppercase tracking-[0.16em] text-umber";
 
 export const offerText = (p: { oferta_cantidad: number | null; oferta_precio: string | null }) =>

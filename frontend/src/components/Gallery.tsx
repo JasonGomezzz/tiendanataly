@@ -29,7 +29,7 @@ export function Gallery({ images, name }: { images: ProductImage[]; name: string
         <div key={img.url} className={`relative aspect-4/5 shrink-0 snap-center bg-paper lg:w-auto lg:shrink ${images.length === 1 ? "w-full" : "w-[88%]"} ${span(i)}`}>
           <Image
             src={img.url}
-            alt={img.alt || name}
+            alt={img.alt || (images.length > 1 ? `${name}, foto ${i + 1} de ${images.length}` : name)}
             fill
             priority={i === 0}
             fetchPriority={i === 0 ? "high" : undefined}

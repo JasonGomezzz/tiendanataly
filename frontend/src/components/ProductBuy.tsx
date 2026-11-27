@@ -117,7 +117,7 @@ export function ProductBuy({ slug, productName, preorder, initial, whatsappUrl, 
             ) : alertSent === "form" ? (
               <form onSubmit={onNotify} className="flex gap-2">
                 <label className="sr-only" htmlFor="notify">Correo o teléfono</label>
-                <input id="notify" required value={contact} onChange={(e) => setContact(e.target.value)} placeholder="Correo o teléfono" className="w-full border border-stone/70 px-3 py-3 text-sm" />
+                <input id="notify" required value={contact} onChange={(e) => setContact(e.target.value)} placeholder="Correo o teléfono" className="w-full border border-stone/70 px-3 py-3 text-sm placeholder:text-umber" />
                 <button className="bg-ink px-5 text-xs uppercase tracking-widest text-white">Avísame</button>
               </form>
             ) : (

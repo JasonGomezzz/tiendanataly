@@ -27,7 +27,8 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-rose);
+  /* rose-text y no rose: el anillo de foco necesita 3:1 contra el fondo (rose da 2.8:1 sobre blanco; rose-text, 5.4:1). */
+  outline: 2px solid var(--color-rose-text);
   outline-offset: 2px;
 }
 

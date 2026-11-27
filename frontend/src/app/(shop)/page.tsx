@@ -60,6 +60,7 @@ export default async function Home() {
               return (
                 <li key={c.slug}>
                   <Link href={`/tienda?categoria=${c.slug}`} className="group relative block aspect-4/5 overflow-hidden bg-paper">
+                    {/* alt vacío a propósito: el nombre de la categoría ya está en el enlace; la foto es decorativa. */}
                     {sample?.imagen_principal && (
                       <Image src={sample.imagen_principal} alt="" fill sizes="(min-width: 640px) 25vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
                     )}
