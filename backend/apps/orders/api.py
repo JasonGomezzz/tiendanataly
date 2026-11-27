@@ -1,3 +1,5 @@
+import uuid
+
 from django.shortcuts import get_object_or_404
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.generics import RetrieveAPIView
@@ -7,6 +9,7 @@ from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
 from apps.cart.api import get_cart
+from apps.core import antispam
 from apps.core.api import CsrfProtectedMixin, ScopedThrottleMixin
 from apps.core.ip import client_ip
 from apps.payments.models import Payment
@@ -132,8 +135,14 @@ class CheckoutView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
     throttle_scope = "checkout"
 
     def post(self, request):
+        if antispam.honeypot_filled(request.data):
+            antispam.log_honeypot(request)
+            # Parece un pedido creado, pero no se crea nada ni se reserva stock.
+            return Response({"token": str(uuid.uuid4()), "estado": Order.Estado.PENDIENTE_PAGO}, status=status.HTTP_201_CREATED)
         s = CheckoutSerializer(data=request.data)
         s.is_valid(raise_exception=True)
+        if error := antispam.check_turnstile(request):
+            return error
         cart = get_cart(request)
         try:
             order = create_order_from_cart(cart, s.validated_data, user=request.user, ip=client_ip(request))

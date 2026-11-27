@@ -130,6 +130,12 @@ CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])
 CORS_ALLOW_CREDENTIALS = True
 
+# --- Antispam (apps/core/antispam.py) -----------------------------------------
+# Cloudflare Turnstile es opcional: sin llave secreta los formularios no lo piden (el honeypot sigue activo).
+TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY", default="")
+# Segundos máximos esperando a Cloudflare; si no responde, el formulario pasa (ver antispam.py).
+TURNSTILE_TIMEOUT = env.float("TURNSTILE_TIMEOUT", default=5.0)
+
 # --- Headers de seguridad ---------------------------------------------------
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
