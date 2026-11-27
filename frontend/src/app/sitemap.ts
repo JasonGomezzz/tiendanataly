@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "daily" as const,
     priority: 0.8,
   }));
-  const pages = ["", "/tienda", "/cambios-y-devoluciones", "/terminos", "/privacidad", "/libro-de-reclamaciones"].map((path) => ({
+  const pages = ["", "/tienda", "/tienda/mujer", "/tienda/hombre", "/cambios-y-devoluciones", "/terminos", "/privacidad", "/libro-de-reclamaciones"].map((path) => ({
     url: `${SITE}${path}`,
     priority: path === "" ? 1 : 0.5,
   }));
