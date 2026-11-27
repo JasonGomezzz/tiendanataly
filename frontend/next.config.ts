@@ -43,13 +43,28 @@ const cspWithTurnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
   ? allowOrigin(csp, ["script-src", "frame-src"], "https://challenges.cloudflare.com")
   : csp;
 
+// Google Analytics 4 (opcional, ver docs/analitica.md): sus dominios entran a la CSP solo si NEXT_PUBLIC_GA_ID
+// existe al compilar. Se agregan a las directivas de arriba sin reescribirlas.
+const GA_CSP: Record<string, string> = process.env.NEXT_PUBLIC_GA_ID
+  ? {
+      "script-src": "https://*.googletagmanager.com",
+      "img-src": "https://*.google-analytics.com https://*.googletagmanager.com",
+      "connect-src": "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+    }
+  : {};
+const withGa = (policy: string) =>
+  policy
+    .split("; ")
+    .map((directive) => (GA_CSP[directive.split(" ")[0]] ? `${directive} ${GA_CSP[directive.split(" ")[0]]}` : directive))
+    .join("; ");
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" },
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
-  ...(isProd ? [{ key: "Content-Security-Policy", value: cspWithTurnstile }] : []),
+  ...(isProd ? [{ key: "Content-Security-Policy", value: withGa(cspWithTurnstile) }] : []),
 ];
 
 const nextConfig: NextConfig = {

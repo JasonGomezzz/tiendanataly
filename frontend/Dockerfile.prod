@@ -11,12 +11,15 @@ ARG NEXT_PUBLIC_SITE_URL
 ARG NEXT_PUBLIC_STORE_NAME
 # Antispam opcional (Cloudflare Turnstile): sin llave, los formularios no muestran el widget ni lo exige la CSP.
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY=
+# Google Analytics 4 (opcional): vacío = no se carga nada y la CSP no lo permite.
+ARG NEXT_PUBLIC_GA_ID=
 # Los rewrites de next.config se fijan al compilar: deben apuntar al backend interno.
 ARG API_INTERNAL_URL=http://backend:8000
 ENV API_INTERNAL_URL=$API_INTERNAL_URL \
     NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_PUBLIC_STORE_NAME=$NEXT_PUBLIC_STORE_NAME \
     NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY \
+    NEXT_PUBLIC_GA_ID=$NEXT_PUBLIC_GA_ID \
     NEXT_TELEMETRY_DISABLED=1
 # Culqi en pausa: solo con true el build agrega sus dominios a la CSP (ver docs/pagos-culqi.md).
 ARG NEXT_PUBLIC_CARD_PAYMENTS=false

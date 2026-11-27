@@ -107,8 +107,10 @@ export type Order = {
   metodo_entrega: string;
   expira_en: string | null;
   creado_en: string;
-  items: { nombre_snapshot: string; sku_snapshot: string; precio_unitario: string; cantidad: number }[];
+  items: { nombre_snapshot: string; sku_snapshot: string; precio_unitario: string; cantidad: number; producto_slug: string; producto_nombre: string }[];
   historial: { estado_nuevo: OrderState; creado_en: string }[];
   pagos: { metodo: string; monto: string; estado: string; es_adelanto: boolean; creado_en: string }[];
   whatsapp?: { text: string; url: string | null };
+  /** Id opaco del pedido para Google Analytics (no es el token ni el número). */
+  ref_analitica: string;
 };
