@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Gallery } from "@/components/Gallery";
 import { ProductBuy } from "@/components/ProductBuy";
+import { WhatsAppTopic } from "@/components/WhatsAppFloat";
 import { Accordion, PayBadges, ProductCard, StockBadge, offerText } from "@/components/ui";
 import { getProduct, getProducts, getRelated, getStore } from "@/lib/api";
 import { absolute, money } from "@/lib/format";
@@ -63,6 +64,7 @@ export default async function ProductPage({ params }: Params) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <WhatsAppTopic product={product.nombre} />
       <nav aria-label="Ruta" className="mb-6 text-[11px] uppercase tracking-[0.16em] text-umber">
         <Link href="/tienda" className="hover:text-ink">Tienda</Link> / <Link href={`/tienda?categoria=${product.categoria.slug}`} className="hover:text-ink">{product.categoria.nombre}</Link>
       </nav>
