@@ -16,6 +16,7 @@ from apps.inventory import services as stock
 from apps.pricing.promos import cart_discount
 from apps.shipping.models import ShippingZone
 
+from .attribution import clean_origin
 from .models import Order, OrderItem, OrderStatusHistory
 
 CENT = Decimal("0.01")
@@ -89,6 +90,7 @@ def create_order_from_cart(cart, data, *, user=None, ip=None):
         adelanto_pen=adelanto, saldo_pen=saldo, metodo_entrega=data["metodo_entrega"], zona_envio=zone,
         direccion_entrega=data.get("direccion") or {}, notas=data.get("notas", ""),
         doc_tipo=data.get("doc_tipo", ""), doc_numero=data.get("doc_numero", ""), expira_en=expira,
+        **clean_origin(data.get("origen")),
     )
     OrderItem.objects.bulk_create([
         OrderItem(pedido=order, variante=v, nombre_snapshot=str(v) if v.atributo != "unico" else p.nombre, sku_snapshot=v.sku, precio_unitario=price, cantidad=qty)

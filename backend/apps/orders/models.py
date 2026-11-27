@@ -44,6 +44,13 @@ class Order(models.Model):
     doc_tipo = models.CharField(max_length=3, blank=True)
     doc_numero = models.CharField(max_length=15, blank=True)
 
+    # De dónde llegó la clienta (UTM del enlace y primera página de la visita). Lo guarda la propia tienda
+    # (sessionStorage) y lo limpia apps/orders/attribution.py; nunca se comparte con terceros.
+    utm_source = models.CharField("fuente (utm_source)", max_length=100, blank=True)
+    utm_medium = models.CharField("medio (utm_medium)", max_length=100, blank=True)
+    utm_campaign = models.CharField("campaña (utm_campaign)", max_length=100, blank=True)
+    pagina_llegada = models.CharField("página de llegada", max_length=200, blank=True)
+
     expira_en = models.DateTimeField(null=True, blank=True, db_index=True)
     creado_en = models.DateTimeField(auto_now_add=True, db_index=True)
     actualizado_en = models.DateTimeField(auto_now=True)
