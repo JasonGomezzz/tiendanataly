@@ -40,6 +40,60 @@ PHOTOS = [
     ("9.03.16 PM", "panalero-rosado-juicy", 1, (0.02, 0.08, 0.98, 0.78), None),
     # foto horizontal: se centra sobre un fondo desenfocado para llegar a 4:5 sin cortar la caja
     ("9.02.48 PM", "set-guess-red", 1, (0.03, 0.14, 0.99, 0.88), None, True),
+    # Catálogo de noviembre 2026 (carpeta "Productos nataly", fotos sobre manta blanca).
+    # El token lleva ".jpg" porque hay nombres que son prefijo de otros ("10-48-17.jpg" y "10-48-17 2.jpg").
+    ("10-48-17 2.jpg", "gorra-new-balance-azul-marino", 1, (0.0, 0.10, 0.95, 0.80), None),
+    ("10-48-18 2.jpg", "gorra-new-balance-verde-olivo", 1, (0.0, 0.05, 0.97, 0.80), None),
+    ("10-48-18 3.jpg", "gorra-new-balance-negra", 1, (0.03, 0.05, 1.0, 0.85), None),
+    ("10-48-18 6.jpg", "gorra-new-balance-gris", 1, (0.0, 0.12, 1.0, 0.88), None),
+    ("10-48-17.jpg", "gorra-guess-cuadros", 1, (0.0, 0.08, 0.92, 0.85), None),
+    ("10-48-18.jpg", "gorra-nike-club-blanca", 1, (0.05, 0.03, 0.92, 0.97), None),
+    ("10-48-20 2.jpg", "polo-michael-kors-negro", 1, (0.0, 0.0, 1.0, 0.93), None),
+    ("10-48-20.jpg", "polo-calvin-klein-negro-logo-azul", 1, (0.0, 0.0, 1.0, 0.95), None),
+    ("10-48-21 4.jpg", "polo-calvin-klein-camel", 1, (0.03, 0.0, 1.0, 0.95), None),
+    ("10-48-22 5.jpg", "polo-calvin-klein-negro-estampado", 1, (0.08, 0.10, 1.0, 1.0), None),
+    ("10-48-21 3.jpg", "polo-bugs-bunny-rojo", 1, (0.10, 0.10, 1.0, 1.0), None),
+    ("10-48-21 5.jpg", "polo-guess-negro-marmoleado", 1, (0.03, 0.08, 1.0, 1.0), None),
+    ("10-48-21 6.jpg", "polo-camisero-tommy-rayas-azul", 1, (0.08, 0.03, 1.0, 1.0), None),
+    ("10-48-21 7.jpg", "polo-tommy-hilfiger-negro-letras", 1, (0.0, 0.05, 1.0, 1.0), None),
+    ("10-48-23 4.jpg", "polo-armani-exchange-blanco-brillos", 1, (0.0, 0.0, 1.0, 1.0), None),
+    ("10-48-21 2.jpg", "polo-guess-henley-negro", 1, (0.08, 0.03, 0.95, 0.95), None),
+    ("10-48-21.jpg", "polo-guess-beige-acanalado", 1, (0.05, 0.08, 0.92, 0.95), None),
+    ("10-48-23 3.jpg", "polo-calvin-klein-rojo-brillos", 1, (0.05, 0.05, 1.0, 1.0), None),
+    ("10-48-23 5.jpg", "polo-tommy-hilfiger-rosado", 1, (0.0, 0.05, 1.0, 1.0), None),
+    ("10-48-19 2.jpg", "pack-4-polos-us-polo-oscuros", 1, (0.05, 0.07, 0.97, 1.0), None),
+    ("10-48-19.jpg", "pack-4-polos-us-polo-blanco-gris", 1, (0.13, 0.06, 0.92, 0.98), None),
+    ("10-48-19 5.jpg", "pack-polos-tommy-cotton-essentials", 1, (0.05, 0.20, 1.0, 0.93), None),
+    ("10-48-19 4.jpg", "conjunto-calvin-klein-negro-gris", 1, (0.03, 0.02, 0.73, 1.0), None),
+    ("10-48-20 3.jpg", "conjunto-calvin-klein-gris-claro", 1, (0.15, 0.0, 0.92, 1.0), None),
+    ("10-48-22 3.jpg", "conjunto-juicy-top-short-negro", 1, (0.15, 0.0, 0.92, 1.0), None),
+    ("10-48-27 4.jpg", "polera-armani-exchange-crema", 1, (0.0, 0.08, 1.0, 0.92), None),
+    ("10-48-27.jpg", "polera-armani-exchange-crema", 2, (0.0, 0.20, 1.0, 0.92), None),
+    ("10-48-28 2.jpg", "vestido-guess-tejido-rayas", 1, (0.15, 0.0, 0.92, 1.0), None),
+    ("10-48-22 4.jpg", "prenda-juicy-animal-print", 1, (0.0, 0.08, 1.0, 0.98), None),
+    ("10-48-20 4.jpg", "pack-3-boxers-nautica", 1, (0.10, 0.10, 0.95, 0.95), None),
+    ("10-48-19 3.jpg", "pack-6-medias-us-polo", 1, (0.03, 0.05, 1.0, 0.95), None),
+    ("10-48-26.jpg", "pack-tangas-steve-madden", 1, (0.0, 0.17, 1.0, 0.92), None),
+    ("10-48-28 3.jpg", "pack-panties-encaje-juicy", 1, (0.10, 0.08, 0.93, 1.0), None),
+    ("10-48-22 2.jpg", "sandalias-calvin-klein-negras", 1, (0.08, 0.13, 0.85, 0.92), None),
+    ("10-48-24 2.jpg", "pantuflas-juicy-animal-print", 1, (0.0, 0.0, 1.0, 1.0), None, True),
+    ("10-48-23.jpg", "set-reloj-aeropostale-plateado", 1, (0.0, 0.0, 1.0, 1.0), None),
+    ("10-48-24 5.jpg", "set-reloj-aeropostale-plateado", 2, (0.0, 0.0, 1.0, 1.0), None),
+    ("10-48-24 4.jpg", "reloj-steve-madden-dorado", 1, (0.13, 0.0, 0.95, 1.0), None),
+    ("10-48-24.jpg", "set-reloj-us-polo-dorado", 1, (0.10, 0.0, 0.95, 1.0), None),
+    ("10-48-24 3.jpg", "billetera-guess-negra", 1, (0.10, 0.02, 1.0, 1.0), None, True),
+    ("10-48-26 2.jpg", "billetera-steve-madden-blanca", 1, (0.12, 0.0, 0.92, 0.82), None),
+    ("10-48-25 2.jpg", "cooler-bag-juicy-negro", 1, (0.0, 0.05, 1.0, 0.92), None),
+    ("10-48-25.jpg", "bolso-marron-monograma", 1, (0.0, 0.18, 1.0, 0.95), None),
+    ("10-48-26 3.jpg", "bolso-juicy-negro-corazon", 1, (0.05, 0.18, 0.95, 0.98), None),
+    ("10-48-26 4.jpg", "bolso-juicy-monograma-hebilla", 1, (0.0, 0.05, 1.0, 1.0), None),
+    ("10-48-28.jpg", "bolso-tommy-media-luna-marron", 1, (0.0, 0.05, 0.80, 1.0), None, True),
+    ("10-48-29 2.jpg", "bolso-tommy-camara-marron", 1, (0.08, 0.04, 0.95, 1.0), None, True),
+    ("10-48-29.jpg", "bolso-tommy-baguette-gamuza", 1, (0.0, 0.0, 1.0, 1.0), None),
+    ("10-48-30 2.jpg", "bolso-tommy-baguette-gamuza", 2, (0.0, 0.0, 1.0, 1.0), None),
+    ("10-48-30.jpg", "bolso-tommy-baguette-gamuza", 3, (0.0, 0.0, 1.0, 1.0), None),
+    ("10-48-18 4.jpg", "serum-facial-24k-niacinamida", 1, (0.32, 0.17, 0.80, 0.90), None),
+    ("10-48-18 5.jpg", "aceite-after-shave-truly", 1, (0.28, 0.08, 0.78, 0.95), None),
 ]
 
 
@@ -67,12 +121,20 @@ def fit_ratio(box, size, region):
 
 
 def pad_to_ratio(img):
-    """Lleva una foto horizontal a 4:5 centrándola sobre una copia suya desenfocada (sin recortar el producto)."""
+    """Lleva una foto horizontal a 4:5 sin recortar el producto: la centra y rellena arriba y abajo
+    estirando y desenfocando el borde de la propia foto (la manta o la mesa), así el relleno no
+    repite el producto."""
     w = min(img.width, MAX_W)
     h = int(w / RATIO)
-    bg = ImageOps.fit(img, (w, h), Image.LANCZOS).filter(ImageFilter.GaussianBlur(28))
     fg = img.resize((w, int(img.height * w / img.width)), Image.LANCZOS)
-    bg.paste(fg, (0, (h - fg.height) // 2))
+    top = (h - fg.height) // 2
+    strip = max(4, fg.height // 25)
+    bg = Image.new("RGB", (w, h))
+    bg.paste(fg.crop((0, 0, w, strip)).resize((w, top + strip)), (0, 0))
+    bottom = top + fg.height - strip
+    bg.paste(fg.crop((0, fg.height - strip, w, fg.height)).resize((w, h - bottom)), (0, bottom))
+    bg = bg.filter(ImageFilter.GaussianBlur(28))
+    bg.paste(fg, (0, top))
     return bg
 
 

@@ -18,6 +18,7 @@ from tests.factories import make_product
 pytestmark = pytest.mark.django_db
 
 SEED = Path(settings.BASE_DIR).parent / "seed"
+TOTAL_SEED = 68  # 20 del catálogo inicial + 48 del catálogo de noviembre (en borrador)
 
 EXPECTED_STOCK = {
     "bolso-corazon-rojo": 4,
@@ -76,7 +77,7 @@ PRECIOS_CONFIRMADOS = {
 
 def test_seed_carga_los_precios_confirmados_y_publica_solo_lo_completo():
     call_command("seed_inventory", dir=str(SEED), verbosity=0)
-    assert Product.objects.count() == 20
+    assert Product.objects.count() == TOTAL_SEED
     for slug, price in PRECIOS_CONFIRMADOS.items():
         assert Product.objects.get(slug=slug).precio_venta_pen == price, slug
     # Sin costos cargados: la administradora los completa con la calculadora.
@@ -105,7 +106,7 @@ def test_seed_es_idempotente_y_el_stock_audita_limpio():
     call_command("seed_inventory", dir=str(SEED), verbosity=0)
     movements = InventoryMovement.objects.count()
     call_command("seed_inventory", dir=str(SEED), verbosity=0)
-    assert Product.objects.count() == 20
+    assert Product.objects.count() == TOTAL_SEED
     assert InventoryMovement.objects.count() == movements
     assert stock.audit_stock() == []
 
