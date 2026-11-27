@@ -1,17 +1,19 @@
 """Fotos y comprobantes: disco local (por defecto) o Supabase Storage por S3, y comprobantes siempre privados."""
 import io
 import os
+from pathlib import Path
 
 import environ
 import pytest
 from django.core.exceptions import ImproperlyConfigured
-from django.core.files.storage import storages
+from django.core.files.storage import default_storage, storages
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import Client
 from PIL import Image
 
 from apps.catalog.models import ProductImage
-from apps.core.storage import PrivateFileSystemStorage
+from apps.core.storage import PrivateFileSystemStorage, comprobantes
 from apps.payments.models import Payment
 from config.storage import storages_settings
 from tests.factories import make_order, make_product, make_user
@@ -255,3 +257,61 @@ def test_con_s3_las_fotos_van_al_bucket_publico_con_url_directa(api, admin_role,
     assert r.json()[0]["url"] == f"{SUPABASE_ENV['MEDIA_PUBLIC_BASE_URL']}/{image.imagen.name}"
     head = supabase.head_object(Bucket="fotos", Key=image.imagen.name)
     assert head["CacheControl"].startswith("public")
+
+
+# --- Migrar archivos existentes ----------------------------------------------------------------------
+
+def _archivo(root: Path, name: str, color="pink"):
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (4, 4), color).save(path, "PNG")
+    return path
+
+
+@pytest.mark.django_db
+def test_migrar_medios_mueve_comprobantes_viejos_a_la_carpeta_privada(disco):
+    _, (v,) = make_product(stock_units=1)
+    payment = Payment.objects.create(pedido=make_order(v), proveedor="manual_yape_plin", monto=100, idempotency_key="viejo", comprobante="comprobantes/viejo.png")
+    publico = _archivo(disco / "media", "comprobantes/viejo.png")
+
+    call_command("migrar_medios", "--origen", str(disco / "media"), "--dry-run", stdout=io.StringIO())
+    assert publico.exists() and not comprobantes.exists(payment.comprobante.name)
+
+    out = io.StringIO()
+    call_command("migrar_medios", "--origen", str(disco / "media"), "--borrar-comprobantes-publicos", stdout=out)
+    assert (disco / "privado" / "comprobantes/viejo.png").is_file()
+    assert not publico.exists()
+    assert "copiados: 1" in out.getvalue() and "comprobantes públicos borrados: 1" in out.getvalue()
+
+    # Repetirlo no hace nada (idempotente).
+    out = io.StringIO()
+    call_command("migrar_medios", "--origen", str(disco / "media"), stdout=out)
+    assert "ya estaban en destino: 1" in out.getvalue()
+
+
+@pytest.mark.django_db
+def test_migrar_medios_sube_fotos_y_comprobantes_a_supabase(disco, supabase):
+    product, (v,) = make_product(stock_units=1)
+    image = ProductImage.objects.create(producto=product, imagen="productos/bolso.png")
+    payment = Payment.objects.create(pedido=make_order(v), proveedor="manual_yape_plin", monto=100, idempotency_key="sube", comprobante="comprobantes/pago.png")
+    Payment.objects.create(pedido=payment.pedido, proveedor="manual_yape_plin", monto=100, idempotency_key="falta", comprobante="comprobantes/perdido.png")
+    _archivo(disco / "media", "productos/bolso.png")
+    _archivo(disco / "privado", "comprobantes/pago.png", color="blue")
+
+    err = io.StringIO()
+    call_command("migrar_medios", "--origen", str(disco / "media"), "--origen", str(disco / "privado"), stdout=io.StringIO(), stderr=err)
+    assert keys(supabase, "fotos") == [image.imagen.name]
+    assert keys(supabase, "comprobantes") == ["comprobantes/pago.png"]
+    assert "comprobantes/perdido.png" in err.getvalue()
+    assert default_storage.url(image.imagen.name).startswith(SUPABASE_ENV["MEDIA_PUBLIC_BASE_URL"])
+
+
+@pytest.mark.django_db
+def test_migrar_medios_nunca_borra_la_unica_copia(settings, disco):
+    """Si por error la carpeta privada apunta a la pública, el comprobante no se borra."""
+    settings.STORAGES = {**settings.STORAGES, "comprobantes": {"BACKEND": "apps.core.storage.PrivateFileSystemStorage", "OPTIONS": {"location": str(disco / "media")}}}
+    _, (v,) = make_product(stock_units=1)
+    Payment.objects.create(pedido=make_order(v), proveedor="manual_yape_plin", monto=100, idempotency_key="unica", comprobante="comprobantes/unica.png")
+    path = _archivo(disco / "media", "comprobantes/unica.png")
+    call_command("migrar_medios", "--origen", str(disco / "media"), "--borrar-comprobantes-publicos", stdout=io.StringIO())
+    assert path.exists()
