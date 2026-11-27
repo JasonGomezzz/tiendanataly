@@ -26,9 +26,9 @@ export default async function Home() {
           <div>
             <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-rose-text">Nuevas llegadas</p>
             <h1 className="mt-4 font-serif text-5xl leading-[1.05] text-umber-dark sm:text-6xl">
-              Bolsos, mochilas y fragancias que enamoran
+              Ropa, bolsos y accesorios que enamoran
             </h1>
-            <p className="mt-5 max-w-md text-umber">Importamos piezas seleccionadas y te las entregamos en Lima. Pocas unidades por modelo: cuando se acaban, se acaban.</p>
+            <p className="mt-5 max-w-md text-umber">Importamos piezas seleccionadas de distintas marcas, para mujer y hombre, y te las entregamos en Lima. Pocas unidades por modelo: cuando se acaban, se acaban.</p>
             <div className="mt-8 flex max-w-sm flex-col gap-3 sm:flex-row">
               <Link href="/tienda" className="inline-flex min-h-12 items-center justify-center bg-ink px-8 text-xs font-medium uppercase tracking-[0.2em] text-white hover:bg-umber-dark">
                 Ver la tienda

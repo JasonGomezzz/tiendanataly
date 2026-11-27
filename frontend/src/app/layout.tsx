@@ -10,8 +10,8 @@ const NAME = process.env.NEXT_PUBLIC_STORE_NAME ?? "Marle Fashion";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: `${NAME} · Bolsos, mochilas y fragancias`, template: `%s · ${NAME}` },
-  description: "Bolsos, mochilas y fragancias importadas, con entrega en Lima. Paga con Yape, Plin o transferencia.",
+  title: { default: `${NAME} · Ropa y accesorios importados para mujer y hombre`, template: `%s · ${NAME}` },
+  description: "Ropa, ropa interior, bolsos, relojes, fragancias y accesorios importados para mujer y hombre, con entrega en Lima. Paga con Yape, Plin o transferencia.",
   openGraph: { type: "website", locale: "es_PE", siteName: NAME, images: [{ url: "/brand/logo.png", width: 1254, height: 1254, alt: NAME }] },
 };
 
