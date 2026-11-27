@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { TrackOrder } from "@/components/AnalyticsEvents";
 import { MapaRecojo } from "@/components/MapaRecojo";
 import { OrderLive } from "@/components/OrderClient";
 import { PayMethods } from "@/components/PayMethods";
@@ -32,6 +33,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-8">
       <OrderLive active={order.estado === "PENDIENTE_PAGO" || order.estado === "PAGADO"} />
+      <TrackOrder order={order} />
       <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-rose-text">Pedido #{order.numero}</p>
       <h1 className="mt-2 font-serif text-4xl sm:text-5xl">
         {closed ? STATE_LABEL[order.estado] : order.estado === "PENDIENTE_PAGO" ? "Falta tu pago" : paidDeposit ? "Falta pagar tu saldo" : "¡Gracias por tu compra!"}

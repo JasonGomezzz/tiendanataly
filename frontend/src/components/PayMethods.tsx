@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { trackPaymentInfo } from "@/lib/analytics";
 import { money } from "@/lib/format";
 import type { BankAccount, StoreInfo } from "@/lib/types";
 import { CulqiPay } from "./CulqiPay";
@@ -84,7 +85,10 @@ export function PayMethods({ token, store, amount, whatsappUrl }: { token: strin
             key={m.id}
             type="button"
             aria-pressed={selected === m.id}
-            onClick={() => setSelected(m.id)}
+            onClick={() => {
+              setSelected(m.id);
+              trackPaymentInfo(m.kind);
+            }}
             className={`flex min-h-20 items-center gap-4 border p-3 text-left transition-colors ${selected === m.id ? "border-ink bg-paper" : "border-stone/60 hover:border-ink"}`}
           >
             <PayLogo kind={m.kind} label={m.label} />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { TrackViewItem } from "@/components/AnalyticsEvents";
 import { Gallery } from "@/components/Gallery";
 import { ProductBuy } from "@/components/ProductBuy";
 import { WhatsAppTopic } from "@/components/WhatsAppFloat";
@@ -65,6 +66,7 @@ export default async function ProductPage({ params }: Params) {
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <WhatsAppTopic product={product.nombre} />
+      <TrackViewItem product={{ slug: product.slug, nombre: product.nombre, marca: product.marca, categoria: product.categoria, precio_venta_pen: product.precio_venta_pen }} />
       <nav aria-label="Ruta" className="mb-6 text-[11px] uppercase tracking-[0.16em] text-umber">
         <Link href="/tienda" className="hover:text-ink">Tienda</Link> / <Link href={`/tienda?categoria=${product.categoria.slug}`} className="hover:text-ink">{product.categoria.nombre}</Link>
       </nav>
