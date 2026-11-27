@@ -36,9 +36,11 @@ class Order(models.Model):
     saldo_pen = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0"))
 
     metodo_entrega = models.CharField(max_length=20, choices=Entrega.choices, default=Entrega.DELIVERY_LIMA)
-    # Tarifa de envío usada (antes «zona»).
+    # Tarifa de envío usada (antes «zona»). Si la tarifa cambia después, `envio_detalle` conserva lo que se cobró.
     zona_envio = models.ForeignKey("shipping.ShippingRate", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     direccion_entrega = models.JSONField(default=dict, blank=True, help_text="Copia de la dirección al momento de comprar.")
+    ubigeo = models.CharField("ubigeo de entrega", max_length=6, blank=True, db_index=True, help_text="Distrito INEI de la dirección (vacío en recojo).")
+    envio_detalle = models.JSONField(default=dict, blank=True, help_text="Copia de la tarifa al comprar: courier, plazo, peso facturable.")
     notas = models.TextField(blank=True)
 
     # Reservado para boleta/factura (sin implementar).

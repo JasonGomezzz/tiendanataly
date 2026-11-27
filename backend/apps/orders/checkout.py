@@ -14,7 +14,7 @@ from apps.core.models import StoreSettings
 from apps.integrations.services import enqueue
 from apps.inventory import services as stock
 from apps.pricing.promos import cart_discount
-from apps.shipping.models import ShippingZone
+from apps.shipping.services import ShippingError, checkout_shipping
 
 from .attribution import clean_origin
 from .models import Order, OrderItem, OrderStatusHistory
@@ -65,14 +65,17 @@ def create_order_from_cart(cart, data, *, user=None, ip=None):
         raise CheckoutError("No se pueden mezclar productos en stock con productos por encargo en un mismo pedido.")
     tipo_venta = kinds.pop()
 
-    zone = ShippingZone.objects.filter(pk=data["zona_id"], activa=True, metodo=data["metodo_entrega"]).first()
-    if zone is None:
-        raise CheckoutError("La zona de envío elegida no es válida.")
-
     cfg = StoreSettings.load()
     subtotal = sum((price * qty for _, _, qty, price in lines), Decimal("0"))
-    envio = zone.costo
     descuento, _ = cart_discount([(p, qty, price) for _, p, qty, price in lines])
+    # El envío se cotiza aquí con las tarifas vigentes y el ubigeo del distrito; el navegador no manda costos.
+    try:
+        shipping = checkout_shipping(
+            data["metodo_entrega"], data["tarifa_id"], data.get("direccion"), [(v, qty) for v, _, qty, _ in lines], subtotal - descuento,
+        )
+    except ShippingError as exc:
+        raise CheckoutError(str(exc), code=exc.code) from exc
+    envio = shipping.costo
     total = (subtotal - descuento + envio).quantize(CENT)
     if tipo_venta == "por_encargo":
         adelanto = (total * cfg.pct_adelanto / Decimal("100")).quantize(CENT, rounding=ROUND_HALF_UP)
@@ -87,8 +90,8 @@ def create_order_from_cart(cart, data, *, user=None, ip=None):
 
     order = Order.objects.create(
         cliente=customer, tipo_venta=tipo_venta, subtotal_pen=subtotal, descuento_pen=descuento, envio_pen=envio, total_pen=total,
-        adelanto_pen=adelanto, saldo_pen=saldo, metodo_entrega=data["metodo_entrega"], zona_envio=zone,
-        direccion_entrega=data.get("direccion") or {}, notas=data.get("notas", ""),
+        adelanto_pen=adelanto, saldo_pen=saldo, metodo_entrega=data["metodo_entrega"], zona_envio=shipping.rate,
+        direccion_entrega=shipping.direccion, ubigeo=shipping.ubigeo, envio_detalle=shipping.detalle, notas=data.get("notas", ""),
         doc_tipo=data.get("doc_tipo", ""), doc_numero=data.get("doc_numero", ""), expira_en=expira,
         **clean_origin(data.get("origen")),
     )

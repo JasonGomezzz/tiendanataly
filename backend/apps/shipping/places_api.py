@@ -6,6 +6,7 @@ from rest_framework.views import APIView
 from apps.core.api import ScopedThrottleMixin
 
 from . import places
+from . import ubigeo as ubigeos
 
 MIN_CHARS = 4
 MAX_CHARS = 120
@@ -59,4 +60,6 @@ class PlacesDetailView(PlacesBase):
             return Response({"detail": "No pudimos obtener la dirección. Escríbela a mano."}, status=status.HTTP_502_BAD_GATEWAY)
         if data is None:
             return Response({"detail": "Escribe la dirección a mano."}, status=status.HTTP_429_TOO_MANY_REQUESTS)
+        # Si los nombres de Google coinciden sin dudas con un distrito, el checkout lo preselecciona.
+        data["ubigeo"] = ubigeos.resolve(data["departamento"], data["provincia"], data["distrito"]) or ""
         return Response(data)

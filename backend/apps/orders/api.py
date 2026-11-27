@@ -14,7 +14,6 @@ from apps.core import antispam
 from apps.core.api import CsrfProtectedMixin, ScopedThrottleMixin
 from apps.core.ip import client_ip
 from apps.payments.models import Payment
-from apps.shipping.models import ShippingZone
 
 from .attribution import analytics_id, clean_origin
 from .checkout import CheckoutError, create_order_from_cart
@@ -61,11 +60,17 @@ class OrderSerializer(serializers.ModelSerializer):
     def get_ref_analitica(self, obj):
         return analytics_id(obj)
 
+    envio = serializers.SerializerMethodField()
+
+    def get_envio(self, obj):
+        d = obj.envio_detalle or {}
+        return {"nombre": d.get("tarifa", ""), "courier": d.get("courier", ""), "plazo_dias": d.get("plazo_dias")}
+
     class Meta:
         model = Order
         fields = (
             "numero", "token", "estado", "tipo_venta", "subtotal_pen", "descuento_pen", "envio_pen", "total_pen", "adelanto_pen", "saldo_pen",
-            "monto_a_cobrar", "por_pagar", "metodo_entrega", "expira_en", "creado_en", "items", "historial", "pagos",
+            "monto_a_cobrar", "por_pagar", "metodo_entrega", "envio", "expira_en", "creado_en", "items", "historial", "pagos",
             "ref_analitica",
         )
 
@@ -113,6 +118,7 @@ class AddressDataSerializer(serializers.Serializer):
     distrito = serializers.CharField(max_length=60)
     direccion = serializers.CharField(max_length=255)
     referencia = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+    ubigeo = serializers.RegexField(r"^\d{6}$", required=False, allow_blank=True, default="", error_messages={"invalid": "Elige tu distrito de la lista."})
 
 
 class OriginField(serializers.Field):
@@ -130,7 +136,8 @@ class CheckoutSerializer(serializers.Serializer):
     telefono = serializers.RegexField(r"^\+?[0-9 ]{7,15}$", max_length=20, error_messages={"invalid": "Ingresa un teléfono válido."})
     email = serializers.EmailField(required=False, allow_blank=True, default="")
     metodo_entrega = serializers.ChoiceField(choices=Order.Entrega.choices)
-    zona_id = serializers.IntegerField()
+    tarifa_id = serializers.IntegerField(required=False)
+    zona_id = serializers.IntegerField(required=False)  # nombre anterior de tarifa_id; se acepta por compatibilidad
     direccion = AddressDataSerializer(required=False)
     notas = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
     doc_tipo = serializers.ChoiceField(choices=["DNI", "RUC"], required=False, allow_blank=True, default="")
@@ -153,6 +160,10 @@ class CheckoutSerializer(serializers.Serializer):
     def validate(self, attrs):
         if attrs["metodo_entrega"] != Order.Entrega.RECOJO and not attrs.get("direccion"):
             raise serializers.ValidationError({"direccion": "Indica la dirección de entrega."})
+        legacy = attrs.pop("zona_id", None)
+        attrs.setdefault("tarifa_id", legacy)
+        if attrs["tarifa_id"] is None:
+            raise serializers.ValidationError({"tarifa_id": "Elige cómo quieres recibir tu pedido."})
         return attrs
 
 

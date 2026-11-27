@@ -52,7 +52,7 @@ class ProductImageInline(admin.TabularInline):
 class ProductVariantInline(admin.TabularInline):
     model = ProductVariant
     extra = 0
-    fields = ("sku", "nombre", "atributo", "stock_disponible", "stock_reservado", "activo")
+    fields = ("sku", "nombre", "atributo", "stock_disponible", "stock_reservado", "activo", "peso_g", "largo_cm", "ancho_cm", "alto_cm")
     readonly_fields = ("stock_disponible", "stock_reservado")
 
 

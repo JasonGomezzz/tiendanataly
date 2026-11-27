@@ -53,6 +53,16 @@ class StoreSettings(models.Model):
         help_text="Tal como la buscarías en Google Maps. Ej: Parque Kennedy, Miraflores, Lima",
     )
 
+    # Envíos: peso facturable = máx(peso real, volumétrico = largo × ancho × alto / divisor).
+    divisor_volumetrico = models.PositiveIntegerField(
+        "divisor volumétrico (cm³ por kg)", default=5000, validators=[MinValueValidator(1000), MaxValueValidator(10000)],
+        help_text="El que use tu courier; casi siempre 5000.",
+    )
+    peso_default_g = models.PositiveIntegerField(
+        "peso por defecto de un producto (g)", default=500, validators=[MinValueValidator(1), MaxValueValidator(50000)],
+        help_text="Se usa cuando una variante no tiene peso cargado.",
+    )
+
     class Meta:
         verbose_name = "configuración de la tienda"
         verbose_name_plural = "configuración de la tienda"
