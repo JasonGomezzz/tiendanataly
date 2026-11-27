@@ -1,11 +1,12 @@
 from django.contrib import admin, messages
+from django.utils.html import format_html
 
-from apps.catalog.admin import thumbnail
 from apps.core.admin_mixins import AuditedAdminMixin
 from apps.core.audit import log_action
 from apps.core.models import AuditLog
 
 from . import services
+from .comprobantes import comprobante_url
 from .models import BankAccount, Payment, PaymentEvent
 
 
@@ -20,7 +21,14 @@ class PaymentAdmin(AuditedAdminMixin, admin.ModelAdmin):
 
     @admin.display(description="comprobante")
     def ver_comprobante(self, obj):
-        return thumbnail(obj.comprobante, 80) if obj.comprobante else "—"
+        # Vista protegida (revisa permisos y 2FA); el archivo no tiene URL pública.
+        url = comprobante_url(obj)
+        if not url:
+            return "—"
+        return format_html(
+            '<a href="{0}" target="_blank" rel="noopener noreferrer"><img src="{0}" style="height:80px;width:80px;object-fit:cover;border-radius:4px" alt="Comprobante"></a>',
+            url,
+        )
 
     def has_add_permission(self, request):
         return False
