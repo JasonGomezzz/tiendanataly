@@ -80,7 +80,7 @@ class MeStaffView(StaffView):
 
     def get(self, request):
         u = request.user
-        perms = ["payments.change_bankaccount", "catalog.add_product", "catalog.change_product", "catalog.ver_finanzas", "payments.view_payment", "payments.change_payment", "core.change_storesettings", "core.view_auditlog", "core.add_exchangerate", "orders.change_order"]
+        perms = ["shipping.change_shippingrate", "payments.change_bankaccount", "catalog.add_product", "catalog.change_product", "catalog.ver_finanzas", "payments.view_payment", "payments.change_payment", "core.change_storesettings", "core.view_auditlog", "core.add_exchangerate", "orders.change_order"]
         return Response({
             "id": u.pk, "email": u.email, "nombre": u.get_full_name() or u.get_username(),
             "rol": "superusuario" if u.is_superuser else ("administradora" if u.groups.filter(name=ADMINISTRADORA).exists() else "staff"),
