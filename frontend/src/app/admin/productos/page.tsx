@@ -10,6 +10,7 @@ import { api } from "@/lib/client";
 import { money } from "@/lib/format";
 
 const STATE: Record<string, string> = { borrador: "Borrador", publicado: "Publicado", agotado: "Agotado" };
+const PUBLICO: Record<string, string> = { mujer: "Mujer", hombre: "Hombre", unisex: "Unisex" };
 
 export default function ProductsAdmin() {
   const { can } = useAdmin();
@@ -48,7 +49,7 @@ export default function ProductsAdmin() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium uppercase tracking-wide">{p.nombre}</span>
-                  <span className="block text-xs text-umber">{p.marca_nombre} · {p.categoria_nombre}</span>
+                  <span className="block text-xs text-umber">{p.marca_nombre} · {p.categoria_nombre} · {PUBLICO[p.publico] ?? p.publico}</span>
                   <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                     <span className={`px-2 py-0.5 uppercase tracking-widest ${p.estado === "publicado" ? "bg-ink text-white" : "bg-paper text-umber"}`}>{STATE[p.estado]}</span>
                     <span>{p.tipo_venta === "por_encargo" ? "Por encargo" : `Stock ${p.stock_total}`}</span>
