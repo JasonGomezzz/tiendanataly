@@ -90,6 +90,28 @@ export type Dashboard = {
   ventas_mes?: string;
 };
 
+/** Reporte de /admin/ventas (montos en texto con 2 decimales, porcentajes con 1). */
+export type SalesRow = { creados: number; pagados: number; conversion_pct: string | null; ingresos: string };
+
+export type SalesReport = {
+  desde: string;
+  hasta: string;
+  resumen: {
+    pedidos_creados: number;
+    pedidos_pagados: number;
+    conversion_pct: string | null;
+    ingresos: string;
+    ticket_promedio: string;
+    unidades: number;
+    por_estado: Record<string, number>;
+  };
+  departamentos: { nombre: string; sin_direccion: boolean; pedidos: number; ingresos: string }[];
+  distritos: { distrito: string; provincia: string; departamento: string; pedidos: number; ingresos: string }[];
+  productos: { id: number; nombre: string; slug: string; unidades: number; pedidos: number; ingresos: string }[];
+  canales: (SalesRow & { fuente: string; medio: string })[];
+  campanas: (SalesRow & { campana: string })[];
+};
+
 export type PriceResult = {
   tipo_cambio: string;
   costo_usd: string;

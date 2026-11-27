@@ -63,6 +63,7 @@ function Login({ onDone }: { onDone: () => void }) {
 const TABS = [
   { href: "/admin", label: "Inicio", icon: "◧", perm: null },
   { href: "/admin/pedidos", label: "Pedidos", icon: "▤", perm: "orders.change_order" },
+  { href: "/admin/ventas", label: "Ventas", icon: "◔", perm: "catalog.ver_finanzas" },
   { href: "/admin/productos", label: "Productos", icon: "▣", perm: null },
   { href: "/admin/calculadora", label: "Precio", icon: "＄", perm: "catalog.ver_finanzas" },
   { href: "/admin/ajustes", label: "Ajustes", icon: "⚙", perm: "core.change_storesettings" },
@@ -133,7 +134,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           {tabs.map((t) => {
             const active = pathname === t.href || (t.href !== "/admin" && pathname.startsWith(t.href));
             return (
-              <Link key={t.href} href={t.href} className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[10px] uppercase tracking-wider ${active ? "text-ink" : "text-umber"}`}>
+              <Link key={t.href} href={t.href} className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] uppercase ${tabs.length > 5 ? "tracking-normal" : "tracking-wider"} ${active ? "text-ink" : "text-umber"}`}>
                 <span aria-hidden className="text-lg leading-none">{t.icon}</span>
                 {t.label}
               </Link>
