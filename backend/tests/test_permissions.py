@@ -141,7 +141,7 @@ def test_los_cambios_en_el_admin_quedan_en_el_log_de_auditoria(client, staff_rol
     product, _ = make_product()
     client.force_login(staff_role)
     data = {
-        "nombre": "Nombre nuevo", "slug": product.slug, "marca": product.marca_id, "categoria": product.categoria_id,
+        "nombre": "Nombre nuevo", "slug": product.slug, "marca": product.marca_id, "categoria": product.categoria_id, "publico": "mujer",
         "estado": "publicado", "tipo_venta": "stock_local", "orden": 0,
         "variantes-TOTAL_FORMS": 0, "variantes-INITIAL_FORMS": 0, "variantes-MIN_NUM_FORMS": 0, "variantes-MAX_NUM_FORMS": 1000,
         "imagenes-TOTAL_FORMS": 0, "imagenes-INITIAL_FORMS": 0, "imagenes-MIN_NUM_FORMS": 0, "imagenes-MAX_NUM_FORMS": 1000,

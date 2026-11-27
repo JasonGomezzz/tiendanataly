@@ -61,7 +61,7 @@ class ProductListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product
-        fields = ("slug", "nombre", "marca", "categoria", "linea", "tipo_venta", "precio_venta_pen", "oferta_cantidad", "oferta_precio", "imagen_principal", "stock", "ultimas_unidades", "agotado")
+        fields = ("slug", "nombre", "marca", "categoria", "publico", "linea", "tipo_venta", "precio_venta_pen", "oferta_cantidad", "oferta_precio", "imagen_principal", "stock", "ultimas_unidades", "agotado")
 
     def _stock(self, obj):
         if obj.tipo_venta == Product.TipoVenta.POR_ENCARGO:
@@ -111,6 +111,10 @@ class ProductFilter(django_filters.FilterSet):
     categoria = django_filters.CharFilter(field_name="categoria__slug")
     marca = django_filters.CharFilter(field_name="marca__slug")
     coleccion = django_filters.CharFilter(field_name="colecciones__slug")
+    # Mujer incluye unisex y Hombre también: un producto unisex aparece en las dos secciones.
+    publico = django_filters.ChoiceFilter(
+        choices=[(Product.Publico.MUJER, "Mujer"), (Product.Publico.HOMBRE, "Hombre")], method="filter_publico",
+    )
     precio_min = django_filters.NumberFilter(field_name="precio_venta_pen", lookup_expr="gte")
     precio_max = django_filters.NumberFilter(field_name="precio_venta_pen", lookup_expr="lte")
     disponible = django_filters.BooleanFilter(method="filter_disponible")
@@ -118,7 +122,10 @@ class ProductFilter(django_filters.FilterSet):
 
     class Meta:
         model = Product
-        fields = ["categoria", "marca", "coleccion", "precio_min", "precio_max", "disponible", "ultimas"]
+        fields = ["categoria", "marca", "coleccion", "publico", "precio_min", "precio_max", "disponible", "ultimas"]
+
+    def filter_publico(self, queryset, name, value):
+        return queryset.filter(publico__in=[value, Product.Publico.UNISEX])
 
     def filter_disponible(self, queryset, name, value):
         return queryset.filter(stock_libre__gt=0) if value else queryset.filter(stock_libre__lte=0)

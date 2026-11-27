@@ -75,14 +75,14 @@ class AjusteStockForm(forms.Form):
 
 @admin.register(Product)
 class ProductAdmin(AuditedAdminMixin, admin.ModelAdmin):
-    list_filter = ("estado", "tipo_venta", "marca", "categoria")
+    list_filter = ("estado", "publico", "tipo_venta", "marca", "categoria")
     search_fields = ("nombre", "slug", "variantes__sku")
     prepopulated_fields = {"slug": ("nombre",)}
     inlines = [ProductVariantInline, ProductImageInline]
     actions = ["publicar", "ocultar"]
     list_per_page = 30
     fieldsets = (
-        (None, {"fields": ("nombre", "slug", "marca", "categoria", "linea", "estado", "tipo_venta", "orden")}),
+        (None, {"fields": ("nombre", "slug", "marca", "categoria", "publico", "linea", "estado", "tipo_venta", "orden")}),
         ("Contenido", {"fields": ("descripcion", "detalles")}),
         ("Precios y costos", {"fields": FINANCE_FIELDS}),
         ("Interno", {"fields": ("notas_internas",)}),
@@ -98,9 +98,9 @@ class ProductAdmin(AuditedAdminMixin, admin.ModelAdmin):
         return [fs for fs in fieldsets if fs[0] != "Precios y costos"]
 
     def get_list_display(self, request):
-        cols = ["miniatura", "nombre", "marca", "categoria", "estado", "stock", "aviso_imagen"]
+        cols = ["miniatura", "nombre", "marca", "categoria", "publico", "estado", "stock", "aviso_imagen"]
         if self._can_see_finance(request):
-            cols.insert(5, "precio_venta_pen")
+            cols.insert(6, "precio_venta_pen")
         return cols
 
     @admin.display(description="foto")

@@ -16,13 +16,13 @@ _seq = count(1)
 PASSWORD = "Contrasena-Segura-123"
 
 
-def make_product(*, slug=None, stock_units=1, estado=Product.Estado.PUBLICADO, precio=Decimal("100"), variants=None):
+def make_product(*, slug=None, stock_units=1, estado=Product.Estado.PUBLICADO, precio=Decimal("100"), variants=None, publico=Product.Publico.MUJER):
     n = next(_seq)
     slug = slug or f"producto-{n}"
     brand, _ = Brand.objects.get_or_create(slug="vs", defaults={"nombre": "Victoria's Secret"})
     cat, _ = Category.objects.get_or_create(slug="bolsos", defaults={"nombre": "Bolsos"})
     product = Product.objects.create(
-        nombre=slug.replace("-", " ").title(), slug=slug, marca=brand, categoria=cat, estado=estado,
+        nombre=slug.replace("-", " ").title(), slug=slug, marca=brand, categoria=cat, estado=estado, publico=publico,
         precio_compra_usd=Decimal("30"), margen=Decimal("40"), precio_venta_pen=precio,
     )
     specs = variants or [("Única", stock_units)]

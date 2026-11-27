@@ -44,6 +44,11 @@ class Product(models.Model):
         STOCK_LOCAL = "stock_local", "Stock en Lima"
         POR_ENCARGO = "por_encargo", "Por encargo"
 
+    class Publico(models.TextChoices):
+        MUJER = "mujer", "Mujer"
+        HOMBRE = "hombre", "Hombre"
+        UNISEX = "unisex", "Unisex"
+
     nombre = models.CharField(max_length=160)
     slug = models.SlugField(max_length=160, unique=True)
     descripcion = models.TextField(blank=True)
@@ -51,6 +56,11 @@ class Product(models.Model):
     marca = models.ForeignKey(Brand, on_delete=models.PROTECT, related_name="productos")
     categoria = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="productos")
     linea = models.CharField("línea / presentación", max_length=120, blank=True)
+    # En la tienda, "Mujer" muestra mujer + unisex y "Hombre", hombre + unisex.
+    publico = models.CharField(
+        "público", max_length=6, choices=Publico.choices, default=Publico.MUJER, db_index=True,
+        help_text="Unisex aparece tanto en Mujer como en Hombre.",
+    )
     estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.BORRADOR, db_index=True)
     tipo_venta = models.CharField(max_length=12, choices=TipoVenta.choices, default=TipoVenta.STOCK_LOCAL)
     orden = models.PositiveIntegerField("orden de aparición", default=0)

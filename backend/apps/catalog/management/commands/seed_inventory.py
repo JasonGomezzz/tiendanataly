@@ -60,6 +60,7 @@ class Command(BaseCommand):
                     "nombre": p["nombre"],
                     "marca": Brand.objects.get(slug=p["marca"]),
                     "categoria": Category.objects.get(slug=p["categoria"]),
+                    "publico": p.get("publico", Product.Publico.MUJER),
                     "linea": p.get("linea", ""),
                     "descripcion": p.get("descripcion", ""),
                     "notas_internas": p.get("notas_internas", ""),
