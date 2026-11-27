@@ -83,6 +83,8 @@ services:
     environment:
       API_INTERNAL_URL: http://backend:8000
       REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+      # production | staging (staging: robots.txt con "Disallow: /").
+      SITE_ENV: ${SITE_ENV:-production}
     depends_on:
       - backend
     healthcheck:
@@ -101,6 +103,12 @@ services:
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS}
       ADMIN_URL_PATH: ${ADMIN_URL_PATH}
+      # Un solo dominio, staging con noindex y contraseña: ver infra/Caddyfile y docs/despliegue.md.
+      # Vacío: un sitio de relleno (http://www.localhost) que nunca recibe visitas. Caddy no acepta una dirección vacía.
+      SITE_WWW_ADDRESS: ${SITE_WWW_ADDRESS:-http://www.localhost}
+      SITE_ENV: ${SITE_ENV:-production}
+      STAGING_AUTH_USER: ${STAGING_AUTH_USER:-}
+      STAGING_AUTH_HASH: ${STAGING_AUTH_HASH:-}
     volumes:
       - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

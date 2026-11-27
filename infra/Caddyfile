@@ -1,7 +1,49 @@
 # Caddy: HTTPS automático (Let's Encrypt), compresión y enrutamiento.
 # SITE_ADDRESS = tu dominio (p. ej. marlefashion.pe). Para pruebas locales sin HTTPS usa ":80".
+# SITE_ENV = production (por defecto) | staging. En staging: noindex en todo y contraseña (ver docs/despliegue.md).
+# SITE_WWW_ADDRESS = www.tu-dominio.pe para redirigir www al dominio principal con 301 (sin definir: no se usa).
+
+# HSTS en TODAS las respuestas (tienda, API y archivos), solo por HTTPS y nunca en localhost:
+# en local un HSTS de un año dejaría al navegador forzando HTTPS también en localhost:3000.
+# Sin "preload" a propósito: entrar a la lista de precarga de los navegadores es difícil de deshacer.
+(hsts) {
+	@hsts {
+		protocol https
+		not host localhost 127.0.0.1
+	}
+	header @hsts {
+		defer
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+	@local_hsts host localhost 127.0.0.1
+	header @local_hsts -Strict-Transport-Security
+}
+
+# Según SITE_ENV se importa uno de estos dos bloques.
+(entorno_production) {
+}
+
+# Staging: que ningún buscador lo indexe y que solo entre quien tiene la contraseña.
+# STAGING_AUTH_USER y STAGING_AUTH_HASH (de `caddy hash-password`) son obligatorios. Si falta uno, Caddy no arranca;
+# si faltan los dos, staging responde 401 a todo. En ningún caso queda abierto.
+(entorno_staging) {
+	header {
+		defer
+		X-Robots-Tag "noindex, nofollow"
+	}
+	basic_auth {
+		{$STAGING_AUTH_USER} {$STAGING_AUTH_HASH}
+	}
+	# Las respuestas de error (el 401 de la contraseña, un 502 si la tienda no responde) también llevan noindex.
+	handle_errors {
+		header X-Robots-Tag "noindex, nofollow"
+	}
+}
+
 {$SITE_ADDRESS:localhost} {
 	encode zstd gzip
+	import hsts
+	import entorno_{$SITE_ENV:production}
 
 	header {
 		-Server
@@ -37,4 +79,11 @@
 	handle {
 		reverse_proxy frontend:3000
 	}
+}
+
+# Un solo dominio: www.tu-dominio.pe → https://tu-dominio.pe con 301, conservando la ruta.
+# Sin SITE_WWW_ADDRESS queda en http://www.localhost, que nunca recibe visitas reales ni pide certificado.
+{$SITE_WWW_ADDRESS:http://www.localhost} {
+	import hsts
+	redir https://{$SITE_ADDRESS:localhost}{uri} permanent
 }

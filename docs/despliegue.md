@@ -58,6 +58,28 @@ Tres formas, a elección: (1) en `/admin` → Ajustes, (2) en el admin de Django
 ### Datos de la tienda
 En `/admin` → Ajustes: WhatsApp, Yape/Plin, tipo de cambio, margen y comisión, minutos de reserva. En el admin de Django → *Zonas de envío*: costos reales.
 
+### Dominio único, HSTS y staging (Caddy)
+
+- **Un solo dominio:** con `SITE_WWW_ADDRESS=www.tu-dominio.pe` (y su DNS apuntando al mismo VPS) Caddy saca el certificado de `www` y responde **301** a `https://tu-dominio.pe` conservando la ruta y los parámetros. `http://` siempre pasa a `https://`.
+- **HSTS:** Caddy pone `Strict-Transport-Security: max-age=31536000; includeSubDomains` en **todas** las respuestas por HTTPS (tienda, API, fotos), reemplazando el que mandan Next o Django para que haya uno solo. No lo pone en `localhost` ni por HTTP, así que las pruebas locales con `SITE_ADDRESS=localhost` o `:80` no dejan al navegador forzando HTTPS. Sin `preload` a propósito (salir de esa lista toma meses).
+- **Staging:** un servidor aparte con este mismo compose y su propio `.env.prod`:
+  ```bash
+  SITE_ENV=staging
+  SITE_ADDRESS=staging.tu-dominio.pe
+  NEXT_PUBLIC_SITE_URL=https://staging.tu-dominio.pe
+  STAGING_AUTH_USER=marle
+  STAGING_AUTH_HASH='$2a$14$...'     # comillas SIMPLES: el hash tiene "$"
+  ```
+  El hash se genera sin instalar nada (la clave no queda en el historial si la escribes cuando la pide):
+  ```bash
+  docker run --rm -it caddy:2 caddy hash-password
+  ```
+  En staging Caddy pide usuario y contraseña en todo el sitio, agrega `X-Robots-Tag: noindex, nofollow` a todas las respuestas (también al 401) y `/robots.txt` responde `Disallow: /`. Si falta el usuario o el hash, Caddy no arranca o responde 401 a todo: staging nunca queda abierto. En producción (`SITE_ENV=production`, el valor por defecto) nada de esto se aplica.
+- Comprobar la sintaxis del Caddyfile antes de subirlo:
+  ```bash
+  docker run --rm -v "$PWD/infra:/etc/caddy" -e SITE_ADDRESS=tu-dominio.pe -e SITE_WWW_ADDRESS=www.tu-dominio.pe caddy:2 caddy validate --config /etc/caddy/Caddyfile
+  ```
+
 ## 3. Actualizar
 
 ```bash
