@@ -19,9 +19,10 @@
 - [ ] Dominio comprado y DNS apuntando al VPS.
 - [ ] `.env.prod` completo; `DJANGO_SECRET_KEY`, contraseñas y `ADMIN_URL_PATH` generados al azar; `DJANGO_DEBUG=false`.
 - [ ] Superusuario técnico creado; administradora y staff **sin** superusuario; 2FA activado con `enroll_2fa` y códigos de respaldo entregados.
-- [ ] Correo SMTP configurado (recuperar contraseña) y probado.
+- [ ] Correo SMTP configurado y probado. Lo usan recuperar contraseña y **confirmar el correo al registrarse**: con `ACCOUNT_EMAIL_VERIFICATION=true` (por defecto) sin SMTP nadie puede crear cuenta (el registro responde 503; la compra como invitada sigue). Probar con una cuenta real: registrarse, recibir el enlace, confirmarlo en `/verificar-correo` e ingresar; y pedir un enlace para restablecer la contraseña.
 - [ ] Correo con el dominio propio (ver `docs/despliegue.md`, «Correo con el dominio propio»): `DEFAULT_FROM_EMAIL` con `@tu-dominio.pe`, dominio verificado en el proveedor SMTP, **un solo** registro SPF con su `include:`, DKIM publicado y la firma activada en el proveedor.
 - [ ] DMARC publicado en `p=none` con `rua` a un buzón propio (sin `ruf`), y `sendtestemail` a una cuenta de prueba con `spf=pass`, `dkim=pass header.d=tu-dominio.pe` y `dmarc=pass` en las cabeceras.
+- [x] Cuentas y sesiones (en código): la sesión del panel se cierra a las 12 h de entrar (`STAFF_SESSION_SECONDS`), el enlace para restablecer la contraseña dura 1 h y sirve una sola vez (`PASSWORD_RESET_TIMEOUT`), cambiarla cierra las demás sesiones, y las clientas nuevas confirman su correo antes de ingresar (enlace de 48 h, reenvío con límite). Las cuentas existentes quedaron verificadas.
 - [ ] Respaldo copiado **fuera** del servidor, cifrado, con aviso si falla (`BACKUP_OFFSITE`, `.env.offsite` y `BACKUP_PING_URL`; ver `docs/respaldos.md`) y restauración probada en el servidor real. Es lo más importante de la lista.
 - [ ] Sentry (plan gratuito) con `SENTRY_DSN` en `.env.prod`, y un chequeo externo gratuito a `/health/` (ver `docs/despliegue.md`, sección 6).
 - [ ] En el servidor: `chmod 600 .env.prod .env.offsite`, firewall solo con 22/80/443, y confirmar con `docker compose ps` que `db` y `redis` no publican puertos y que hay **una sola** instancia de `beat`.
