@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
   // Staging nunca se indexa (Caddy además agrega X-Robots-Tag y pide contraseña).
   if (process.env.SITE_ENV === "staging") return { rules: [{ userAgent: "*", disallow: "/" }] };
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/checkout", "/bolsa", "/cuenta", "/pedido/", "/api/", "/admin"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/checkout", "/bolsa", "/cuenta", "/restablecer", "/verificar-correo", "/pedido/", "/api/", "/admin"] }],
     sitemap: `${SITE}/sitemap.xml`,
   };
 }
