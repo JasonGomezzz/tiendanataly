@@ -60,6 +60,16 @@ export type StoreInfo = {
   punto_recojo_direccion: string;
   mapa_embed_key: string;
   direcciones_google: boolean;
+  retencion?: Retencion;
+};
+
+/** Días que se guarda cada dato antes de la limpieza diaria (RETENCION_* del backend). */
+export type Retencion = {
+  carritos_dias: number;
+  outbox_dias: number;
+  eventos_pago_dias: number;
+  comprobantes_rechazados_dias: number;
+  pedidos_sin_pago_dias: number;
 };
 
 export type Zone = {

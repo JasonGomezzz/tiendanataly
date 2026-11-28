@@ -1,9 +1,28 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalPage } from "@/components/Legal";
+import { getStore } from "@/lib/api";
+import { whatsappLink } from "@/lib/format";
+import type { Retencion } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Política de privacidad" };
 
-export default function Privacy() {
+// Mismos valores por defecto que RETENCION_* del backend: solo se usan si la API no responde.
+const PLAZOS_POR_DEFECTO: Retencion = {
+  carritos_dias: 30,
+  outbox_dias: 90,
+  eventos_pago_dias: 180,
+  comprobantes_rechazados_dias: 90,
+  pedidos_sin_pago_dias: 180,
+};
+
+const dias = (n: number) => `${n} ${n === 1 ? "día" : "días"}`;
+
+export default async function Privacy() {
+  const store = await getStore();
+  const plazo = { ...PLAZOS_POR_DEFECTO, ...store?.retencion };
+  const wa = whatsappLink(store?.whatsapp, "Hola, quiero ejercer mis derechos sobre mis datos personales. Mi número de pedido es: ");
+
   return (
     <LegalPage title="Política de privacidad">
       <section>
@@ -50,13 +69,36 @@ export default function Privacy() {
         <p>A Google Analytics le enviamos las páginas que visitas (sin códigos de seguimiento de pedidos ni lo que escribes en formularios o en el buscador), los productos que ves o añades a la bolsa y el monto de tus compras con un código interno que no te identifica. <strong>Nunca</strong> le enviamos tu nombre, teléfono, correo, DNI ni dirección. Google, como encargado, recibe tu dirección IP para calcular una ubicación aproximada (ciudad) y procesa los datos en servidores fuera del Perú (flujo transfronterizo). Desactivamos las funciones de publicidad y personalización de anuncios de Google. Mientras no aceptes, no se carga ningún código de Google Analytics.</p>
         <p>Puedes aceptar, rechazar o cambiar tu elección en cualquier momento desde <strong>«Preferencias de cookies»</strong>, al pie de cada página. Si retiras tu consentimiento, dejamos de enviar datos y borramos las cookies de Google Analytics de tu navegador. También puedes borrar las cookies desde la configuración de tu navegador.</p>
       </section>
-      <section>
-        <h2>Tus derechos</h2>
-        <p>Puedes acceder, rectificar, cancelar u oponerte al tratamiento de tus datos. Desde tu cuenta puedes eliminar tus datos personales; tus pedidos se conservan de forma anónima por obligaciones contables. También puedes escribirnos por WhatsApp.</p>
+      <section id="conservacion" className="scroll-mt-6">
+        <h2>Cuánto tiempo guardamos tus datos</h2>
+        <p>Guardamos cada dato solo mientras hace falta. Todos los días una limpieza automática borra o anonimiza lo que ya venció:</p>
+        <ul>
+          <li><strong>Tu bolsa</strong>: se borra si pasan {dias(plazo.carritos_dias)} sin que agregues, cambies o quites productos.</li>
+          <li><strong>Pedidos que no se pagaron</strong> (vencidos o cancelados sin pago): a los {dias(plazo.pedidos_sin_pago_dias)} sin movimiento borramos tu nombre, teléfono, correo, dirección exacta, referencia, notas y documento. Solo queda, sin nada que te identifique, qué se pidió, el monto y el distrito, para nuestras estadísticas de ventas.</li>
+          <li><strong>Comprobantes de pago rechazados</strong>: borramos la imagen a los {dias(plazo.comprobantes_rechazados_dias)} de revisarla; queda solo el registro de que hubo un pago rechazado.</li>
+          <li><strong>Pedidos pagados y sus comprobantes aprobados</strong>: los conservamos como respaldo contable de la venta durante el plazo que exigen las normas tributarias y contables: <strong>[plazo por confirmar con el contador]</strong>.</li>
+          <li><strong>Tu cuenta</strong>: mientras la tengas. Puedes eliminarla cuando quieras (ver «Tus derechos y cómo pedir el borrado»).</li>
+          <li><strong>Tu sesión</strong>: la cookie dura lo indicado en «Cookies y analítica»; las sesiones vencidas se borran del servidor cada día.</li>
+          <li><strong>Registros técnicos</strong>: los avisos internos sobre el estado de tu pedido (por ejemplo, para escribirte por WhatsApp) se borran a los {dias(plazo.outbox_dias)} de enviados, y los avisos automáticos de una pasarela de pago, si se usa, a los {dias(plazo.eventos_pago_dias)}.</li>
+          <li><strong>Libro de Reclamaciones</strong>: las hojas se conservan durante el plazo que exige la normativa de protección al consumidor.</li>
+        </ul>
+        <p>Las copias de respaldo de la tienda se renuevan solas: lo que borramos puede seguir en ellas hasta que esas copias venzan, y solo se usan para recuperar la tienda ante una falla.</p>
+      </section>
+      <section id="derechos" className="scroll-mt-6">
+        <h2>Tus derechos y cómo pedir el borrado</h2>
+        <p>Puedes acceder a tus datos, rectificarlos, pedir que los borremos (cancelación) u oponerte a su tratamiento.</p>
+        <ul>
+          <li><strong>Si tienes cuenta</strong>: entra a <Link href="/cuenta" className="underline underline-offset-4 hover:text-ink">Mi cuenta</Link> y usa «Eliminar mi cuenta y mis datos». Borramos al instante tu nombre, teléfono, correo y direcciones guardadas, y cerramos tu cuenta.</li>
+          <li>
+            <strong>Si compraste sin cuenta, o para cualquier otro derecho</strong>: escríbenos por{" "}
+            {wa ? <a href={wa} className="underline underline-offset-4 hover:text-ink">WhatsApp</a> : "WhatsApp"} con tu número de pedido. Para proteger tus datos, te pediremos confirmar que el pedido es tuyo (por ejemplo, escribiéndonos desde el número que usaste al comprar). Te respondemos dentro del plazo que fija la ley.
+          </li>
+        </ul>
+        <p>Los pedidos pagados no se borran porque son respaldo contable, pero del resto de tus datos borramos o anonimizamos lo que ya no haga falta. Si no estás conforme con nuestra respuesta, puedes acudir a la Autoridad Nacional de Protección de Datos Personales del Ministerio de Justicia y Derechos Humanos.</p>
       </section>
       <section>
-        <h2>Seguridad y conservación</h2>
-        <p>Protegemos tus datos con medidas técnicas y de acceso restringido. Los conservamos mientras sean necesarios para las finalidades indicadas y las obligaciones legales.</p>
+        <h2>Seguridad</h2>
+        <p>Protegemos tus datos con medidas técnicas y de acceso restringido. Los comprobantes que subes se guardan en un almacenamiento privado que solo ve el personal autorizado.</p>
       </section>
     </LegalPage>
   );
