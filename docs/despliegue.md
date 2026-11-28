@@ -92,6 +92,49 @@ Checkout, registro, recuperar contraseña, subir comprobante y Libro de Reclamac
 - **Decisión: si Cloudflare no responde, falla abierto.** Ante una caída, un tiempo agotado o una llave secreta mal puesta, el formulario pasa y queda un aviso en el log (error si es la llave, visible en Sentry): una caída ajena no debe frenar las ventas, y el honeypot y los límites por IP siguen activos. Un token ausente, falso, vencido o ya usado siempre se rechaza con «No pudimos comprobar que eres una persona…».
 - Para probar en local sin cuenta, Cloudflare publica llaves de prueba que funcionan en `localhost`: pública `1x00000000000000000000AA` con secreta `1x0000000000000000000000000000000AA` (siempre pasa) o `2x0000000000000000000000000000000AA` (siempre falla).
 
+### Correo con el dominio propio (SPF, DKIM y DMARC)
+
+La tienda manda correos (recuperar contraseña) por el SMTP de `EMAIL_HOST`. Para que lleguen a la bandeja de entrada y nadie pueda mandar correos falsos a nombre de la tienda, el dominio necesita tres registros DNS. Los valores exactos los da el proveedor SMTP que elijas (Brevo, Amazon SES, Google Workspace, Zoho, Mailgun u otro): los de abajo son **ejemplos genéricos** con `tu-dominio.pe` y `tu-proveedor.com`.
+
+1. **Remitente con el mismo dominio.** En `.env.prod`: `DEFAULT_FROM_EMAIL=Marle Fashion <no-responder@tu-dominio.pe>`. El dominio del `From` tiene que ser el que firma DKIM y cubre SPF; si mandas «desde» un `@gmail.com` por otro SMTP, DMARC falla y el correo termina en spam. Antes de mandar nada, verifica el dominio en el panel del proveedor.
+2. **SPF**: qué servidores pueden enviar por el dominio.
+   ```
+   Tipo: TXT   Nombre: @   Valor: v=spf1 include:_spf.tu-proveedor.com ~all
+   ```
+   - **Un solo** registro `v=spf1` por dominio: si ya existe uno (por ejemplo, del correo de la dueña), agrega el `include:` del proveedor dentro del mismo registro.
+   - Máximo 10 consultas DNS en total (cada `include:` cuenta).
+   - Algunos proveedores (SES, Mailgun) usan un subdominio propio como remitente técnico (`Return-Path`), por ejemplo `envios.tu-dominio.pe`: en ese caso el SPF va en ese subdominio, tal como lo indique el proveedor.
+3. **DKIM**: la firma de cada correo. El proveedor genera la llave y te da el registro:
+   ```
+   Tipo: TXT     Nombre: selector._domainkey   Valor: v=DKIM1; k=rsa; p=MIIBIjANBgkq...   (llave pública del proveedor)
+   Tipo: CNAME   Nombre: selector._domainkey   Valor: selector.dkim.tu-proveedor.com        (otros proveedores usan CNAME)
+   ```
+   Copia exactamente el selector y el valor que muestre su panel, espera a que el DNS propague y **activa la firma** en el proveedor. Si te deja elegir, usa una llave de 2048 bits. En el DNS solo va la llave pública; la privada nunca sale del proveedor.
+4. **DMARC**: qué hacer con los correos que no pasan SPF ni DKIM con el dominio del `From`, y a dónde mandar los reportes. Se sube por etapas:
+
+   | Etapa | Registro TXT en `_dmarc` | Cuándo pasar a la siguiente |
+   |---|---|---|
+   | 1. Observar | `v=DMARC1; p=none; rua=mailto:dmarc@tu-dominio.pe` | al configurar el correo; no bloquea nada, solo junta reportes |
+   | 2. Cuarentena | `v=DMARC1; p=quarantine; rua=mailto:dmarc@tu-dominio.pe` | cuando, tras 2 a 4 semanas de reportes, todo el correo legítimo pasa SPF o DKIM alineado con `tu-dominio.pe` |
+   | 3. Rechazo | `v=DMARC1; p=reject; rua=mailto:dmarc@tu-dominio.pe` | después de otras 2 a 4 semanas en cuarentena sin correos legítimos afectados |
+
+   - `rua` recibe un reporte diario en XML con las IP que mandaron correo por el dominio y si pasaron o no; no trae el contenido de los correos. Usa un buzón propio que alguien revise. Si el buzón es de **otro** dominio, ese dominio tiene que autorizarlo con un TXT `tu-dominio.pe._report._dmarc` y valor `v=DMARC1`.
+   - No pongas `ruf=` (reportes forenses): pueden incluir partes de los correos, con datos de las clientas.
+   - `p=none` no protege; solo sirve para mirar. La meta es `p=reject`.
+5. **Cómo verificarlo:**
+   - DNS publicado:
+     ```bash
+     dig +short TXT tu-dominio.pe                       # debe salir un solo "v=spf1 ..."
+     dig +short TXT selector._domainkey.tu-dominio.pe    # o CNAME, según el proveedor
+     dig +short TXT _dmarc.tu-dominio.pe
+     ```
+   - Correo real desde la tienda, a una cuenta de prueba (sin datos de clientas):
+     ```bash
+     $P exec backend python manage.py sendtestemail tu-correo-de-prueba@gmail.com   # sale con DEFAULT_FROM_EMAIL
+     ```
+     En Gmail abre el correo → *Mostrar original*: debe decir `SPF: PASS`, `DKIM: 'PASS' con el dominio tu-dominio.pe` y `DMARC: 'PASS'`. En cualquier otro cliente, busca la cabecera `Authentication-Results`: `spf=pass`, `dkim=pass header.d=tu-dominio.pe` y `dmarc=pass header.from=tu-dominio.pe`.
+   - También sirve un verificador de entregabilidad (te da una dirección temporal y puntúa el correo) o el comprobador de DNS del propio proveedor. Mándales solo correos de prueba.
+
 ## 3. Actualizar
 
 ```bash
@@ -134,3 +177,4 @@ Antes de actualizar, haz un respaldo manual (`$P exec backup sh /scripts/backup.
 | Avisos de errores (Sentry) | Hecho en el backend, apagado hasta poner `SENTRY_DSN`; falta el frontend |
 | Comprobantes de pago privados | Hecho: carpeta `private_media` (o bucket privado) y vista protegida del panel; Caddy da 404 en `/media/comprobantes/` |
 | Base y archivos en Supabase | Hecho en el código y probado en local; falta crear el proyecto (ver `docs/supabase.md`) |
+| Correo del dominio con SPF, DKIM y DMARC | Documentado (sección 2); falta el dominio y el proveedor SMTP |
