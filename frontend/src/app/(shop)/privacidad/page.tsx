@@ -43,6 +43,7 @@ export default async function Privacy() {
         <ul>
           <li>Gestionar tu pedido, la entrega y la atención posventa.</li>
           <li>Avisarte por WhatsApp sobre el estado de tu pedido.</li>
+          <li>Si creas una cuenta: confirmar tu correo y, si la olvidas, ayudarte a recuperar tu contraseña por correo.</li>
           <li>Enviarte novedades, solo si lo aceptaste expresamente (puedes retirarlo cuando quieras).</li>
         </ul>
       </section>
