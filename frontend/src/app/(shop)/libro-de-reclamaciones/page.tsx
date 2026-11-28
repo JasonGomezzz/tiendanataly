@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Honeypot, useAntispam } from "@/components/Antispam";
 import { btnPrimary, inputClass, labelClass } from "@/components/ui";
 import { api, ApiError, messageFrom } from "@/lib/client";
 
@@ -9,12 +10,13 @@ export default function ComplaintsBook() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [minor, setMinor] = useState(false);
+  const antispam = useAntispam();
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const d = { ...Object.fromEntries(new FormData(e.currentTarget)), ...antispam.fields(e.currentTarget) } as Record<string, string>;
     try {
       const res = await api<{ correlativo: string }>("/complaints/", {
         json: { ...d, es_menor: minor, monto_reclamado: d.monto_reclamado || null },
@@ -22,6 +24,7 @@ export default function ComplaintsBook() {
       setDone(res.correlativo);
     } catch (err) {
       setError(err instanceof ApiError ? messageFrom(err.data) || "Revisa los datos del formulario." : "No pudimos enviar tu hoja. Inténtalo de nuevo.");
+      antispam.reset();
     } finally {
       setBusy(false);
     }
@@ -71,8 +74,10 @@ export default function ComplaintsBook() {
         <div><label htmlFor="tipo" className={labelClass}>Tipo</label><select id="tipo" name="tipo" required className={inputClass}><option value="reclamo">Reclamo</option><option value="queja">Queja</option></select></div>
         <div><label htmlFor="detalle" className={labelClass}>Detalle</label><textarea id="detalle" name="detalle" required rows={4} className={inputClass} /></div>
         <div><label htmlFor="pedido_consumidor" className={labelClass}>Pedido del consumidor</label><textarea id="pedido_consumidor" name="pedido_consumidor" required rows={2} className={inputClass} /></div>
+        <Honeypot />
+        {antispam.widget}
         {error && <p role="alert" className="text-sm text-rose-text">{error}</p>}
-        <button disabled={busy} className={btnPrimary}>{busy ? "Enviando…" : "Enviar hoja de reclamación"}</button>
+        <button disabled={busy || !antispam.ready} className={btnPrimary}>{busy ? "Enviando…" : "Enviar hoja de reclamación"}</button>
       </form>
     </div>
   );

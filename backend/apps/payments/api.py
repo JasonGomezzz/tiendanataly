@@ -11,6 +11,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core import antispam
 from apps.core.api import CsrfProtectedMixin, ScopedThrottleMixin
 from apps.core.validators import validate_image_file
 from apps.integrations.services import enqueue
@@ -41,8 +42,14 @@ class ManualPaymentView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
         order = get_object_or_404(Order, public_token=public_token)
         if order.amount_due() <= 0:
             return Response({"detail": "Este pedido ya no admite pagos."}, status=status.HTTP_409_CONFLICT)
+        if antispam.honeypot_filled(request.data):
+            antispam.log_honeypot(request)
+            # Parece recibido, pero no se guarda el archivo ni se crea el pago.
+            return Response({"estado": Payment.Estado.EN_REVISION, "monto": str(order.amount_due())}, status=status.HTTP_201_CREATED)
         s = ManualPaymentSerializer(data=request.data)
         s.is_valid(raise_exception=True)
+        if error := antispam.check_turnstile(request):
+            return error
         key = f"{order.pk}:{s.validated_data.get('idempotency_key') or uuid.uuid4().hex}"
         # El monto lo define el servidor a partir del pedido; el cliente no lo envía.
         payment = get_provider("manual_yape_plin").create_payment(

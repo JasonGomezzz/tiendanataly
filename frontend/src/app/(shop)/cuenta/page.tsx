@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { Honeypot, useAntispam } from "@/components/Antispam";
 import { useCart } from "@/components/CartProvider";
 import { btnOutline, btnPrimary, inputClass, labelClass } from "@/components/ui";
 import { api, ApiError, messageFrom, resetCsrf, sessionInfo } from "@/lib/client";
@@ -18,6 +19,7 @@ export default function AccountPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [f, setF] = useState({ email: "", password: "", nombre: "", telefono: "", privacy: false, terms: false, marketing: false });
+  const antispam = useAntispam();
 
   const load = useCallback(async () => {
     try {
@@ -36,15 +38,16 @@ export default function AccountPage() {
     void load();
   }, [load]);
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const spam = antispam.fields(e.currentTarget);
     setBusy(true);
     setError(null);
     try {
       if (mode === "login") {
         await api("/auth/login/", { json: { email: f.email, password: f.password } });
       } else {
-        await api("/auth/register/", { json: { email: f.email, password: f.password, nombre: f.nombre, telefono: f.telefono, acepta_privacidad: f.privacy, acepta_terminos: f.terms, acepta_marketing: f.marketing } });
+        await api("/auth/register/", { json: { email: f.email, password: f.password, nombre: f.nombre, telefono: f.telefono, acepta_privacidad: f.privacy, acepta_terminos: f.terms, acepta_marketing: f.marketing, ...spam } });
       }
       resetCsrf(); // Django rota el token CSRF al iniciar sesión
       await api("/cart/merge/", { method: "POST", json: {} }).catch(() => undefined);
@@ -53,6 +56,7 @@ export default function AccountPage() {
     } catch (err) {
       const status = err instanceof ApiError ? err.status : 0;
       setError(status === 429 ? "Demasiados intentos. Espera unos minutos." : err instanceof ApiError ? messageFrom(err.data) : "No pudimos conectar. Inténtalo de nuevo.");
+      antispam.reset();
     } finally {
       setBusy(false);
     }
@@ -126,8 +130,10 @@ export default function AccountPage() {
             <label className="flex items-start gap-3 text-umber"><input type="checkbox" checked={f.marketing} onChange={(e) => setF((s) => ({ ...s, marketing: e.target.checked }))} className="mt-1" /><span>Quiero recibir novedades (opcional).</span></label>
           </div>
         )}
+        {mode === "register" && <Honeypot />}
+        {mode === "register" && antispam.widget}
         {error && <p role="alert" className="text-sm text-rose-text">{error}</p>}
-        <button disabled={busy} className={btnPrimary}>{busy ? "Un momento…" : mode === "login" ? "Ingresar" : "Crear cuenta"}</button>
+        <button disabled={busy || (mode === "register" && !antispam.ready)} className={btnPrimary}>{busy ? "Un momento…" : mode === "login" ? "Ingresar" : "Crear cuenta"}</button>
       </form>
       {mode === "login" && <Link href="/restablecer" className="mt-4 block text-center text-xs uppercase tracking-[0.18em] text-umber underline underline-offset-4">¿Olvidaste tu contraseña?</Link>}
       <button onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(null); }} className="mt-6 w-full text-center text-xs uppercase tracking-[0.18em] text-umber underline underline-offset-4">

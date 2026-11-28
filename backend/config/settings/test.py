@@ -30,3 +30,5 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {k: "1000/min" for k in REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]},
 }
 OTP_TOTP_THROTTLE_FACTOR = 0
+# Turnstile apagado salvo en los tests que lo prenden (nunca se llama a Cloudflare de verdad).
+TURNSTILE_SECRET_KEY = ""

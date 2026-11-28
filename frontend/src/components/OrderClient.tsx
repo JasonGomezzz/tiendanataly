@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, messageFrom } from "@/lib/client";
+import { Honeypot, useAntispam } from "./Antispam";
 import { btnPrimary, inputClass, labelClass } from "./ui";
 
 /** Refresca el seguimiento cada 30 s mientras el pedido espera pago o verificación. */
@@ -23,8 +24,9 @@ export function ProofUploader({ token, metodo, banco = "" }: { token: string; me
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const antispam = useAntispam();
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
@@ -38,11 +40,13 @@ export function ProofUploader({ token, metodo, banco = "" }: { token: string; me
     form.append("metodo", metodo);
     if (banco) form.append("banco", banco);
     form.append("idempotency_key", key.current);
+    for (const [name, value] of Object.entries(antispam.fields(e.currentTarget))) form.append(name, value);
     try {
       await api(`/orders/${token}/payments/manual/`, { form });
       router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? messageFrom(err.data) : "No pudimos subir tu comprobante.");
+      antispam.reset();
       setBusy(false);
     }
   }
@@ -54,8 +58,10 @@ export function ProofUploader({ token, metodo, banco = "" }: { token: string; me
         <input id="comprobante" type="file" accept="image/jpeg,image/png,image/webp" required onChange={(e) => setFile(e.target.files?.[0] ?? null)} className={inputClass} />
         <p className="mt-1 text-xs text-umber">JPG, PNG o WEBP de hasta 5 MB. Verificamos tu pago y te avisamos.</p>
       </div>
+      <Honeypot />
+      {antispam.widget}
       {error && <p role="alert" className="text-sm text-rose-text">{error}</p>}
-      <button disabled={busy || !file} className={btnPrimary}>{busy ? "Subiendo…" : "Enviar comprobante"}</button>
+      <button disabled={busy || !file || !antispam.ready} className={btnPrimary}>{busy ? "Subiendo…" : "Enviar comprobante"}</button>
     </form>
   );
 }

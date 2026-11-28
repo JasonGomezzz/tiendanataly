@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CartProvider } from "@/components/CartProvider";
 import { Header } from "@/components/Header";
+import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { getStore } from "@/lib/api";
 
 const NAME = process.env.NEXT_PUBLIC_STORE_NAME ?? "Marle Fashion";
@@ -24,10 +25,10 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         <main id="contenido">{children}</main>
         <CartDrawer />
       </CartProvider>
-      <footer className="mt-24 border-t border-stone/30 bg-paper px-4 py-12 text-sm text-umber sm:px-8">
+      <footer className="mt-24 border-t border-stone/30 bg-paper px-4 pb-24 pt-12 text-sm text-umber sm:px-8">
         <div className="mx-auto grid max-w-7xl gap-8 sm:grid-cols-3">
           <div>
-            <Image src="/brand/logo-640.png" alt={name} width={96} height={96} className="mb-3 h-24 w-24 rounded-full" />
+            <Image src="/brand/logo-640.png" alt={`Logo de ${name}`} width={96} height={96} className="mb-3 h-24 w-24 rounded-full" />
             <p className="font-serif text-2xl text-ink">{name}</p>
             <p className="mt-1 text-xs italic">Tu estilo, nuestra inspiración ♡</p>
             <p className="mt-3 max-w-xs text-xs leading-relaxed">{aviso}</p>
@@ -49,6 +50,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           </div>
         </div>
       </footer>
+      <WhatsAppFloat phone={store?.whatsapp} store={name} />
     </>
   );
 }

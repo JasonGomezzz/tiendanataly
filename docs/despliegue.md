@@ -58,6 +58,38 @@ Tres formas, a elección: (1) en `/admin` → Ajustes, (2) en el admin de Django
 ### Datos de la tienda
 En `/admin` → Ajustes: WhatsApp, Yape/Plin, tipo de cambio, margen y comisión, minutos de reserva. En el admin de Django → *Zonas de envío*: costos reales.
 
+### Dominio único, HSTS y staging (Caddy)
+
+- **Un solo dominio:** con `SITE_WWW_ADDRESS=www.tu-dominio.pe` (y su DNS apuntando al mismo VPS) Caddy saca el certificado de `www` y responde **301** a `https://tu-dominio.pe` conservando la ruta y los parámetros. `http://` siempre pasa a `https://`.
+- **HSTS:** Caddy pone `Strict-Transport-Security: max-age=31536000; includeSubDomains` en **todas** las respuestas por HTTPS (tienda, API, fotos), reemplazando el que mandan Next o Django para que haya uno solo. No lo pone en `localhost` ni por HTTP, así que las pruebas locales con `SITE_ADDRESS=localhost` o `:80` no dejan al navegador forzando HTTPS. Sin `preload` a propósito (salir de esa lista toma meses).
+- **Staging:** un servidor aparte con este mismo compose y su propio `.env.prod`:
+  ```bash
+  SITE_ENV=staging
+  SITE_ADDRESS=staging.tu-dominio.pe
+  NEXT_PUBLIC_SITE_URL=https://staging.tu-dominio.pe
+  STAGING_AUTH_USER=marle
+  STAGING_AUTH_HASH='$2a$14$...'     # comillas SIMPLES: el hash tiene "$"
+  ```
+  El hash se genera sin instalar nada (la clave no queda en el historial si la escribes cuando la pide):
+  ```bash
+  docker run --rm -it caddy:2 caddy hash-password
+  ```
+  En staging Caddy pide usuario y contraseña en todo el sitio, agrega `X-Robots-Tag: noindex, nofollow` a todas las respuestas (también al 401) y `/robots.txt` responde `Disallow: /`. Si falta el usuario o el hash, Caddy no arranca o responde 401 a todo: staging nunca queda abierto. En producción (`SITE_ENV=production`, el valor por defecto) nada de esto se aplica.
+- Comprobar la sintaxis del Caddyfile antes de subirlo:
+  ```bash
+  docker run --rm -v "$PWD/infra:/etc/caddy" -e SITE_ADDRESS=tu-dominio.pe -e SITE_WWW_ADDRESS=www.tu-dominio.pe caddy:2 caddy validate --config /etc/caddy/Caddyfile
+  ```
+
+### Antispam de formularios (honeypot y Cloudflare Turnstile)
+
+Checkout, registro, recuperar contraseña, subir comprobante y Libro de Reclamaciones tienen, además del límite de envíos por IP:
+
+- **Honeypot (siempre activo):** un campo oculto (`sitio_web`) que las personas no ven. Si llega lleno, Django responde como si todo hubiera salido bien, pero no crea nada (ni pedido, ni cuenta, ni correo, ni pago, ni hoja) y deja una línea en el log con la ruta, sin datos del formulario.
+- **Turnstile (opcional, gratis):** en el panel de Cloudflare → *Turnstile* → *Add widget*, con el dominio de la tienda (y el de staging) y modo *Managed*. Copia la llave pública a `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y la secreta a `TURNSTILE_SECRET_KEY` en `.env.prod`, y vuelve a compilar (`up -d --build`): la pública se fija al compilar la tienda y la CSP solo permite `challenges.cloudflare.com` si existe. Van **las dos o ninguna**; sin llaves no se pide nada ni se carga ningún script de terceros.
+- Django valida cada token con Cloudflare (`siteverify`) enviando solo la llave secreta y el token: **ni la IP ni datos del formulario**. Espera como máximo `TURNSTILE_TIMEOUT` segundos (5 por defecto).
+- **Decisión: si Cloudflare no responde, falla abierto.** Ante una caída, un tiempo agotado o una llave secreta mal puesta, el formulario pasa y queda un aviso en el log (error si es la llave, visible en Sentry): una caída ajena no debe frenar las ventas, y el honeypot y los límites por IP siguen activos. Un token ausente, falso, vencido o ya usado siempre se rechaza con «No pudimos comprobar que eres una persona…».
+- Para probar en local sin cuenta, Cloudflare publica llaves de prueba que funcionan en `localhost`: pública `1x00000000000000000000AA` con secreta `1x0000000000000000000000000000000AA` (siempre pasa) o `2x0000000000000000000000000000000AA` (siempre falla).
+
 ## 3. Actualizar
 
 ```bash

@@ -17,6 +17,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core import antispam
 from apps.core.api import CsrfProtectedMixin, ScopedThrottleMixin
 from apps.core.ip import client_ip
 
@@ -31,6 +32,7 @@ from .serializers import (
 )
 
 User = get_user_model()
+RESET_SENT = "Si el correo existe, te enviamos instrucciones."
 
 
 def _client_ip(request):
@@ -64,8 +66,14 @@ class RegisterView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
 
     @transaction.atomic
     def post(self, request):
+        if antispam.honeypot_filled(request.data):
+            antispam.log_honeypot(request)
+            # Parece una cuenta creada, pero no se crea ni se inicia sesión.
+            return Response({"id": None, "nombre": "", "telefono": "", "email": "", "doc_tipo": "", "doc_numero": ""}, status=status.HTTP_201_CREATED)
         s = RegisterSerializer(data=request.data)
         s.is_valid(raise_exception=True)
+        if error := antispam.check_turnstile(request):
+            return error
         d = s.validated_data
         user = User.objects.create_user(username=d["email"], email=d["email"], password=d["password"], first_name=d["nombre"], telefono=d["telefono"])
         customer = Customer.objects.create(user=user, nombre=d["nombre"], telefono=d["telefono"], email=d["email"])
@@ -175,8 +183,13 @@ class PasswordResetRequestView(CsrfProtectedMixin, ScopedThrottleMixin, APIView)
     throttle_scope = "password_reset"
 
     def post(self, request):
+        if antispam.honeypot_filled(request.data):
+            antispam.log_honeypot(request)
+            return Response({"detail": RESET_SENT})  # la respuesta de siempre, sin enviar correo
         s = PasswordResetRequestSerializer(data=request.data)
         s.is_valid(raise_exception=True)
+        if error := antispam.check_turnstile(request):
+            return error
         user = User.objects.filter(email__iexact=s.validated_data["email"], is_active=True, is_staff=False).first()
         if user:
             uid = urlsafe_base64_encode(force_bytes(user.pk))
@@ -190,7 +203,7 @@ class PasswordResetRequestView(CsrfProtectedMixin, ScopedThrottleMixin, APIView)
                 [user.email],
             )
         # Misma respuesta exista o no la cuenta (no revela qué correos están registrados).
-        return Response({"detail": "Si el correo existe, te enviamos instrucciones."})
+        return Response({"detail": RESET_SENT})
 
 
 class PasswordResetConfirmView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
