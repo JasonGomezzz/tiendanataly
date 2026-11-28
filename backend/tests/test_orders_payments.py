@@ -1,8 +1,10 @@
+import io
 from datetime import timedelta
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
+from PIL import Image
 
 from apps.inventory import services as stock
 from apps.inventory.models import StockReservation
@@ -16,6 +18,13 @@ from tests.factories import make_order, make_product
 
 pytestmark = pytest.mark.django_db
 E = Order.Estado
+
+
+def _comprobante():
+    """Una imagen de verdad: el comprobante se regraba sin metadatos al guardarse y unos bytes sueltos no pasan."""
+    buf = io.BytesIO()
+    Image.new("RGB", (4, 4), "white").save(buf, "PNG")
+    return SimpleUploadedFile("c.png", buf.getvalue(), content_type="image/png")
 
 
 def _expire(order):
@@ -89,7 +98,7 @@ def test_pedido_vigente_no_expira():
 def test_pedido_con_comprobante_en_revision_no_expira():
     _, (v,) = make_product(stock_units=1)
     order = make_order(v)
-    get_provider().create_payment(order, idempotency_key="k-rev", comprobante=SimpleUploadedFile("c.png", b"x"))
+    get_provider().create_payment(order, idempotency_key="k-rev", comprobante=_comprobante())
     _expire(order)
     assert orders.expire_pending_orders() == 0
 
@@ -129,7 +138,7 @@ def test_pago_tardio_sin_stock_no_confirma_y_pide_reembolso():
 def test_aprobar_pago_manual_pasa_el_pedido_a_pagado():
     _, (v,) = make_product(stock_units=1)
     order = make_order(v)
-    payment = get_provider().create_payment(order, idempotency_key="k1", comprobante=SimpleUploadedFile("c.png", b"x"))
+    payment = get_provider().create_payment(order, idempotency_key="k1", comprobante=_comprobante())
     assert payment.monto == order.total_pen
     assert payment.estado == Payment.Estado.EN_REVISION
     payments.approve_payment(payment)
@@ -156,7 +165,7 @@ def test_misma_idempotency_key_no_duplica_el_pago():
 def test_un_pago_no_se_aprueba_dos_veces():
     _, (v,) = make_product(stock_units=1)
     order = make_order(v)
-    payment = get_provider().create_payment(order, idempotency_key="k4", comprobante=SimpleUploadedFile("c.png", b"x"))
+    payment = get_provider().create_payment(order, idempotency_key="k4", comprobante=_comprobante())
     payments.approve_payment(payment)
     with pytest.raises(payments.PaymentError):
         payments.approve_payment(payment)
@@ -165,7 +174,7 @@ def test_un_pago_no_se_aprueba_dos_veces():
 def test_pago_rechazado_deja_el_pedido_pendiente():
     _, (v,) = make_product(stock_units=1)
     order = make_order(v)
-    payment = get_provider().create_payment(order, idempotency_key="k5", comprobante=SimpleUploadedFile("c.png", b"x"))
+    payment = get_provider().create_payment(order, idempotency_key="k5", comprobante=_comprobante())
     payments.reject_payment(payment, nota="Monto incorrecto")
     order.refresh_from_db()
     assert order.estado == E.PENDIENTE_PAGO

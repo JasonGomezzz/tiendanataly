@@ -159,3 +159,129 @@ def test_lo_que_no_es_imagen_no_se_limpia_ni_se_guarda():
         limpiar_imagen(b"MZ\x90\x00 esto no es una imagen")
     with pytest.raises(ImagenInvalida):
         necesita_limpieza(b"GIF89a")
+
+
+# --- Al guardar, en cualquier almacenamiento -----------------------------------------------------------
+
+@pytest.mark.django_db
+def test_foto_subida_desde_el_panel_se_guarda_sin_gps(api, admin_role, disco):
+    product, _ = make_product(slug="foto-panel")
+    api.force_authenticate(admin_role)
+    r = api.post(f"{A}/products/{product.pk}/images/", {"imagen": subida(jpeg_con_gps(orientacion=6))}, format="multipart")
+    assert r.status_code == 201, r.content
+    image = ProductImage.objects.get(producto=product)
+    assert image.imagen.name.startswith("productos/") and image.imagen.name.endswith(".jpg")
+    guardada = leer(default_storage, image.imagen.name)
+    assert_sin_metadatos(guardada, "JPEG")
+    assert Image.open(io.BytesIO(guardada)).size == (20, 40)
+
+
+def _datos_del_formulario(response):
+    """Lo que el navegador mandaría al guardar el formulario del admin tal como se abrió."""
+    forms = [response.context["adminform"].form]
+    for inline in response.context["inline_admin_formsets"]:
+        forms += [inline.formset.management_form, *inline.formset.forms]
+    data = {}
+    for form in forms:
+        for campo in form:
+            valor = campo.value()
+            if valor is None or valor is False:
+                continue
+            data[campo.html_name] = "on" if valor is True else valor
+    return data
+
+
+@pytest.mark.django_db
+def test_foto_subida_desde_el_admin_de_django_se_guarda_sin_gps(superuser, disco):
+    product, _ = make_product(slug="foto-admin")
+    client = Client()
+    client.force_login(superuser)
+    url = reverse("admin:catalog_product_change", args=[product.pk])
+    response = client.get(url)
+    imagenes = next(i.formset for i in response.context["inline_admin_formsets"] if i.formset.model is ProductImage)
+    data = _datos_del_formulario(response)
+    data[imagenes.forms[-1].add_prefix("imagen")] = subida(jpeg_con_gps(), "IMG_0001.JPG")
+    r = client.post(url, data)
+    assert r.status_code == 302, r.context["errors"] if r.context else r
+    image = ProductImage.objects.get(producto=product)
+    assert_sin_metadatos(leer(default_storage, image.imagen.name), "JPEG")
+
+
+@pytest.mark.django_db
+def test_foto_de_resena_se_guarda_sin_gps(disco):
+    product, _ = make_product(slug="foto-resena")
+    review = Review(producto=product, autor="Ana", puntaje=5, comentario="Me encantó")
+    review.foto.save("resena.png", ContentFile(png_con_metadatos()))
+    review.refresh_from_db()
+    assert review.foto.name.startswith("resenas/") and review.foto.name.endswith(".png")
+    assert_sin_metadatos(leer(default_storage, review.foto.name), "PNG")
+
+
+@pytest.mark.django_db
+def test_la_extension_sigue_al_formato_real(api, admin_role, disco):
+    product, _ = make_product(slug="foto-extension")
+    api.force_authenticate(admin_role)
+    r = api.post(f"{A}/products/{product.pk}/images/", {"imagen": subida(webp_con_metadatos(), "foto.jpg")}, format="multipart")
+    assert r.status_code == 201, r.content
+    name = ProductImage.objects.get(producto=product).imagen.name
+    assert name.endswith(".webp")
+    assert_sin_metadatos(leer(default_storage, name), "WEBP")
+
+
+@pytest.mark.django_db
+def test_comprobante_en_el_almacenamiento_privado_queda_limpio(api, disco):
+    _, (v,) = make_product(stock_units=1)
+    order = make_order(v)
+    r = api.post(
+        f"/api/v1/orders/{order.public_token}/payments/manual/",
+        {"comprobante": subida(jpeg_con_gps(), "yape.jpg"), "metodo": "yape"}, format="multipart",
+    )
+    assert r.status_code == 201, r.content
+    name = Payment.objects.get(pedido=order).comprobante.name
+    assert (disco / "privado" / name).is_file() and not (disco / "media" / name).exists()
+    assert_sin_metadatos((disco / "privado" / name).read_bytes(), "JPEG")
+
+
+@pytest.mark.django_db
+def test_con_supabase_fotos_y_comprobantes_llegan_limpios_a_sus_buckets(api, admin_role, supabase):
+    product, (v,) = make_product(slug="foto-s3", stock_units=1)
+    order = make_order(v)
+    r = api.post(
+        f"/api/v1/orders/{order.public_token}/payments/manual/",
+        {"comprobante": subida(png_con_metadatos(), "captura.png"), "metodo": "plin"}, format="multipart",
+    )
+    assert r.status_code == 201, r.content
+    api.force_authenticate(admin_role)
+    assert api.post(f"{A}/products/{product.pk}/images/", {"imagen": subida(jpeg_con_gps())}, format="multipart").status_code == 201
+
+    (comprobante,) = keys(supabase, "comprobantes")
+    (foto,) = keys(supabase, "fotos")
+    assert_sin_metadatos(supabase.get_object(Bucket="comprobantes", Key=comprobante)["Body"].read(), "PNG")
+    assert_sin_metadatos(supabase.get_object(Bucket="fotos", Key=foto)["Body"].read(), "JPEG")
+    assert supabase.head_object(Bucket="fotos", Key=foto)["ContentType"] == "image/jpeg"
+
+
+# --- La validación de antes sigue igual ------------------------------------------------------------
+
+@pytest.mark.django_db
+def test_la_validacion_de_tipo_real_y_tamano_sigue_igual(api, admin_role, disco, settings):
+    product, _ = make_product(slug="foto-validacion")
+    api.force_authenticate(admin_role)
+    url = f"{A}/products/{product.pk}/images/"
+    falso = api.post(url, {"imagen": subida(b"MZ\x90\x00 esto no es una imagen", "virus.jpg")}, format="multipart")
+    assert falso.status_code == 400 and "imagen válida" in falso.json()["detail"]
+    gif = io.BytesIO()
+    Image.new("RGB", (4, 4)).save(gif, "GIF")
+    assert "Formato" in api.post(url, {"imagen": subida(gif.getvalue(), "anim.gif")}, format="multipart").json()["detail"]
+    settings.MAX_IMAGE_UPLOAD_BYTES = 10
+    assert "supera" in api.post(url, {"imagen": subida(jpeg_con_gps())}, format="multipart").json()["detail"]
+    assert not ProductImage.objects.filter(producto=product).exists()
+    assert not list((disco / "media").rglob("*.*"))
+
+
+@pytest.mark.django_db
+def test_guardar_sin_validar_algo_que_no_es_imagen_no_escribe_nada(disco):
+    product, _ = make_product(slug="foto-sin-validar")
+    with pytest.raises(ValidationError):
+        ProductImage.objects.create(producto=product, imagen=subida(b"no soy una imagen", "x.jpg"))
+    assert not list((disco / "media").rglob("*.*"))

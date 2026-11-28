@@ -5,6 +5,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Q
 
+from apps.core.fields import ImagenSinMetadatosField
 from apps.core.validators import uuid_upload_path, validate_image_file
 
 
@@ -161,7 +162,7 @@ class ProductVariant(models.Model):
 
 class ProductImage(models.Model):
     producto = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="imagenes")
-    imagen = models.ImageField(upload_to=uuid_upload_path("productos"), validators=[validate_image_file])
+    imagen = ImagenSinMetadatosField(upload_to=uuid_upload_path("productos"), validators=[validate_image_file])
     alt = models.CharField("texto alternativo", max_length=200, blank=True)
     orden = models.PositiveSmallIntegerField(default=0)
 
@@ -216,7 +217,7 @@ class Review(models.Model):
     autor = models.CharField(max_length=80)
     puntaje = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
     comentario = models.TextField(max_length=1000)
-    foto = models.ImageField(upload_to=uuid_upload_path("resenas"), validators=[validate_image_file], blank=True)
+    foto = ImagenSinMetadatosField(upload_to=uuid_upload_path("resenas"), validators=[validate_image_file], blank=True)
     estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.PENDIENTE, db_index=True)
     creado_en = models.DateTimeField(auto_now_add=True)
 

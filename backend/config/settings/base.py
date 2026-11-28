@@ -170,6 +170,8 @@ CONTENT_SECURITY_POLICY["DIRECTIVES"]["img-src"] += MEDIA_STORAGE_ORIGINS
 DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
 MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024
 ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
+# Toda foto se guarda sin metadatos (GPS, celular, fecha) y con su lado mayor hasta este tope (apps/core/imagenes.py).
+MAX_IMAGE_SIDE_PX = env.int("MAX_IMAGE_SIDE_PX", default=2560)
 
 # --- Admin / 2FA ------------------------------------------------------------
 ADMIN_URL_PATH = env("ADMIN_URL_PATH", default="panel-nataly-cambiar/")
