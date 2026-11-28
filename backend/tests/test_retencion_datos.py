@@ -426,3 +426,10 @@ def test_tarea_diaria_en_el_beat_y_devuelve_los_conteos(todo_vencido):
 
     assert tarea_diaria.delay().get() == {"dry_run": False, **TODO_UNO, "comprobantes_con_error": 0}
 
+
+def test_la_pagina_de_privacidad_recibe_los_plazos(api, settings):
+    settings.RETENCION_CARRITOS_DIAS = 45
+    assert api.get("/api/v1/store-settings/public/").json()["retencion"] == {
+        "carritos_dias": 45, "outbox_dias": 90, "eventos_pago_dias": 180,
+        "comprobantes_rechazados_dias": 90, "pedidos_sin_pago_dias": 180,
+    }

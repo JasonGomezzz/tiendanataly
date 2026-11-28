@@ -29,6 +29,13 @@ class PublicStoreSettingsSerializer(serializers.ModelSerializer):
     cuentas = serializers.SerializerMethodField()
     mapa_embed_key = serializers.SerializerMethodField()
     direcciones_google = serializers.SerializerMethodField()
+    retencion = serializers.SerializerMethodField()
+
+    def get_retencion(self, obj):
+        # Plazos de conservación (días) para la página de privacidad: así nunca dice otra cosa que la limpieza.
+        from .retencion import plazos
+
+        return plazos()
 
     def get_mapa_embed_key(self, obj):
         return settings.GOOGLE_MAPS_EMBED_KEY if obj.punto_recojo_direccion else ""
@@ -55,7 +62,7 @@ class PublicStoreSettingsSerializer(serializers.ModelSerializer):
         fields = (
             "nombre_tienda", "whatsapp", "aviso_legal", "costo_envio_default", "pct_adelanto",
             "minutos_reserva", "yape_numero", "yape_titular", "plin_numero", "plin_titular", "payments_provider", "culqi_public_key", "cuentas",
-            "punto_recojo_nombre", "punto_recojo_direccion", "mapa_embed_key", "direcciones_google",
+            "punto_recojo_nombre", "punto_recojo_direccion", "mapa_embed_key", "direcciones_google", "retencion",
         )
 
 
