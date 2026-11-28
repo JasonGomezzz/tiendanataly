@@ -8,6 +8,7 @@ from rest_framework.test import APIClient
 
 from apps.catalog.models import Product, ProductImage
 from apps.core.models import AuditLog, ExchangeRate, StoreSettings
+from apps.integrations.models import WebhookOutbox
 from apps.inventory import services as stock
 from apps.inventory.models import InventoryMovement
 from apps.orders import services as orders
@@ -234,6 +235,10 @@ def test_aprobar_y_rechazar_pagos_desde_el_panel(as_admin):
     p1 = Payment.objects.create(pedido=order, proveedor="manual_yape_plin", monto=order.total_pen, idempotency_key="k1", estado="en_revision")
     bad = Payment.objects.create(pedido=order, proveedor="manual_yape_plin", monto=order.total_pen, idempotency_key="k2", estado="en_revision")
     assert as_admin.post(f"{A}/payments/{bad.pk}/reject/", {"nota": "Monto incorrecto"}, format="json").status_code == 200
+    evento = WebhookOutbox.objects.filter(evento="payment.rejected").latest("pk")
+    assert evento.payload["pedido"] == order.pk and evento.payload["pago"] == bad.pk
+    assert Decimal(evento.payload["monto"]) == order.total_pen and evento.payload["motivo"] == "Monto incorrecto"
+    assert set(evento.payload) == {"pedido", "pago", "monto", "motivo"}  # sin datos personales
     detail = as_admin.post(f"{A}/payments/{p1.pk}/approve/").json()
     assert detail["estado"] == "PAGADO" and {p["estado"] for p in detail["pagos"]} == {"aprobado", "rechazado"}
     assert as_admin.post(f"{A}/payments/{p1.pk}/approve/").status_code == 409  # ya procesado

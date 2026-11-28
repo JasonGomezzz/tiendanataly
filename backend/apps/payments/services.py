@@ -2,6 +2,7 @@ from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
+from apps.integrations.services import enqueue
 from apps.orders import services as order_services
 from apps.orders.models import Order
 
@@ -43,4 +44,6 @@ def reject_payment(payment, user=None, nota=""):
     payment.revisado_por = user
     payment.revisado_en = timezone.now()
     payment.save()
+    # Aviso para n8n (WhatsApp a la clienta): sin datos personales, solo ids, monto y motivo.
+    enqueue("payment.rejected", {"pedido": payment.pedido_id, "pago": payment.pk, "monto": str(payment.monto), "motivo": payment.nota})
     return payment
