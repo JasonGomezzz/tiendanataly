@@ -58,13 +58,31 @@ const withGa = (policy: string) =>
     .map((directive) => (GA_CSP[directive.split(" ")[0]] ? `${directive} ${GA_CSP[directive.split(" ")[0]]}` : directive))
     .join("; ");
 
+// Supabase Storage (opcional, ver docs/supabase.md): solo si existen las variables al compilar.
+// Fotos: URL pública del bucket. Comprobantes: el panel recibe una redirección a una URL firmada del endpoint S3.
+const mediaPublic = process.env.MEDIA_PUBLIC_BASE_URL ? new URL(process.env.MEDIA_PUBLIC_BASE_URL) : null;
+const mediaSigned = process.env.MEDIA_S3_ENDPOINT_URL ? new URL(process.env.MEDIA_S3_ENDPOINT_URL) : null;
+const storageOrigins = [...new Set([mediaPublic, mediaSigned].filter((u) => u !== null).map((u) => u.origin))];
+const storageImagePatterns = mediaPublic
+  ? [{ protocol: "https" as const, hostname: mediaPublic.hostname, pathname: `${mediaPublic.pathname.replace(/\/$/, "")}/**` }]
+  : [];
+
+/** Suma los orígenes de Supabase Storage a img-src (sin variables, la CSP queda igual). */
+function withStorageImages(policy: string): string {
+  if (!storageOrigins.length) return policy;
+  return policy
+    .split("; ")
+    .map((directive) => (directive.startsWith("img-src ") ? `${directive} ${storageOrigins.join(" ")}` : directive))
+    .join("; ");
+}
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" },
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
-  ...(isProd ? [{ key: "Content-Security-Policy", value: withGa(cspWithTurnstile) }] : []),
+  ...(isProd ? [{ key: "Content-Security-Policy", value: withStorageImages(withGa(cspWithTurnstile)) }] : []),
 ];
 
 const nextConfig: NextConfig = {
@@ -76,7 +94,7 @@ const nextConfig: NextConfig = {
   images: {
     // Las fotos viven en el backend (/media) y se piden a través de Next.
     localPatterns: [{ pathname: "/media/**" }, { pathname: "/brand/**" }],
-    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }, ...storageImagePatterns],
     formats: ["image/avif", "image/webp"],
     qualities: [60, 75],
   },

@@ -8,6 +8,7 @@
 | Carga: 40 visitantes simultáneos 30 s (home, tienda, producto, API) | 4 895 peticiones, 0 errores, p95 ≈ 166 ms, ≈ 160 req/s en una sola máquina local |
 | Carga: 30 compradoras a la vez por la **última unidad** | exactamente **1** pedido creado, 29 "sin stock", `audit_stock` consistente |
 | Respaldo y restauración | restauración en base de prueba con los mismos conteos |
+| Supabase simulado en local (fase 6) | base copiada con `migrar-a-supabase.sh` (45 tablas, mismos conteos), RLS sin políticas: `anon` sin permisos y 0 filas aunque se le devuelva `SELECT`; respaldo por `DATABASE_URL` con TLS 1.3 y restauración por URL con los mismos conteos; comprobantes con 404 en `/media/comprobantes/` (Caddy) y 403 para Staff, clientas y visitantes |
 | Bloqueo por intentos fallidos detrás del proxy | bloquea por IP real aunque el atacante falsifique `X-Forwarded-For` |
 | `pip-audit` y `npm audit` | 0 vulnerabilidades conocidas |
 | Lighthouse móvil (build de producción, local) | producto: rendimiento 98, LCP 2.3 s; accesibilidad 100, SEO 100, buenas prácticas 96. **Home: rendimiento 93–96, LCP 2.7–3.3 s (meta 2.5 s no alcanzada en laboratorio local)**: reevaluar ya desplegado con CDN/HTTP2 real |
@@ -41,6 +42,19 @@
 - [x] Decidido: la dueña vende como **persona natural sin RUC**. Pendiente: poner su nombre completo como titular en términos y privacidad (textos marcados con corchetes; ahí no va el DNI) y que un contador o abogado confirme qué datos del titular debe mostrar una persona natural. Ojo: una actividad comercial habitual suele requerir inscribirse en SUNAT (RUC y régimen), y es probable que Culqi y otras pasarelas lo pidan para abrir la cuenta; confírmalo con un contador antes de depender de la pasarela. La facturación electrónica sigue fuera de alcance (los campos RUC/DNI ya existen).
 - [ ] Probar un pedido completo real: Yape/Plin con comprobante → aprobación en el panel → entrega.
 - [ ] Alta en Google Search Console con el `sitemap.xml`; revisar la vista previa al compartir un producto en WhatsApp/Instagram.
+
+## Supabase: base y archivos en producción (fase 6; guía en `docs/supabase.md`)
+
+- [x] Código listo y opcional por variables: `DATABASE_URL` (SSL obligatorio en producción, pooler en modo sesión), `MEDIA_STORAGE=s3` (fotos en bucket público, comprobantes en bucket privado con URL firmada de 120 s), `docker-compose.supabase.yml`, `migrar-a-supabase.sh`, `migrar_medios`, `supabase-rls.sql` y respaldo por `DATABASE_URL`.
+- [x] Comprobantes de pago privados también con disco local (volumen `private_media` + vista protegida del panel). Al actualizar el servidor: `migrar_medios --origen /app/media --borrar-comprobantes-publicos` (ver `docs/despliegue.md`, sección 4).
+- [ ] Proyecto de Supabase a nombre de la dueña, **plan Pro** (el gratuito se pausa por inactividad), región **São Paulo (sa-east-1)**, *Enforce SSL* activo. Verificar precio y límites vigentes.
+- [ ] VPS en la misma región o lo más cerca posible; medir la latencia a la base (`docs/supabase.md`, sección 8).
+- [ ] Buckets `fotos` (público) y `comprobantes` (privado), conexión S3 activa y llaves S3 solo en `.env.prod`.
+- [ ] Mudanza hecha con `migrar-a-supabase.sh` (todas las tablas en `ok`) y `migrar_medios`; tienda arrancada con `docker-compose.supabase.yml`.
+- [ ] RLS verificado desde afuera con la llave publishable (`curl` de `docs/supabase.md`, sección 5): ninguna tabla devuelve datos. Repetir el script de RLS después de cada despliegue con migraciones.
+- [ ] Con una cuenta real: subir una foto y un comprobante, abrir el comprobante desde el panel (URL firmada) y comprobar que deja de abrir a los 120 s.
+- [ ] Respaldo diario contra Supabase con `BACKUP_MEDIA_REMOTES` y copia externa cifrada, y una restauración de prueba en `db-local`.
+- [ ] Rotar si alguna vez se exponen: contraseña de la base de Supabase y llaves S3 de Storage.
 
 ## Analítica y cookies (ver `docs/analitica.md`)
 

@@ -3,6 +3,9 @@ from pathlib import Path
 
 import environ
 
+from config.database import database_settings
+from config.storage import storages_settings
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 env = environ.Env()
@@ -80,17 +83,9 @@ TEMPLATES = [
     },
 ]
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": env("POSTGRES_DB", default="tiendanataly"),
-        "USER": env("POSTGRES_USER", default="tiendanataly"),
-        "PASSWORD": env("POSTGRES_PASSWORD", default=""),
-        "HOST": env("POSTGRES_HOST", default="db"),
-        "PORT": env("POSTGRES_PORT", default="5432"),
-        "CONN_MAX_AGE": 60,
-    }
-}
+# Sin DATABASE_URL: el Postgres del compose (POSTGRES_*), como siempre. Con DATABASE_URL: base externa
+# (Supabase) con SSL obligatorio y modo del pooler en DATABASE_POOL_MODE. Detalle en config/database.py.
+DATABASES = {"default": database_settings(env)}
 
 REDIS_URL = env("REDIS_URL", default="redis://redis:6379/0")
 CACHES = {
@@ -116,6 +111,12 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Comprobantes de pago en disco local: carpeta que ni Caddy ni Django publican (ver apps/core/storage.py).
+PRIVATE_MEDIA_ROOT = Path(env("PRIVATE_MEDIA_ROOT", default=str(BASE_DIR / "private_media")))
+# Vida de la URL firmada de un comprobante cuando están en un bucket privado (Supabase Storage).
+COMPROBANTES_URL_EXPIRA = env.int("COMPROBANTES_URL_EXPIRA_SEGUNDOS", default=120)
+# MEDIA_STORAGE=local (por defecto, disco) o s3 (Supabase Storage: fotos en bucket público, comprobantes en privado).
+STORAGES, MEDIA_STORAGE_ORIGINS = storages_settings(env, private_root=PRIVATE_MEDIA_ROOT, comprobantes_expire=COMPROBANTES_URL_EXPIRA)
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Sesión y CSRF (cookies HttpOnly; nunca tokens en localStorage) ---------
@@ -157,6 +158,8 @@ CONTENT_SECURITY_POLICY = {
         "form-action": ["'self'"],
     }
 }
+# Fotos en Supabase Storage (MEDIA_STORAGE=s3): el admin de Django las muestra desde ese dominio.
+CONTENT_SECURITY_POLICY["DIRECTIVES"]["img-src"] += MEDIA_STORAGE_ORIGINS
 
 # --- Subidas ----------------------------------------------------------------
 DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024

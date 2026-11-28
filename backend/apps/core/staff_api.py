@@ -31,6 +31,7 @@ from apps.orders import services as order_services
 from apps.orders.models import Order
 from apps.orders.reports import sales_report
 from apps.payments import services as payment_services
+from apps.payments.comprobantes import comprobante_url
 from apps.payments.models import BankAccount, Payment
 from apps.pricing.services import PricingError, calculate_price
 
@@ -474,7 +475,7 @@ def order_payload(order, user):
     if can_pay:
         data["pagos"] = [
             {"id": p.pk, "proveedor": p.proveedor, "metodo": p.metodo, "monto": str(p.monto), "estado": p.estado, "es_adelanto": p.es_adelanto,
-             "nota": p.nota, "comprobante": p.comprobante.url if p.comprobante else None, "creado_en": p.creado_en}
+             "nota": p.nota, "comprobante": comprobante_url(p), "creado_en": p.creado_en}
             for p in order.pagos.all()
         ]
     return data

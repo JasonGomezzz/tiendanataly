@@ -2,7 +2,9 @@
 
 ## Qué se respalda
 - **Base de datos** (pedidos, stock, clientas, pagos): `pg_dump` en formato custom → `db-AAAAMMDD-HHMMSS.dump`.
-- **Fotos y comprobantes de pago**: `media-AAAAMMDD-HHMMSS.tar.gz`.
+- **Fotos**: `media-AAAAMMDD-HHMMSS.tar.gz` (volumen `media`).
+- **Comprobantes de pago**: `media-privado-AAAAMMDD-HHMMSS.tar.gz` (volumen `private_media`, que nadie publica).
+- **Con Supabase Storage**: un `media-<bucket>-AAAAMMDD-HHMMSS.tar.gz` por bucket (ver [Con la base en Supabase](#con-la-base-en-supabase)).
 
 El servicio `backup` del compose de producción hace una copia al arrancar y luego cada 24 h, y borra las de más de `BACKUP_KEEP_DAYS` (14 por defecto). Las copias quedan en el volumen `backups` **del mismo servidor**.
 
@@ -47,7 +49,37 @@ $P exec backup sh /scripts/restore.sh /backups/db-AAAAMMDD-HHMMSS.dump marle
 $P up -d
 $P exec backend python manage.py audit_stock    # confirma que el stock coincide con los movimientos
 ```
-(`marle` = valor de `POSTGRES_DB`; `restore.sh` borra y recrea esa base.) Fotos: `tar -xzf media-AAAAMMDD-HHMMSS.tar.gz -C <volumen media>`.
+(`marle` = valor de `POSTGRES_DB`; `restore.sh` borra y recrea esa base.) Fotos: `tar -xzf media-AAAAMMDD-HHMMSS.tar.gz -C <volumen media>`. Comprobantes: `tar -xzf media-privado-AAAAMMDD-HHMMSS.tar.gz -C <volumen private_media>`.
+
+## Con la base en Supabase
+
+Con `DATABASE_URL` en `.env.prod` (ver [supabase.md](supabase.md)) el mismo servicio `backup` respalda la base de Supabase:
+
+- `pg_dump` se conecta por `DATABASE_URL` **con SSL** (si la URL no trae `sslmode`, el script exige `require`; contra un servidor sin SSL falla en vez de copiar en claro).
+- Vuelca solo el esquema `public` (las tablas de la tienda), sin dueños ni permisos de los roles propios de Supabase, así que el volcado se restaura igual en Supabase que en cualquier PostgreSQL.
+- **Los respaldos de Supabase no incluyen los archivos de Storage.** Con `BACKUP_MEDIA_REMOTES="supabase:fotos supabase:comprobantes"` (y el remoto `supabase` en `.env.offsite`), el script baja un espejo de cada bucket con rclone (solo lo nuevo) y lo empaqueta en `media-supabase-fotos-…tar.gz` y `media-supabase-comprobantes-…tar.gz`.
+- La copia externa cifrada (`BACKUP_OFFSITE`) y el aviso (`BACKUP_PING_URL`) funcionan igual que antes. Los respaldos diarios de Supabase (plan Pro, 7 días) son una capa más, no la única.
+
+Con `P="docker compose -f docker-compose.prod.yml -f docker-compose.supabase.yml --env-file .env.prod"`:
+
+**Probar la restauración** (cada mes): en un Postgres local de usar y tirar, sin tocar Supabase.
+```bash
+$P --profile db-local up -d db
+$P exec backup sh /scripts/restore.sh /backups/db-AAAAMMDD-HHMMSS.dump restauracion_prueba
+$P exec backup psql -d restauracion_prueba -c "select count(*) from catalog_product;"
+$P exec backup dropdb restauracion_prueba && $P --profile db-local stop db
+```
+
+**Restaurar de verdad en Supabase (desastre):** reemplaza las tablas de la tienda en una sola transacción y vuelve a cerrar la API.
+```bash
+$P stop backend worker beat frontend
+$P exec backup sh -c 'sh /scripts/restore.sh /backups/db-AAAAMMDD-HHMMSS.dump "$DATABASE_URL"'
+$P exec backup sh -c 'psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f /scripts/supabase-rls.sql'
+$P up -d && $P exec backend python manage.py audit_stock
+```
+Los archivos se vuelven a subir con `migrar_medios` desde las carpetas extraídas de los `.tar.gz` (`--origen`).
+
+**Probado localmente (27 nov 2026)** con una `DATABASE_URL` hacia el Postgres del compose: respaldo con `pg_dump` por URL, restauración en una base nueva y, por URL, encima de una base que simula Supabase, con los mismos conteos (20 productos, 17 fotos, 10 movimientos de inventario, 50 migraciones). Con un Postgres con TLS la conexión salió cifrada (TLSv1.3).
 
 ## Reglas
 - Prueba la restauración al menos una vez al mes y antes de cada actualización grande.

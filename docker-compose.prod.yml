@@ -12,6 +12,8 @@ x-backend: &backend
   restart: unless-stopped
   volumes:
     - media:/app/media
+    # Comprobantes de pago en disco (MEDIA_STORAGE=local): carpeta privada que Caddy no monta.
+    - private_media:/app/private_media
     - static:/app/staticfiles
     - ./seed:/seed:ro
   depends_on:
@@ -82,6 +84,9 @@ services:
         # Antispam (opcional): llave pública de Cloudflare Turnstile; vacía, los formularios no la piden.
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
         NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
+        # Supabase Storage (opcional): dominios permitidos para fotos y comprobantes firmados.
+        MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-}
+        MEDIA_S3_ENDPOINT_URL: ${MEDIA_S3_ENDPOINT_URL:-}
     restart: unless-stopped
     environment:
       API_INTERNAL_URL: http://backend:8000
@@ -135,6 +140,10 @@ services:
       BACKUP_OFFSITE: ${BACKUP_OFFSITE:-}
       BACKUP_OFFSITE_KEEP_DAYS: ${BACKUP_OFFSITE_KEEP_DAYS:-30}
       BACKUP_PING_URL: ${BACKUP_PING_URL:-}
+      # Base en Supabase: si hay DATABASE_URL se respalda esa base (con SSL) en vez de la local.
+      DATABASE_URL: ${DATABASE_URL:-}
+      # Buckets de Supabase Storage a respaldar con rclone (p. ej. "supabase:fotos supabase:comprobantes").
+      BACKUP_MEDIA_REMOTES: ${BACKUP_MEDIA_REMOTES:-}
     # Credenciales de la copia externa (RCLONE_CONFIG_*): archivo aparte y opcional, sin los secretos de Django.
     env_file:
       - path: .env.offsite
@@ -143,6 +152,7 @@ services:
       - ./scripts:/scripts:ro
       - backups:/backups
       - media:/media:ro
+      - private_media:/media-privado:ro
     depends_on:
       db:
         condition: service_healthy
@@ -152,6 +162,7 @@ services:
 volumes:
   pgdata:
   media:
+  private_media:
   static:
   backups:
   caddy_data:

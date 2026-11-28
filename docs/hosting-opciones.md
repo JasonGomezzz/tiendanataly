@@ -28,6 +28,16 @@ Solo conviene si se quiere el CDN de Vercel o sus despliegues automáticos. Impl
    - Las fotos se siguen sirviendo desde el backend; el optimizador de imágenes de Vercel tiene su propia cuota.
 4. **Quién hace qué.** Para publicar hay que iniciar sesión en Vercel (lo haces tú en el navegador del panel; yo no creo cuentas ni escribo contraseñas) y tener ya el backend en línea.
 
+## Base de datos y archivos en Supabase (decidido para producción)
+
+Supabase pone PostgreSQL administrado y el almacenamiento de fotos y comprobantes; **no reemplaza el servidor**: Django, Celery, Redis, Next y Caddy siguen en el VPS (opción A). Guía completa en [supabase.md](supabase.md).
+
+- **Costo:** VPS + Supabase **Pro** (referencia publicada: US$ 25 al mes; verifica en [supabase.com/pricing](https://supabase.com/pricing) cuánta base, archivos y transferencia incluye). El plan gratuito **no sirve** para una tienda: se pausa tras una semana sin actividad y no trae respaldos automáticos.
+- **Región:** São Paulo (`sa-east-1`), la más cercana a Lima.
+- **El VPS tiene que estar cerca de la base:** cada consulta de Django paga el viaje de ida y vuelta hasta Supabase, y una página hace varias. Un VPS en EE. UU. o Europa con la base en São Paulo vuelve lenta la tienda. Elige el VPS en São Paulo (o lo más cerca posible) y mide la latencia (`docs/supabase.md`, sección 8).
+- **Conexión por IPv4:** la conexión directa de Supabase es solo IPv6 (salvo un complemento de pago); por eso Django usa el pooler en modo sesión, que acepta IPv4.
+- Con la base en Supabase, el VPS puede ser más chico (no corre PostgreSQL), pero sigue necesitando Redis, los workers y Next.
+
 ## Recomendación
 
 Lanzar con la **opción A**. Si más adelante se quiere Vercel, el cambio se limita al frontend y a las variables de arriba, sin tocar el backend. Antes de decidir hace falta tener el dominio y saber qué servidor tendrá el backend.

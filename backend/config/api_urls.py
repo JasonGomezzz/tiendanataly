@@ -9,6 +9,7 @@ from apps.core.api import PublicStoreSettingsView
 from apps.legal.api import ComplaintCreateView
 from apps.orders.api import CheckoutView, MyOrderViewSet, OrderWhatsappView, TrackOrderView
 from apps.payments.api import CulqiChargeView, CulqiOrderView, CulqiWebhookView, ManualPaymentView
+from apps.payments.staff_views import PaymentProofView
 from apps.shipping.api import ShippingZoneViewSet
 from apps.shipping.places_api import PlacesAutocompleteView, PlacesDetailView
 
@@ -67,6 +68,8 @@ urlpatterns = [
     path("admin/orders/", staff_api.OrderListView.as_view()),
     path("admin/orders/<int:pk>/", staff_api.OrderDetailView.as_view()),
     path("admin/orders/<int:pk>/transition/", staff_api.OrderTransitionView.as_view()),
+    # Antes de <str:action>: si no, "comprobante" caería en la vista de aprobar/rechazar.
+    path("admin/payments/<int:pk>/comprobante/", PaymentProofView.as_view(), name="admin-payment-comprobante"),
     path("admin/payments/<int:pk>/<str:action>/", staff_api.PaymentActionView.as_view()),
     path("admin/audit-log/", staff_api.AuditLogView.as_view()),
     path("admin/sales/", staff_api.SalesReportView.as_view()),

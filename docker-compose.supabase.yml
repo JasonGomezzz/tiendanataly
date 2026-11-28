@@ -1,0 +1,28 @@
+# Producción con la base en Supabase (DATABASE_URL en .env.prod). Se suma al compose de producción:
+#   P="docker compose -f docker-compose.prod.yml -f docker-compose.supabase.yml --env-file .env.prod"
+#   $P up -d --build
+# Con esto el Postgres local (db) deja de arrancar y nadie espera por él. Sigue disponible para probar una
+# restauración en local:  $P --profile db-local up -d db   (ver docs/respaldos.md).
+# Sin DATABASE_URL no uses este archivo: el despliegue de siempre es solo docker-compose.prod.yml.
+# Requiere Docker Compose 2.24 o más nuevo (etiquetas !override y !reset).
+services:
+  db:
+    profiles: ["db-local"]
+
+  backend:
+    depends_on: !override
+      redis:
+        condition: service_healthy
+
+  worker:
+    depends_on: !override
+      redis:
+        condition: service_healthy
+
+  beat:
+    depends_on: !override
+      redis:
+        condition: service_healthy
+
+  backup:
+    depends_on: !reset []
