@@ -8,6 +8,7 @@ from rest_framework.test import APIClient
 
 from apps.catalog.models import Product, ProductImage
 from apps.core.models import AuditLog, ExchangeRate, StoreSettings
+from apps.integrations.models import WebhookOutbox
 from apps.inventory import services as stock
 from apps.inventory.models import InventoryMovement
 from apps.orders import services as orders
@@ -205,14 +206,27 @@ def test_tablero_de_pedidos_filtra_por_estado_y_busca(as_admin):
     assert [o["id"] for o in as_admin.get(f"{A}/orders/?q={a.pk}").json()] == [a.pk]
 
 
-def test_transiciones_validas_e_invalidas_desde_el_panel(as_staff):
+def test_transiciones_validas_e_invalidas_desde_el_panel(staff_role, admin_role):
+    # Un cliente por usuaria: los fixtures as_staff y as_admin comparten el mismo APIClient.
+    as_staff, as_admin = APIClient(), APIClient()
+    as_staff.force_authenticate(staff_role)
+    as_admin.force_authenticate(admin_role)
     _, (v,) = make_product(stock_units=1)
     order = make_order(v)
     assert as_staff.post(f"{A}/orders/{order.pk}/transition/", {"estado": "ENTREGADO"}, format="json").status_code == 409
     assert as_staff.post(f"{A}/orders/{order.pk}/transition/", {"estado": "inventado"}, format="json").status_code == 400
+    # El Staff no da por cobrado un pedido: ni lo ve como siguiente paso ni puede forzarlo por la API.
+    assert "PAGADO" not in as_staff.get(f"{A}/orders/{order.pk}/").json()["siguientes"]
     r = as_staff.post(f"{A}/orders/{order.pk}/transition/", {"estado": "PAGADO", "nota": "Pago en tienda"}, format="json")
+    assert r.status_code == 403
+    order.refresh_from_db()
+    assert order.estado == Order.Estado.PENDIENTE_PAGO
+    # La administradora sí (p. ej. pago en efectivo en el punto de recojo).
+    assert "PAGADO" in as_admin.get(f"{A}/orders/{order.pk}/").json()["siguientes"]
+    r = as_admin.post(f"{A}/orders/{order.pk}/transition/", {"estado": "PAGADO", "nota": "Pago en tienda"}, format="json")
     assert r.status_code == 200 and r.json()["estado"] == "PAGADO" and "EN_LIMA" in r.json()["siguientes"]
-    assert r.json()["historial"][-1]["usuario"] == "empleada@example.com"
+    # Después del cobro, el Staff sigue moviendo el pedido (comprado, en Lima, entregado).
+    assert as_staff.post(f"{A}/orders/{order.pk}/transition/", {"estado": "EN_LIMA"}, format="json").status_code == 200
 
 
 def test_aprobar_y_rechazar_pagos_desde_el_panel(as_admin):
@@ -221,6 +235,10 @@ def test_aprobar_y_rechazar_pagos_desde_el_panel(as_admin):
     p1 = Payment.objects.create(pedido=order, proveedor="manual_yape_plin", monto=order.total_pen, idempotency_key="k1", estado="en_revision")
     bad = Payment.objects.create(pedido=order, proveedor="manual_yape_plin", monto=order.total_pen, idempotency_key="k2", estado="en_revision")
     assert as_admin.post(f"{A}/payments/{bad.pk}/reject/", {"nota": "Monto incorrecto"}, format="json").status_code == 200
+    evento = WebhookOutbox.objects.filter(evento="payment.rejected").latest("pk")
+    assert evento.payload["pedido"] == order.pk and evento.payload["pago"] == bad.pk
+    assert Decimal(evento.payload["monto"]) == order.total_pen and evento.payload["motivo"] == "Monto incorrecto"
+    assert set(evento.payload) == {"pedido", "pago", "monto", "motivo"}  # sin datos personales
     detail = as_admin.post(f"{A}/payments/{p1.pk}/approve/").json()
     assert detail["estado"] == "PAGADO" and {p["estado"] for p in detail["pagos"]} == {"aprobado", "rechazado"}
     assert as_admin.post(f"{A}/payments/{p1.pk}/approve/").status_code == 409  # ya procesado

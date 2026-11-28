@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.db import models
 
+from apps.core.fields import ImagenSinMetadatosField
 from apps.core.storage import comprobantes_storage
 from apps.core.validators import uuid_upload_path, validate_image_file
 
@@ -37,7 +38,7 @@ class Payment(models.Model):
     es_adelanto = models.BooleanField(default=False)
     idempotency_key = models.CharField(max_length=80, unique=True)
     # Almacenamiento PRIVADO (carpeta no publicada o bucket privado): solo se ve por la vista protegida del panel.
-    comprobante = models.ImageField(
+    comprobante = ImagenSinMetadatosField(
         upload_to=uuid_upload_path("comprobantes"), storage=comprobantes_storage, validators=[validate_image_file], blank=True,
     )
     payload = models.JSONField("datos de la pasarela (sin datos sensibles)", default=dict, blank=True)

@@ -12,6 +12,9 @@ updates:
       # Django 5.2 es LTS (soporte hasta abril de 2028); no saltar a una versión mayor sin probarla.
       - dependency-name: "django"
         update-types: ["version-update:semver-major"]
+      # Sentry 3 cambia opciones de init que usamos para no enviar datos personales; migrarlo a mano y probarlo.
+      - dependency-name: "sentry-sdk"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /frontend
     schedule:

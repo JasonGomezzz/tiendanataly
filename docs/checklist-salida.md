@@ -19,7 +19,10 @@
 - [ ] Dominio comprado y DNS apuntando al VPS.
 - [ ] `.env.prod` completo; `DJANGO_SECRET_KEY`, contraseñas y `ADMIN_URL_PATH` generados al azar; `DJANGO_DEBUG=false`.
 - [ ] Superusuario técnico creado; administradora y staff **sin** superusuario; 2FA activado con `enroll_2fa` y códigos de respaldo entregados.
-- [ ] Correo SMTP configurado (recuperar contraseña) y probado.
+- [ ] Correo SMTP configurado y probado. Lo usan recuperar contraseña y **confirmar el correo al registrarse**: con `ACCOUNT_EMAIL_VERIFICATION=true` (por defecto) sin SMTP nadie puede crear cuenta (el registro responde 503; la compra como invitada sigue). Probar con una cuenta real: registrarse, recibir el enlace, confirmarlo en `/verificar-correo` e ingresar; y pedir un enlace para restablecer la contraseña.
+- [ ] Correo con el dominio propio (ver `docs/despliegue.md`, «Correo con el dominio propio»): `DEFAULT_FROM_EMAIL` con `@tu-dominio.pe`, dominio verificado en el proveedor SMTP, **un solo** registro SPF con su `include:`, DKIM publicado y la firma activada en el proveedor.
+- [ ] DMARC publicado en `p=none` con `rua` a un buzón propio (sin `ruf`), y `sendtestemail` a una cuenta de prueba con `spf=pass`, `dkim=pass header.d=tu-dominio.pe` y `dmarc=pass` en las cabeceras.
+- [x] Cuentas y sesiones (en código): la sesión del panel se cierra a las 12 h de entrar (`STAFF_SESSION_SECONDS`), el enlace para restablecer la contraseña dura 1 h y sirve una sola vez (`PASSWORD_RESET_TIMEOUT`), cambiarla cierra las demás sesiones, y las clientas nuevas confirman su correo antes de ingresar (enlace de 48 h, reenvío con límite). Las cuentas existentes quedaron verificadas.
 - [ ] Respaldo copiado **fuera** del servidor, cifrado, con aviso si falla (`BACKUP_OFFSITE`, `.env.offsite` y `BACKUP_PING_URL`; ver `docs/respaldos.md`) y restauración probada en el servidor real. Es lo más importante de la lista.
 - [ ] Sentry (plan gratuito) con `SENTRY_DSN` en `.env.prod`, y un chequeo externo gratuito a `/health/` (ver `docs/despliegue.md`, sección 6).
 - [ ] En el servidor: `chmod 600 .env.prod .env.offsite`, firewall solo con 22/80/443, y confirmar con `docker compose ps` que `db` y `redis` no publican puertos y que hay **una sola** instancia de `beat`.
@@ -41,6 +44,8 @@
 - [x] Medios de pago cargados en la base local: Yape y Plin (mismo número), transferencia BCP e Interbank con su CCI. Los números **no están en el repositorio**: viven en `seed/negocio.local.yaml` (ignorado por git).
 - [ ] En producción: copiar `seed/negocio.local.yaml` al servidor y correr `python manage.py load_business_data`, o escribirlos en `/admin` → Ajustes (Yape/Plin y *Cuentas para transferencias*). El archivo ya incluye WhatsApp y titulares; al guardar desde `/admin` la tienda se actualiza al instante.
 - [ ] Fotos finales de producto (ver `docs/guia-fotos.md`) y logo oficial (`frontend/public/brand/logo.png`, ver `docs/marca.md`).
+- [x] **Fotos sin metadatos**: toda foto de producto, reseña o comprobante se regraba al guardarse sin EXIF (GPS de donde se tomó, celular, fecha), XMP, IPTC ni comentarios, derecha y con el lado mayor hasta `MAX_IMAGE_SIDE_PX` (2560 px). Ver `docs/guia-fotos.md`.
+- [ ] Si el servidor ya tiene fotos o comprobantes subidos antes de ese cambio: `$P exec backend python manage.py limpiar_metadatos_fotos --dry-run`, revisar el conteo y correrlo sin `--dry-run` (si te mudas a Supabase, después de `migrar_medios`). Se puede repetir: lo limpio no se toca.
 - [ ] **Textos legales** revisados con un asesor: términos, privacidad (Ley 29733), cambios y devoluciones, **Libro de Reclamaciones** (verificar los requisitos vigentes de Indecopi para venta online y completar razón social/RUC en Ajustes).
 - [x] Decidido: la dueña vende como **persona natural sin RUC**. Pendiente: poner su nombre completo como titular en términos y privacidad (textos marcados con corchetes; ahí no va el DNI) y que un contador o abogado confirme qué datos del titular debe mostrar una persona natural. Ojo: una actividad comercial habitual suele requerir inscribirse en SUNAT (RUC y régimen), y es probable que Culqi y otras pasarelas lo pidan para abrir la cuenta; confírmalo con un contador antes de depender de la pasarela. La facturación electrónica sigue fuera de alcance (los campos RUC/DNI ya existen).
 - [ ] Probar un pedido completo real: Yape/Plin con comprobante → aprobación en el panel → entrega.
@@ -69,6 +74,16 @@
 - [ ] En GA4 → flujo web → Medición mejorada: **desactivar «cambios de página basados en el historial»** y «búsqueda en el sitio» (obligatorio, ver `docs/analitica.md`, sección 2); activar la redacción de datos; Google Signals apagado.
 - [ ] Probar el consentimiento en el dominio real (sin aceptar no hay peticiones a Google; al rechazar se borran las `_ga`) y ver un `purchase` de prueba en Tiempo real.
 - [ ] Vincular Search Console con GA4 y armar los enlaces con UTM de la bio de Instagram, WhatsApp y TikTok.
+
+## Conservación de datos (Ley 29733)
+
+- [x] Limpieza diaria `limpiar_datos_vencidos` (Celery beat, 4:00 hora de Lima; reglas en `apps/core/retencion.py`), en bloques transaccionales e idempotente, con comando `--dry-run`. Plazos por defecto, editables con `RETENCION_*`: carritos sin actividad 30 días; sesiones vencidas al vencer; eventos salientes enviados 90; eventos de pago procesados 180; **archivo** de comprobantes rechazados 90 (el registro del pago queda); pedidos expirados o cancelados sin pago aprobado ni en revisión, anonimizados a los 180 días sin movimiento (quedan distrito, montos, productos y UTM: la página Ventas no cambia).
+- [x] La política de privacidad muestra esos plazos (los lee de la API) y explica cómo pedir el borrado.
+- [x] **No toca** pedidos pagados (tampoco los cancelados después de pagar) ni comprobantes aprobados: son respaldo contable.
+- [ ] Plazo de conservación de pedidos pagados y comprobantes aprobados: lo define el **contador**. Ponerlo en la política (hoy dice «[plazo por confirmar con el contador]») y, si corresponde, programar su limpieza.
+- [ ] Confirmar con la dueña y el asesor legal los plazos por defecto antes de abrir.
+- [ ] En el servidor, después del primer despliegue: `limpiar_datos_vencidos --dry-run`, revisar los números y confirmar al día siguiente la línea «Limpieza de datos vencidos» en `logs worker`.
+- [ ] Aún sin plazo ni limpieza automática: avisos de stock («Avísame cuando vuelva»), eventos salientes fallidos (llevan nombre y teléfono), hojas del Libro de Reclamaciones (plazo de Indecopi por confirmar) y la dirección de entrega de los pedidos de una cuenta eliminada. Tampoco hay botón en el panel para anonimizar a una clienta invitada que lo pide por WhatsApp (hoy: `Customer.anonymize()` desde `manage.py shell`).
 
 ## P0 de lanzamiento (Fase 3)
 
@@ -118,4 +133,5 @@
 ## Operación continua
 - La CI ya corre en cada cambio (`.github/workflows/ci.yml`). Revisar semanalmente los PR de Dependabot y su resultado.
 - Probar la restauración de respaldos cada mes.
+- Revisar los reportes DMARC: tras 2 a 4 semanas sin correos legítimos que fallen, pasar a `p=quarantine`, y tras otras 2 a 4 semanas, a `p=reject`.
 - Rotar `CULQI_SECRET_KEY`, `REVALIDATE_SECRET`, `N8N_WEBHOOK_SECRET` si alguna vez se exponen.

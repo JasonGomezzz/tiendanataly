@@ -20,7 +20,28 @@ Las fotos tomadas dentro de la tienda (gente al fondo, luz mixta, mano sostenien
 - No usar fotos oficiales de marcas ni de otras tiendas: tienen derechos de autor, y la tienda declara que es independiente.
 
 ## Cómo subirlas
-Admin → Productos → elegir el producto → sección *Imágenes* → subir. La primera (orden 0) es la principal. Se aceptan JPG, PNG y WEBP de hasta 5 MB.
+Admin → Productos → elegir el producto → sección *Imágenes* → subir. La primera (orden 0) es la principal. Se aceptan JPG, PNG y WEBP de hasta 5 MB. Al guardarse, la tienda les quita la ubicación y los demás datos ocultos (ver la sección siguiente).
+
+## Por qué las fotos se guardan sin metadatos
+Cada foto del celular lleva datos que no se ven: el **GPS del lugar donde se tomó** (si la tomas en casa, la dirección de tu casa), el modelo del teléfono, la fecha y la hora, y a veces el nombre del dueño, una miniatura de la foto sin recortar o, en las «fotos en movimiento», un video pegado al final. Las fotos de producto y de reseñas son **públicas**: cualquiera que las descarga puede leer esos datos con un visor común. Los comprobantes son privados, pero los manda la clienta desde su celular y tampoco hace falta guardar dónde estaba.
+
+Por eso la tienda **regraba toda imagen antes de guardarla** (fotos del panel `/admin`, del admin de Django, de reseñas y comprobantes; en disco o en Supabase Storage):
+
+- la endereza según la orientación de la cámara, para que no quede echada;
+- quita EXIF (GPS, celular, fecha), XMP, IPTC, comentarios, miniaturas y todo lo pegado después de la imagen;
+- pasa los colores a sRGB (lo que usan los navegadores) y no guarda perfiles de color;
+- mantiene el formato (JPG, PNG o WEBP), con calidad alta (JPG al 90 %), y achica las más grandes a 2560 px por el lado mayor (`MAX_IMAGE_SIDE_PX`); nunca las agranda.
+
+No tienes que hacer nada distinto al subirlas. Igual conviene apagar la ubicación en la cámara del celular: otras apps o páginas donde subas tus fotos quizá no la quiten.
+
+Las fotos y comprobantes subidos **antes** de este cambio se limpian una vez en el servidor (`$P` es el de `docs/despliegue.md`):
+
+```bash
+$P exec backend python manage.py limpiar_metadatos_fotos --dry-run   # solo cuenta cuántas limpiaría
+$P exec backend python manage.py limpiar_metadatos_fotos             # las limpia
+```
+
+Cada foto limpia se guarda con un nombre nuevo, la base pasa a apuntar a ella y luego se borra la original (las URL de las fotos se cachean como permanentes, así que no se reescribe la misma URL). Las páginas de la tienda toman la URL nueva solas en unos minutos; un enlace a la foto vieja compartido antes deja de abrir. Se puede repetir sin miedo: lo que ya está limpio no se toca. Los scripts de `tools/` tampoco copian metadatos de las fotos originales.
 
 ## Quitar el fondo (solo fotos propias de productos solos)
 `python tools/cutout_photos.py "<carpeta>"` (requiere `pip install rembg onnxruntime`) recorta el producto y lo deja sobre un fondo liso de catálogo. Sirve para cajas y bolsos sobre una mesa o sofá; **no** para fotos donde una mano sostiene el producto. Se corre después de `prepare_photos.py`.

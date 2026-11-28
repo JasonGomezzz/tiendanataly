@@ -101,5 +101,6 @@ Cada cambio importante escribe un evento en la tabla `WebhookOutbox` (patrón ou
 | `order.created` | se crea un pedido | `pedido`, `token`, `total`, `tipo_venta` |
 | `order.status_changed` | cambia el estado | `pedido`, `token`, `anterior`, `nuevo`, `cliente`, `telefono`, `total`, `tipo_venta`, `saldo_pendiente` |
 | `payment.proof_uploaded` | la clienta sube un comprobante de Yape, Plin o transferencia | `pedido`, `pago`, `monto` |
+| `payment.rejected` | la administradora rechaza un comprobante (para avisar a la clienta por WhatsApp que vuelva a subirlo) | `pedido`, `pago`, `monto`, `motivo` |
 
 Flujo sugerido en n8n: Webhook → verificar HMAC → Switch por `evento` → enviar WhatsApp (Cloud API de Meta o proveedor) con el enlace `https://TU-DOMINIO/pedido/<token>`. Mientras `N8N_WEBHOOK_URL` esté vacío no se envía nada.

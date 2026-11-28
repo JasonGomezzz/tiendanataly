@@ -67,12 +67,21 @@ La dueña y el staff **no son superusuarios**. Se crean desde el admin (como sup
 | Rol | Puede | No puede |
 |---|---|---|
 | Administradora | productos, precios y costos, pedidos, pagos, clientas, configuración, tipo de cambio, auditoría | usuarios, grupos, dispositivos 2FA |
-| Staff | productos (sin costos ni precios) y pedidos | finanzas, pagos, clientas, configuración, auditoría, borrar productos |
+| Staff | productos (sin costos ni precios) y pedidos | finanzas, pagos (incluido marcar un pedido como pagado), clientas, configuración, auditoría, borrar productos |
 | Superusuario | todo | — |
 
 ### 2FA
 
 Con `ADMIN_REQUIRE_2FA=true` (siempre activo en producción) el admin exige un código TOTP, y el login por API de cuentas `is_staff` también. Para activarlo a una usuaria: en el admin, *Dispositivos TOTP → Añadir*, elegir la usuaria, marcar *confirmado* y entregarle el QR/clave para su app de autenticación.
+
+La sesión del panel (cuentas `is_staff`, por la API o por el admin de Django) se cierra a las `STAFF_SESSION_SECONDS` de entrar (12 h por defecto), aunque se siga usando. Las clientas siguen con 14 días.
+
+### Cuentas de clientas
+
+- **Confirmar el correo** (`ACCOUNT_EMAIL_VERIFICATION=true`, por defecto): al registrarse en `/cuenta` no se inicia sesión. Llega un correo con un enlace firmado que vence a las `EMAIL_VERIFICATION_TIMEOUT` (48 h) y abre `/verificar-correo`; confirmar **no** inicia sesión, luego se ingresa con la contraseña. Si intenta ingresar sin confirmar, `/cuenta` se lo dice y ofrece reenviar el enlace (máximo 3 correos por hora a la misma dirección y `THROTTLE_EMAIL_VERIFICATION` por IP; la respuesta es la misma exista o no la cuenta). Restablecer la contraseña desde el correo también lo confirma.
+- Las cuentas que ya existían quedaron verificadas (migración `accounts.0003`). El staff (2FA) y la compra como invitada no cambian. El admin de Django muestra y permite marcar *correo verificado*.
+- En desarrollo el correo sale en el log del backend (`docker compose logs backend`); en producción hace falta SMTP. Con `ACCOUNT_EMAIL_VERIFICATION=false` (solo entornos sin correo) el registro inicia sesión como antes.
+- **Recuperar contraseña**: el enlace vence a las `PASSWORD_RESET_TIMEOUT` (1 h), sirve una sola vez y el correo dice cuánto dura. Al cambiarla se cierran las demás sesiones de esa clienta (Django invalida las sesiones cuyo hash ya no calza con la contraseña).
 
 ## Tests
 

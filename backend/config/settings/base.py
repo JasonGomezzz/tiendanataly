@@ -123,7 +123,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=False)
-SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # clientas: 14 días
+# Cuentas del panel (is_staff): la sesión vence a las N segundos de entrar, por API o por el admin de Django
+# (apps/accounts/signals.py). 12 h por defecto.
+STAFF_SESSION_SECONDS = env.int("STAFF_SESSION_SECONDS", default=60 * 60 * 12)
+# Enlace para restablecer la contraseña: vence en estos segundos (1 h) y sirve una sola vez.
+PASSWORD_RESET_TIMEOUT = env.int("PASSWORD_RESET_TIMEOUT", default=60 * 60)
 CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=False)
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
@@ -165,6 +170,8 @@ CONTENT_SECURITY_POLICY["DIRECTIVES"]["img-src"] += MEDIA_STORAGE_ORIGINS
 DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
 MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024
 ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
+# Toda foto se guarda sin metadatos (GPS, celular, fecha) y con su lado mayor hasta este tope (apps/core/imagenes.py).
+MAX_IMAGE_SIDE_PX = env.int("MAX_IMAGE_SIDE_PX", default=2560)
 
 # --- Admin / 2FA ------------------------------------------------------------
 ADMIN_URL_PATH = env("ADMIN_URL_PATH", default="panel-nataly-cambiar/")
@@ -209,6 +216,7 @@ REST_FRAMEWORK = {
         "login": env("THROTTLE_LOGIN", default="10/min"),
         "register": env("THROTTLE_REGISTER", default="5/min"),
         "password_reset": env("THROTTLE_PASSWORD_RESET", default="5/hour"),
+        "email_verification": env("THROTTLE_EMAIL_VERIFICATION", default="5/hour"),
         "checkout": env("THROTTLE_CHECKOUT", default="10/min"),
         "complaint": env("THROTTLE_COMPLAINT", default="5/hour"),
         "places": env("THROTTLE_PLACES", default="40/min"),
@@ -221,6 +229,17 @@ CELERY_BROKER_URL = REDIS_URL
 CELERY_RESULT_BACKEND = REDIS_URL
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ALWAYS_EAGER = False
+
+# --- Conservación de datos (Ley 29733; tarea diaria limpiar_datos_vencidos en apps/core/retencion.py) ---
+# Días antes de borrar o anonimizar cada dato. Los pedidos pagados y los comprobantes aprobados NO se tocan:
+# son respaldo contable y su plazo lo define un contador. Si cambias un plazo, la página de privacidad lo toma sola.
+RETENCION_CARRITOS_DIAS = env.int("RETENCION_CARRITOS_DIAS", default=30)
+RETENCION_OUTBOX_ENVIADOS_DIAS = env.int("RETENCION_OUTBOX_ENVIADOS_DIAS", default=90)
+RETENCION_EVENTOS_PAGO_DIAS = env.int("RETENCION_EVENTOS_PAGO_DIAS", default=180)
+RETENCION_COMPROBANTES_RECHAZADOS_DIAS = env.int("RETENCION_COMPROBANTES_RECHAZADOS_DIAS", default=90)
+RETENCION_PEDIDOS_SIN_PAGO_DIAS = env.int("RETENCION_PEDIDOS_SIN_PAGO_DIAS", default=180)
+# Filas por transacción: bloques cortos para no frenar la tienda mientras limpia.
+RETENCION_LOTE = env.int("RETENCION_LOTE", default=500)
 
 # --- Negocio ----------------------------------------------------------------
 STORE_NAME = env("STORE_NAME", default="Marle Fashion")
@@ -243,6 +262,11 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Marle Fashion <no-responder@localhost>")
+# Las clientas que se registran confirman su correo con un enlace firmado antes de ingresar (requiere SMTP).
+# false solo en entornos sin correo: la cuenta se crea con sesión iniciada, como antes. El staff no cambia (2FA).
+ACCOUNT_EMAIL_VERIFICATION = env.bool("ACCOUNT_EMAIL_VERIFICATION", default=True)
+# Vida del enlace de confirmación en segundos (48 h).
+EMAIL_VERIFICATION_TIMEOUT = env.int("EMAIL_VERIFICATION_TIMEOUT", default=60 * 60 * 48)
 STORE_WHATSAPP = env("STORE_WHATSAPP", default="")
 PAYMENTS_PROVIDER = env("PAYMENTS_PROVIDER", default="manual_yape_plin")
 # Culqi EN PAUSA (decisión del 27 nov 2026): apagado, la tienda no ofrece tarjeta y sus endpoints responden 404

@@ -15,6 +15,11 @@ class Cart(models.Model):
     def __str__(self):
         return f"Carrito {self.token}"
 
+    def touch(self):
+        """Marca actividad (agregar, cambiar o quitar productos). La limpieza diaria borra los carritos
+        sin actividad (RETENCION_CARRITOS_DIAS), así que cambiar un ítem también cuenta."""
+        self.save(update_fields=["actualizado_en"])
+
 
 class CartItem(models.Model):
     cart = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name="items")

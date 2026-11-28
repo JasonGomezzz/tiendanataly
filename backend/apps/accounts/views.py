@@ -3,7 +3,6 @@ from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.contrib.auth.password_validation import validate_password
-from django.core.mail import send_mail
 from django.db import transaction
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
@@ -21,10 +20,13 @@ from apps.core import antispam
 from apps.core.api import CsrfProtectedMixin, ScopedThrottleMixin
 from apps.core.ip import client_ip
 
+from . import emails, verification
 from .models import Consent, Customer
 from .serializers import (
     AddressSerializer,
     CustomerSerializer,
+    EmailVerificationResendSerializer,
+    EmailVerifySerializer,
     LoginSerializer,
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
@@ -32,7 +34,26 @@ from .serializers import (
 )
 
 User = get_user_model()
-RESET_SENT = "Si el correo existe, te enviamos instrucciones."
+
+
+def _reset_sent():
+    vence = emails.duracion(settings.PASSWORD_RESET_TIMEOUT)
+    return f"Si el correo tiene una cuenta, te enviamos un enlace para elegir una nueva contraseña. Vence en {vence}."
+
+
+def _verificacion_pendiente(email):
+    """Respuesta del registro mientras la clienta no confirma su correo (también la del honeypot)."""
+    vence = emails.duracion(settings.EMAIL_VERIFICATION_TIMEOUT)
+    return {
+        "verificacion_pendiente": True,
+        "email": str(email or "").strip().lower()[:254],
+        "detail": f"Te enviamos un enlace para confirmar tu correo (vence en {vence}). Ábrelo y luego ingresa con tu contraseña.",
+    }
+
+
+def _reenvio_enviado():
+    vence = emails.duracion(settings.EMAIL_VERIFICATION_TIMEOUT)
+    return f"Si hay una cuenta por confirmar con ese correo, te enviamos un enlace nuevo. Vence en {vence}."
 
 
 def _client_ip(request):
@@ -69,6 +90,8 @@ class RegisterView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
         if antispam.honeypot_filled(request.data):
             antispam.log_honeypot(request)
             # Parece una cuenta creada, pero no se crea ni se inicia sesión.
+            if settings.ACCOUNT_EMAIL_VERIFICATION:
+                return Response(_verificacion_pendiente(request.data.get("email")), status=status.HTTP_201_CREATED)
             return Response({"id": None, "nombre": "", "telefono": "", "email": "", "doc_tipo": "", "doc_numero": ""}, status=status.HTTP_201_CREATED)
         s = RegisterSerializer(data=request.data)
         s.is_valid(raise_exception=True)
@@ -82,6 +105,15 @@ class RegisterView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
         Consent.objects.create(customer=customer, tipo=Consent.Tipo.TERMINOS, ip=ip)
         if d["acepta_marketing"]:
             Consent.objects.create(customer=customer, tipo=Consent.Tipo.MARKETING, ip=ip)
+        if settings.ACCOUNT_EMAIL_VERIFICATION:
+            # Sin sesión hasta que confirme el correo con el enlace (apps/accounts/verification.py).
+            if not emails.enviar_verificacion(user):
+                transaction.set_rollback(True)  # sin correo no queda una cuenta a medias: puede volver a intentarlo
+                return Response(
+                    {"detail": "No pudimos enviarte el correo de confirmación. Inténtalo de nuevo en unos minutos."},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
+            return Response(_verificacion_pendiente(user.email), status=status.HTTP_201_CREATED)
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")
         return Response(CustomerSerializer(customer).data, status=status.HTTP_201_CREATED)
 
@@ -101,6 +133,12 @@ class LoginView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
         user = authenticate(http_request, username=username, password=d["password"])
         if user is None or not user.is_active:
             return Response({"detail": "Credenciales inválidas."}, status=status.HTTP_400_BAD_REQUEST)
+        if not user.is_staff and settings.ACCOUNT_EMAIL_VERIFICATION and not user.email_verificado:
+            # Solo se dice con la contraseña correcta: no revela qué correos tienen cuenta.
+            return Response(
+                {"detail": "Antes de ingresar, confirma tu correo con el enlace que te enviamos al crear tu cuenta.", "email_no_verificado": True},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         device = None
         if user.is_staff:  # 2FA obligatorio para Admin y Staff también por la API
@@ -185,25 +223,19 @@ class PasswordResetRequestView(CsrfProtectedMixin, ScopedThrottleMixin, APIView)
     def post(self, request):
         if antispam.honeypot_filled(request.data):
             antispam.log_honeypot(request)
-            return Response({"detail": RESET_SENT})  # la respuesta de siempre, sin enviar correo
+            return Response({"detail": _reset_sent()})  # la respuesta de siempre, sin enviar correo
         s = PasswordResetRequestSerializer(data=request.data)
         s.is_valid(raise_exception=True)
         if error := antispam.check_turnstile(request):
             return error
         user = User.objects.filter(email__iexact=s.validated_data["email"], is_active=True, is_staff=False).first()
         if user:
+            # El enlace vence a las PASSWORD_RESET_TIMEOUT y sirve una sola vez: el token depende del hash de la
+            # contraseña y del último ingreso, así que deja de valer apenas se usa.
             uid = urlsafe_base64_encode(force_bytes(user.pk))
-            token = default_token_generator.make_token(user)
-            send_mail(
-                f"Restablece tu contraseña de {settings.STORE_NAME}",
-                "Hola,\n\nUsa este enlace para elegir una nueva contraseña (vence en unas horas):\n"
-                f"{settings.SITE_URL}/restablecer?uid={uid}&token={token}\n\n"
-                "Si no lo pediste tú, ignora este mensaje.",
-                None,
-                [user.email],
-            )
-        # Misma respuesta exista o no la cuenta (no revela qué correos están registrados).
-        return Response({"detail": RESET_SENT})
+            emails.enviar_restablecer_contrasena(user, uid, default_token_generator.make_token(user))
+        # Misma respuesta exista o no la cuenta, y aunque falle el correo (no revela qué correos están registrados).
+        return Response({"detail": _reset_sent()})
 
 
 class PasswordResetConfirmView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
@@ -224,6 +256,51 @@ class PasswordResetConfirmView(CsrfProtectedMixin, ScopedThrottleMixin, APIView)
             validate_password(d["password"], user)
         except DjangoValidationError as exc:
             return Response({"password": list(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
+        # Con la contraseña nueva cambia el hash de sesión de la usuaria: Django cierra sus demás sesiones abiertas
+        # (en otro celular o computadora) en su siguiente petición. Lo cubre test_sesiones_y_correo.py.
         user.set_password(d["password"])
+        # El enlace llegó a su correo: eso también lo confirma (si se registró y nunca abrió el de verificación).
+        user.email_verificado = True
         user.save()
-        return Response({"detail": "Contraseña actualizada."})
+        return Response({"detail": "Listo, tu contraseña se actualizó. Cerramos tu sesión en los demás dispositivos."})
+
+
+class EmailVerifyView(CsrfProtectedMixin, APIView):
+    """Confirma el correo con el enlace firmado. No inicia sesión (ver apps/accounts/verification.py).
+
+    La página /verificar-correo de la tienda lo llama con POST: así los programas que abren los enlaces
+    de un correo para revisarlos (antivirus, vistas previas) no lo confirman por su cuenta.
+    """
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        s = EmailVerifySerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        try:
+            user = verification.leer_token(s.validated_data["token"])
+        except verification.EnlaceVencido:
+            return Response({"detail": "El enlace venció. Pide uno nuevo con tu correo.", "vencido": True}, status=status.HTTP_400_BAD_REQUEST)
+        except verification.EnlaceInvalido:
+            return Response({"detail": "El enlace no es válido. Revisa que esté completo o pide uno nuevo."}, status=status.HTTP_400_BAD_REQUEST)
+        if not user.email_verificado:
+            user.email_verificado = True
+            user.save(update_fields=["email_verificado"])
+        return Response({"detail": "¡Listo! Tu correo quedó confirmado. Ya puedes ingresar con tu contraseña."})
+
+
+class EmailVerificationResendView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
+    """Reenvía el enlace de confirmación. Misma respuesta exista o no la cuenta, y con límite por IP y por correo."""
+
+    permission_classes = [AllowAny]
+    throttle_scope = "email_verification"
+
+    def post(self, request):
+        s = EmailVerificationResendSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        email = s.validated_data["email"].strip().lower()
+        if settings.ACCOUNT_EMAIL_VERIFICATION and verification.reenvio_permitido(email):
+            user = User.objects.filter(email__iexact=email, is_active=True, is_staff=False, email_verificado=False).first()
+            if user:
+                emails.enviar_verificacion(user)
+        return Response({"detail": _reenvio_enviado()})

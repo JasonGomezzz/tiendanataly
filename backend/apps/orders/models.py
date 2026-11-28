@@ -54,6 +54,10 @@ class Order(models.Model):
     utm_campaign = models.CharField("campaña (utm_campaign)", max_length=100, blank=True)
     pagina_llegada = models.CharField("página de llegada", max_length=200, blank=True)
 
+    # Lo marca la limpieza diaria (apps/core/retencion.py) al quitar los datos personales de un pedido
+    # expirado o cancelado sin pago. Se conservan montos, productos, distrito y UTM para la página Ventas.
+    anonimizado = models.BooleanField(default=False)
+
     expira_en = models.DateTimeField(null=True, blank=True, db_index=True)
     creado_en = models.DateTimeField(auto_now_add=True, db_index=True)
     actualizado_en = models.DateTimeField(auto_now=True)

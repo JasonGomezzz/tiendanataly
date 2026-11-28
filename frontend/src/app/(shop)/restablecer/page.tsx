@@ -14,6 +14,7 @@ function Form() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [state, setState] = useState<"idle" | "sent" | "done">("idle");
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const antispam = useAntispam();
@@ -25,11 +26,12 @@ function Form() {
     setBusy(true);
     setError(null);
     try {
+      // Django arma los textos: cuánto dura el enlace (configurable) y que se cierran las demás sesiones.
       if (uid && token) {
-        await api("/auth/password/reset/confirm/", { json: { uid, token, password } });
+        setNotice((await api<{ detail: string }>("/auth/password/reset/confirm/", { json: { uid, token, password } })).detail);
         setState("done");
       } else {
-        await api("/auth/password/reset/", { json: { email, ...spam } });
+        setNotice((await api<{ detail: string }>("/auth/password/reset/", { json: { email, ...spam } })).detail);
         setState("sent");
       }
     } catch (err) {
@@ -40,8 +42,8 @@ function Form() {
     }
   }
 
-  if (state === "sent") return <p className="mt-8 text-umber">Si el correo tiene una cuenta, te enviamos un enlace para elegir una nueva contraseña. Revisa también tu carpeta de spam.</p>;
-  if (state === "done") return <p className="mt-8">Listo, tu contraseña se actualizó. <Link href="/cuenta" className="underline underline-offset-4">Ingresar</Link></p>;
+  if (state === "sent") return <p role="status" className="mt-8 text-umber">{notice} Revisa también tu carpeta de spam.</p>;
+  if (state === "done") return <p role="status" className="mt-8">{notice} <Link href="/cuenta" className="underline underline-offset-4">Ingresar</Link></p>;
 
   return (
     <form onSubmit={submit} className="mt-8 space-y-4">
@@ -52,7 +54,12 @@ function Form() {
       )}
       {!confirming && <Honeypot />}
       {!confirming && antispam.widget}
-      {error && <p role="alert" className="text-sm text-rose-text">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-rose-text">
+          {error}
+          {confirming && <> <Link href="/restablecer" onClick={() => setError(null)} className="underline underline-offset-4">Pedir un enlace nuevo</Link></>}
+        </p>
+      )}
       <button disabled={busy || (!confirming && !antispam.ready)} className={btnPrimary}>{busy ? "Un momento…" : uid && token ? "Guardar contraseña" : "Enviar enlace"}</button>
     </form>
   );

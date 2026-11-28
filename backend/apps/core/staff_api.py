@@ -465,6 +465,11 @@ class StoreSettingsView(StaffView):
 
 # --- Pedidos y pagos -----------------------------------------------------------------
 
+def can_mark_paid(user):
+    """Pasar un pedido a PAGADO equivale a dar por cobrado el dinero: lo hace quien aprueba pagos, no el Staff."""
+    return user.has_perm("payments.change_payment")
+
+
 def order_payload(order, user):
     can_pay = user.has_perm("payments.view_payment")
     addr = order.direccion_entrega or {}
@@ -476,7 +481,11 @@ def order_payload(order, user):
         "direccion": addr, "notas": order.notas, "ubigeo": order.ubigeo, "envio": order.envio_detalle or {},
         "items": [{"nombre": i.nombre_snapshot, "sku": i.sku_snapshot, "precio": str(i.precio_unitario), "cantidad": i.cantidad} for i in order.items.all()],
         "historial": [{"estado": h.estado_nuevo, "nota": h.nota, "fecha": h.creado_en, "usuario": h.usuario.get_username() if h.usuario else None} for h in order.historial.all()],
-        "siguientes": sorted(x.value for x in order_services.ALLOWED_TRANSITIONS.get(order.estado, set())),
+        # Marcar PAGADO es cobrar: solo quien aprueba pagos (Administradora) lo ve como siguiente paso.
+        "siguientes": sorted(
+            x.value for x in order_services.ALLOWED_TRANSITIONS.get(order.estado, set())
+            if x != Order.Estado.PAGADO or can_mark_paid(user)
+        ),
     }
     if can_pay:
         data["pagos"] = [
@@ -524,6 +533,8 @@ class OrderTransitionView(StaffView):
         estado = request.data.get("estado")
         if estado not in Order.Estado.values:
             return Response({"estado": "Estado no válido."}, status=status.HTTP_400_BAD_REQUEST)
+        if estado == Order.Estado.PAGADO and not can_mark_paid(request.user):
+            return Response({"detail": "Solo la administradora puede marcar un pedido como pagado."}, status=status.HTTP_403_FORBIDDEN)
         try:
             order_services.transition(order, estado, user=request.user, nota=str(request.data.get("nota") or "Desde el panel")[:255])
         except order_services.OrderError as exc:

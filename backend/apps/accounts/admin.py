@@ -10,9 +10,9 @@ from .models import Address, Consent, Customer, User
 class UserAdmin(AuditedAdminMixin, DjangoUserAdmin):
     """Solo el superusuario técnico gestiona usuarios (los grupos no incluyen auth.user)."""
 
-    list_display = ("username", "email", "is_staff", "is_active", "last_login")
-    list_filter = ("is_staff", "is_superuser", "is_active", "groups")
-    fieldsets = DjangoUserAdmin.fieldsets + (("Contacto", {"fields": ("telefono",)}),)
+    list_display = ("username", "email", "email_verificado", "is_staff", "is_active", "last_login")
+    list_filter = ("is_staff", "is_superuser", "is_active", "email_verificado", "groups")
+    fieldsets = DjangoUserAdmin.fieldsets + (("Contacto", {"fields": ("telefono", "email_verificado")}),)
 
 
 class AddressInline(admin.TabularInline):
