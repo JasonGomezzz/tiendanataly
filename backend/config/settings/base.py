@@ -222,6 +222,17 @@ CELERY_RESULT_BACKEND = REDIS_URL
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ALWAYS_EAGER = False
 
+# --- Conservación de datos (Ley 29733; tarea diaria limpiar_datos_vencidos en apps/core/retencion.py) ---
+# Días antes de borrar o anonimizar cada dato. Los pedidos pagados y los comprobantes aprobados NO se tocan:
+# son respaldo contable y su plazo lo define un contador. Si cambias un plazo, la página de privacidad lo toma sola.
+RETENCION_CARRITOS_DIAS = env.int("RETENCION_CARRITOS_DIAS", default=30)
+RETENCION_OUTBOX_ENVIADOS_DIAS = env.int("RETENCION_OUTBOX_ENVIADOS_DIAS", default=90)
+RETENCION_EVENTOS_PAGO_DIAS = env.int("RETENCION_EVENTOS_PAGO_DIAS", default=180)
+RETENCION_COMPROBANTES_RECHAZADOS_DIAS = env.int("RETENCION_COMPROBANTES_RECHAZADOS_DIAS", default=90)
+RETENCION_PEDIDOS_SIN_PAGO_DIAS = env.int("RETENCION_PEDIDOS_SIN_PAGO_DIAS", default=180)
+# Filas por transacción: bloques cortos para no frenar la tienda mientras limpia.
+RETENCION_LOTE = env.int("RETENCION_LOTE", default=500)
+
 # --- Negocio ----------------------------------------------------------------
 STORE_NAME = env("STORE_NAME", default="Marle Fashion")
 SITE_URL = env("NEXT_PUBLIC_SITE_URL", default="http://localhost:3000").rstrip("/")
