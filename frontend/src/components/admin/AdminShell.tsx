@@ -66,6 +66,7 @@ const TABS = [
   { href: "/admin/ventas", label: "Ventas", icon: "◔", perm: "catalog.ver_finanzas" },
   { href: "/admin/productos", label: "Productos", icon: "▣", perm: null },
   { href: "/admin/calculadora", label: "Precio", icon: "＄", perm: "catalog.ver_finanzas" },
+  { href: "/admin/envios", label: "Envíos", icon: "▱", perm: "shipping.change_shippingrate" },
   { href: "/admin/ajustes", label: "Ajustes", icon: "⚙", perm: "core.change_storesettings" },
 ];
 

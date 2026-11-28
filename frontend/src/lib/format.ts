@@ -3,6 +3,13 @@ export function money(value: string | number): string {
   return `S/ ${Number.isInteger(n) ? n.toString() : n.toFixed(2)}`;
 }
 
+/** Plazo de entrega de una tarifa de envío, en días hábiles. */
+export function deliveryTime(days: number | null | undefined): string {
+  if (days == null) return "";
+  if (days === 0) return "Llega el mismo día";
+  return days === 1 ? "Llega en aprox. 1 día hábil" : `Llega en aprox. ${days} días hábiles`;
+}
+
 export const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export function absolute(path: string): string {

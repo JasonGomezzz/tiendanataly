@@ -4,7 +4,8 @@
 
 | Prueba | Resultado |
 |---|---|
-| Tests automáticos (permisos, IDOR, stock, concurrencia, pagos, Culqi, webhooks, panel, seguridad) | 214 en verde sobre PostgreSQL, incluida la concurrencia de la última unidad |
+| Tests automáticos (permisos, IDOR, stock, concurrencia, pagos, Culqi, webhooks, panel, seguridad, antispam, envíos, analítica, almacenamiento) | 454 en verde sobre PostgreSQL con las 7 ramas de noviembre juntas, incluida la concurrencia de la última unidad; `makemigrations --check` sin cambios |
+| Pedido de punta a punta en el navegador (local, 28 nov 2026) | bolso → checkout con distrito Miraflores (delivery S/ 10, total S/ 130) → Yape → comprobante guardado en almacenamiento privado → la administradora lo ve en el panel y aprueba → pedido **Pagado**, página «¡Gracias por tu compra!», Ventas con 1 pedido en Lima/Miraflores, `audit_stock` consistente; el comprobante sin sesión responde 403 |
 | Carga: 40 visitantes simultáneos 30 s (home, tienda, producto, API) | 4 895 peticiones, 0 errores, p95 ≈ 166 ms, ≈ 160 req/s en una sola máquina local |
 | Carga: 30 compradoras a la vez por la **última unidad** | exactamente **1** pedido creado, 29 "sin stock", `audit_stock` consistente |
 | Respaldo y restauración | restauración en base de prueba con los mismos conteos |
@@ -23,7 +24,9 @@
 - [ ] Sentry (plan gratuito) con `SENTRY_DSN` en `.env.prod`, y un chequeo externo gratuito a `/health/` (ver `docs/despliegue.md`, sección 6).
 - [ ] En el servidor: `chmod 600 .env.prod .env.offsite`, firewall solo con 22/80/443, y confirmar con `docker compose ps` que `db` y `redis` no publican puertos y que hay **una sola** instancia de `beat`.
 - [x] WhatsApp del negocio y titular de Yape/Plin y de las cuentas (la dueña), cargados en la base local desde `seed/negocio.local.yaml`.
-- [ ] Datos reales que faltan: tipo de cambio, margen, zonas y costos de envío, reparto de los splash por fragancia y stock de pañalero, relojes, set de 4 splash y Peach.
+- [ ] Datos reales que faltan: tipo de cambio, margen, reparto de los splash por fragancia y stock de pañalero, relojes, set de 4 splash y Peach.
+- [ ] **Tarifas de envío reales** en `/admin` → Envíos: delivery en Lima por zona o distrito (¿y el Callao, `0701`?) y el tarifario del courier a provincias (Shalom, Olva u otro), cargado por CSV. Hoy quedan las tarifas de ejemplo migradas de las zonas anteriores (S/ 10 Lima Metropolitana, S/ 20 resto del Perú, recojo gratis). Ver `docs/direcciones-y-envio.md`, parte 1.
+- [ ] Peso y medidas de los productos empacados (`/admin` → Productos → *Medidas*) o, al menos, el peso por defecto y el divisor volumétrico del courier en Ajustes → *Envíos*.
 - [x] El DNI de la dueña **no hace falta** para la tienda: no se muestra en el sitio ni se guarda en el sistema. Solo lo pedirían Culqi, el banco o SUNAT si ella abre una cuenta o un RUC, y lo escribe ella misma en esos formularios oficiales (nunca en un chat).
 - [x] Precios de venta confirmados: corazón negro S/ 130, corazón rojo S/ 120, plateado S/ 120, pañalero rosado S/ 130, reloj plateado bebe S/ 80, set reloj Aéropostale rosado S/ 100 (cargados en `seed/inventory.yaml`; los 3 bolsos corazón quedan publicados, el resto en borrador hasta tener stock).
 - [x] Más precios confirmados: mochila negra acolchada S/ 150, bandolero cuadrado S/ 130 (el negro; se asumió igual para el blanco), crema Cucumber S/ 40, splash clásica S/ 50 con **oferta 2 por S/ 90** (las dos unidades pueden ser de fragancias distintas) y set Guess Red S/ 180.
@@ -108,7 +111,8 @@
 
 - [ ] **Google Maps (construido, falta activarlo):** mapa del punto de recojo y sugerencias de dirección en el checkout. Presupuesto previsto S/ 39 al mes. Pasos, topes de gasto y lista de verificación en `docs/direcciones-y-envio.md`; se apaga o enciende con `GOOGLE_MAPS_EMBED_KEY` y `GOOGLE_PLACES_KEY`, y sin llaves la tienda funciona igual.
 - [ ] Escribir el punto de recojo real en `/admin` → Ajustes → *Recojo* (nombre y dirección tal como en Google Maps).
-- [ ] Envío por distancia en Lima (Routes) y tarifas de couriers para provincias: no construidos; ver el final de `docs/direcciones-y-envio.md`.
+- [x] Envíos cotizados por ubigeo (distrito INEI): selector departamento → provincia → distrito en el checkout, tarifas por alcance (gana la más específica), peso volumétrico, envío gratis desde un monto, recálculo en el servidor e importación del tarifario por CSV. Probado con tests; falta probarlo de punta a punta con las tarifas reales.
+- [ ] Envío por distancia en Lima (Routes): no construido; ver el final de `docs/direcciones-y-envio.md`.
 - [ ] Sentry también en el frontend (hay que ajustar la CSP y evitar datos personales).
 
 ## Operación continua

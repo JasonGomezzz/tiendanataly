@@ -90,8 +90,9 @@ export default function OrderDetail() {
         <p className="mt-2 font-medium">{o.cliente.nombre}</p>
         <p><a href={`tel:${o.cliente.telefono}`} className="underline underline-offset-4">{o.cliente.telefono}</a> · <a href={wa} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">WhatsApp</a></p>
         {o.cliente.email && <p className="text-umber">{o.cliente.email}</p>}
-        <p className="mt-3 text-umber">{o.metodo_entrega.replace("_", " ")}</p>
-        {dir.direccion && <p>{dir.direccion}, {dir.distrito}, {dir.provincia}, {dir.departamento}{dir.referencia ? ` (${dir.referencia})` : ""}</p>}
+        <p className="mt-3 text-umber">{o.metodo_entrega.replace("_", " ")}{o.envio?.tarifa ? ` · ${o.envio.tarifa}` : ""}{o.envio?.courier ? ` · courier ${o.envio.courier}` : ""}</p>
+        {dir.direccion && <p>{dir.direccion}, {dir.distrito}, {dir.provincia}, {dir.departamento}{dir.referencia ? ` (${dir.referencia})` : ""}{o.ubigeo ? ` · ubigeo ${o.ubigeo}` : ""}</p>}
+        {o.envio?.peso_kg && <p className="text-xs text-umber">Peso facturable {o.envio.peso_kg} kg{o.envio.peso_estimado ? " (estimado: hay productos sin peso cargado)" : ""}</p>}
         {o.notas && <p className="mt-2 italic">“{o.notas}”</p>}
       </section>
 

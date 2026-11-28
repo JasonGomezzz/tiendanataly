@@ -212,6 +212,7 @@ REST_FRAMEWORK = {
         "checkout": env("THROTTLE_CHECKOUT", default="10/min"),
         "complaint": env("THROTTLE_COMPLAINT", default="5/hour"),
         "places": env("THROTTLE_PLACES", default="40/min"),
+        "shipping_quote": env("THROTTLE_SHIPPING_QUOTE", default="30/min"),
     },
 }
 

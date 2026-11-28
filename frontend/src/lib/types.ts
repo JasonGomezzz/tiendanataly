@@ -71,6 +71,29 @@ export type Zone = {
   instrucciones: string;
 };
 
+export type ShippingMethod = "delivery_lima" | "recojo" | "courier_provincia";
+
+export type ShippingOption = {
+  tarifa_id: number;
+  metodo: ShippingMethod;
+  nombre: string;
+  courier: string;
+  costo: string;
+  gratis: boolean;
+  gratis_desde: string | null;
+  plazo_dias: number | null;
+  instrucciones: string;
+};
+
+export type ShippingQuote = {
+  destino: { codigo: string; departamento: string; provincia: string; distrito: string } | null;
+  opciones: ShippingOption[];
+  envio_disponible: boolean;
+  peso_kg: string;
+  peso_estimado: boolean;
+  mensaje: string;
+};
+
 export type CartLine = {
   id: number;
   variante_id: number;
@@ -105,6 +128,7 @@ export type Order = {
   monto_a_cobrar: string;
   por_pagar: string;
   metodo_entrega: string;
+  envio?: { nombre: string; courier: string; plazo_dias: number | null };
   expira_en: string | null;
   creado_en: string;
   items: { nombre_snapshot: string; sku_snapshot: string; precio_unitario: string; cantidad: number; producto_slug: string; producto_nombre: string }[];

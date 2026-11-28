@@ -37,7 +37,8 @@ def test_la_url_del_admin_usa_la_ruta_configurada():
         "core_exchangerate_changelist",
         "core_auditlog_changelist",
         "inventory_inventorymovement_changelist",
-        "shipping_shippingzone_changelist",
+        "shipping_shippingrate_changelist",
+        "shipping_ubigeo_changelist",
         "legal_complaint_changelist",
     ],
 )
@@ -78,6 +79,7 @@ def test_staff_accede_a_productos_y_pedidos(client, staff_role, name):
         "accounts_customer_changelist",
         "legal_complaint_changelist",
         "integrations_webhookoutbox_changelist",
+        "shipping_shippingrate_changelist",
     ],
 )
 def test_staff_no_ve_finanzas_ni_usuarios(client, staff_role, name):

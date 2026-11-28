@@ -110,6 +110,7 @@ def test_el_detalle_separa_departamento_provincia_distrito_y_direccion(api, goog
     assert r.json() == {
         "direccion": "Avenida Larco 345", "distrito": "Miraflores", "provincia": "Lima", "departamento": "Lima",
         "formateada": "Av. Larco 345, Miraflores 15074, Perú", "lat": -12.1219, "lng": -77.0297,
+        "ubigeo": "",  # sin la tabla de ubigeos cargada no se preselecciona distrito
     }
     pedido = google.llamadas[0]
     assert f"sessionToken={s}" in pedido["url"] and "ChIJabcdefghij12345" in pedido["url"]

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { api } from "@/lib/client";
 import { inputClass } from "./ui";
 
-export type PickedAddress = { direccion: string; distrito: string; provincia: string; departamento: string };
+export type PickedAddress = { direccion: string; distrito: string; provincia: string; departamento: string; ubigeo?: string };
 type Suggestion = { id: string; texto: string; principal: string; secundario: string };
 
 const MIN_CHARS = 4;
@@ -67,7 +67,7 @@ export function AddressSuggest({ id, value, onChange, onPick, enabled }: {
     onChange(s.principal);
     try {
       const place = await api<PickedAddress>(`/places/detail/?id=${encodeURIComponent(s.id)}&session=${session.current}`);
-      onPick({ direccion: place.direccion || s.principal, distrito: place.distrito, provincia: place.provincia, departamento: place.departamento });
+      onPick({ direccion: place.direccion || s.principal, distrito: place.distrito, provincia: place.provincia, departamento: place.departamento, ubigeo: place.ubigeo });
     } catch {
       /* si falla el detalle queda la dirección escrita y la clienta completa el resto */
     }

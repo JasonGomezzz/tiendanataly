@@ -80,7 +80,7 @@ class MeStaffView(StaffView):
 
     def get(self, request):
         u = request.user
-        perms = ["payments.change_bankaccount", "catalog.add_product", "catalog.change_product", "catalog.ver_finanzas", "payments.view_payment", "payments.change_payment", "core.change_storesettings", "core.view_auditlog", "core.add_exchangerate", "orders.change_order"]
+        perms = ["shipping.change_shippingrate", "payments.change_bankaccount", "catalog.add_product", "catalog.change_product", "catalog.ver_finanzas", "payments.view_payment", "payments.change_payment", "core.change_storesettings", "core.view_auditlog", "core.add_exchangerate", "orders.change_order"]
         return Response({
             "id": u.pk, "email": u.email, "nombre": u.get_full_name() or u.get_username(),
             "rol": "superusuario" if u.is_superuser else ("administradora" if u.groups.filter(name=ADMINISTRADORA).exists() else "staff"),
@@ -157,8 +157,14 @@ class AdminVariantSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProductVariant
-        fields = ("id", "sku", "nombre", "atributo", "activo", "stock_disponible", "stock_reservado", "libre")
+        fields = ("id", "sku", "nombre", "atributo", "activo", "stock_disponible", "stock_reservado", "libre", "peso_g", "largo_cm", "ancho_cm", "alto_cm")
         read_only_fields = ("stock_disponible", "stock_reservado")
+        extra_kwargs = {
+            "peso_g": {"min_value": 1, "max_value": 100000},
+            "largo_cm": {"min_value": 0, "max_value": 500},
+            "ancho_cm": {"min_value": 0, "max_value": 500},
+            "alto_cm": {"min_value": 0, "max_value": 500},
+        }
 
 
 class AdminImageSerializer(serializers.ModelSerializer):
@@ -467,7 +473,7 @@ def order_payload(order, user):
         "creado_en": order.creado_en, "total_pen": str(order.total_pen), "envio_pen": str(order.envio_pen), "subtotal_pen": str(order.subtotal_pen), "descuento_pen": str(order.descuento_pen),
         "adelanto_pen": str(order.adelanto_pen), "saldo_pen": str(order.saldo_pendiente), "metodo_entrega": order.metodo_entrega,
         "cliente": {"nombre": order.cliente.nombre, "telefono": order.cliente.telefono, "email": order.cliente.email},
-        "direccion": addr, "notas": order.notas,
+        "direccion": addr, "notas": order.notas, "ubigeo": order.ubigeo, "envio": order.envio_detalle or {},
         "items": [{"nombre": i.nombre_snapshot, "sku": i.sku_snapshot, "precio": str(i.precio_unitario), "cantidad": i.cantidad} for i in order.items.all()],
         "historial": [{"estado": h.estado_nuevo, "nota": h.nota, "fecha": h.creado_en, "usuario": h.usuario.get_username() if h.usuario else None} for h in order.historial.all()],
         "siguientes": sorted(x.value for x in order_services.ALLOWED_TRANSITIONS.get(order.estado, set())),

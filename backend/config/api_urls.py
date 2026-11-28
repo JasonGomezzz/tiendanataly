@@ -10,7 +10,8 @@ from apps.legal.api import ComplaintCreateView
 from apps.orders.api import CheckoutView, MyOrderViewSet, OrderWhatsappView, TrackOrderView
 from apps.payments.api import CulqiChargeView, CulqiOrderView, CulqiWebhookView, ManualPaymentView
 from apps.payments.staff_views import PaymentProofView
-from apps.shipping.api import ShippingZoneViewSet
+from apps.shipping import admin_api as shipping_admin
+from apps.shipping import api as shipping_api
 from apps.shipping.places_api import PlacesAutocompleteView, PlacesDetailView
 
 router = SimpleRouter()
@@ -18,7 +19,7 @@ router.register("products", catalog_api.ProductViewSet, basename="product")
 router.register("categories", catalog_api.CategoryViewSet, basename="category")
 router.register("brands", catalog_api.BrandViewSet, basename="brand")
 router.register("collections", catalog_api.CollectionViewSet, basename="collection")
-router.register("shipping/zones", ShippingZoneViewSet, basename="shipping-zone")
+router.register("shipping/zones", shipping_api.ShippingRateViewSet, basename="shipping-zone")
 router.register("me/addresses", account_views.AddressViewSet, basename="my-address")
 router.register("me/orders", MyOrderViewSet, basename="my-order")
 
@@ -38,6 +39,11 @@ urlpatterns = [
     path("store-settings/public/", PublicStoreSettingsView.as_view()),
     path("places/autocomplete/", PlacesAutocompleteView.as_view()),
     path("places/detail/", PlacesDetailView.as_view()),
+    path("shipping/quote/", shipping_api.ShippingQuoteView.as_view()),
+    path("ubigeo/departamentos/", shipping_api.DepartamentosView.as_view()),
+    path("ubigeo/departamentos/<str:dep>/provincias/", shipping_api.ProvinciasView.as_view()),
+    path("ubigeo/provincias/<str:prov>/distritos/", shipping_api.DistritosView.as_view()),
+    path("ubigeo/<str:codigo>/", shipping_api.UbigeoDetailView.as_view()),
     path("variants/<int:variant_id>/stock-alerts/", catalog_api.StockAlertCreateView.as_view()),
     path("cart/", cart_api.CartView.as_view()),
     path("cart/items/", cart_api.CartItemsView.as_view()),
@@ -75,5 +81,9 @@ urlpatterns = [
     path("admin/sales/", staff_api.SalesReportView.as_view()),
     path("admin/bank-accounts/", staff_api.BankAccountListView.as_view()),
     path("admin/bank-accounts/<int:pk>/", staff_api.BankAccountDetailView.as_view()),
+    path("admin/shipping-rates/", shipping_admin.RateListView.as_view()),
+    path("admin/shipping-rates/export/", shipping_admin.RateExportView.as_view()),
+    path("admin/shipping-rates/import/", shipping_admin.RateImportView.as_view()),
+    path("admin/shipping-rates/<int:pk>/", shipping_admin.RateDetailView.as_view()),
     path("", include(router.urls)),
 ]

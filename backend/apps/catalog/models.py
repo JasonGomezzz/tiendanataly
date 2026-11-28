@@ -137,6 +137,12 @@ class ProductVariant(models.Model):
     stock_reservado = models.PositiveIntegerField("stock reservado", default=0)
     activo = models.BooleanField(default=True)
 
+    # Para cotizar el envío (opcionales). Sin peso se usa el peso por defecto de Ajustes.
+    peso_g = models.PositiveIntegerField("peso empacado (g)", null=True, blank=True)
+    largo_cm = models.DecimalField("largo (cm)", max_digits=6, decimal_places=1, null=True, blank=True, validators=[MinValueValidator(Decimal("0"))])
+    ancho_cm = models.DecimalField("ancho (cm)", max_digits=6, decimal_places=1, null=True, blank=True, validators=[MinValueValidator(Decimal("0"))])
+    alto_cm = models.DecimalField("alto (cm)", max_digits=6, decimal_places=1, null=True, blank=True, validators=[MinValueValidator(Decimal("0"))])
+
     class Meta:
         ordering = ["producto", "id"]
         verbose_name = "variante"
