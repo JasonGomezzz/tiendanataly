@@ -4,7 +4,8 @@
 
 | Prueba | Resultado |
 |---|---|
-| Tests automáticos (permisos, IDOR, stock, concurrencia, pagos, Culqi, webhooks, panel, seguridad) | 214 en verde sobre PostgreSQL, incluida la concurrencia de la última unidad |
+| Tests automáticos (permisos, IDOR, stock, concurrencia, pagos, Culqi, webhooks, panel, seguridad, antispam, envíos, analítica, almacenamiento) | 454 en verde sobre PostgreSQL con las 7 ramas de noviembre juntas, incluida la concurrencia de la última unidad; `makemigrations --check` sin cambios |
+| Pedido de punta a punta en el navegador (local, 28 nov 2026) | bolso → checkout con distrito Miraflores (delivery S/ 10, total S/ 130) → Yape → comprobante guardado en almacenamiento privado → la administradora lo ve en el panel y aprueba → pedido **Pagado**, página «¡Gracias por tu compra!», Ventas con 1 pedido en Lima/Miraflores, `audit_stock` consistente; el comprobante sin sesión responde 403 |
 | Carga: 40 visitantes simultáneos 30 s (home, tienda, producto, API) | 4 895 peticiones, 0 errores, p95 ≈ 166 ms, ≈ 160 req/s en una sola máquina local |
 | Carga: 30 compradoras a la vez por la **última unidad** | exactamente **1** pedido creado, 29 "sin stock", `audit_stock` consistente |
 | Respaldo y restauración | restauración en base de prueba con los mismos conteos |
