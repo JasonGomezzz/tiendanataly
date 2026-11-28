@@ -78,6 +78,7 @@ services:
       args:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
         NEXT_PUBLIC_STORE_NAME: ${NEXT_PUBLIC_STORE_NAME}
+        NEXT_PUBLIC_CARD_PAYMENTS: ${NEXT_PUBLIC_CARD_PAYMENTS:-false}
     restart: unless-stopped
     environment:
       API_INTERNAL_URL: http://backend:8000

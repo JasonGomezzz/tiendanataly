@@ -37,13 +37,17 @@
 - [ ] Probar un pedido completo real: Yape/Plin con comprobante → aprobación en el panel → entrega.
 - [ ] Alta en Google Search Console con el `sitemap.xml`; revisar la vista previa al compartir un producto en WhatsApp/Instagram.
 
-## Para activar Culqi (después del lanzamiento)
+## Para activar Culqi (EN PAUSA desde el 27 nov 2026; después del lanzamiento)
 
+- [x] Pago con tarjeta apagado y oculto con `CULQI_ENABLED=false` (por defecto): la tienda cobra solo con Yape, Plin y transferencia (BCP, Interbank) con comprobante y aprobación en el panel; los endpoints de Culqi responden 404 y la CSP no incluye sus dominios. El código y los tests de Culqi se conservan.
+- [x] Flujo manual cubierto con tests de API: pedido → comprobante (Yape, Plin, BCP, Interbank) → aprobación o rechazo en el panel → `PAGADO` → evento para el aviso por WhatsApp; el rol Staff no aprueba ni rechaza pagos.
+- [ ] En `.env.prod` al lanzar: `PAYMENTS_PROVIDER=manual_yape_plin`, `CULQI_ENABLED=false`, `NEXT_PUBLIC_CARD_PAYMENTS=false`, y `manage.py check` sin avisos `payments.W001`/`W002`.
 - [ ] Cuenta de Culqi a nombre de la dueña, aprobada.
 - [ ] Validar en sandbox los puntos NO verificados de `docs/pagos-culqi.md` (URL base, unidad del monto, campos, estados de orden, formato del webhook).
 - [ ] Migrar de Checkout v4 (anunciado como próximo a retirarse) a Checkout Custom.
 - [ ] Registrar el webhook en CulqiPanel y probar un cargo, un rechazo y un reintento.
-- [ ] `PAYMENTS_PROVIDER=culqi` + llaves en `.env.prod`; configurar la comisión real en Ajustes y recalcular precios.
+- [ ] `CULQI_ENABLED=true`, `PAYMENTS_PROVIDER=culqi` + llaves en `.env.prod` y `NEXT_PUBLIC_CARD_PAYMENTS=true` recompilando el frontend (pasos en `docs/pagos-culqi.md`); configurar la comisión real en Ajustes y recalcular precios.
+- [ ] Al reactivarlo, volver a mencionar la tarjeta en términos y privacidad (hoy dicen que no se aceptan tarjetas).
 
 ## Mejoras futuras (no bloquean el lanzamiento)
 

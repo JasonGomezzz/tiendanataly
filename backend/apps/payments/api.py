@@ -3,6 +3,7 @@ import hmac
 import uuid
 
 from django.conf import settings
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers, status
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -54,7 +55,17 @@ class ManualPaymentView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
         return Response({"estado": payment.estado, "monto": str(payment.monto)}, status=status.HTTP_201_CREATED)
 
 
-# --- Culqi -------------------------------------------------------------------
+# --- Culqi (EN PAUSA desde el 27 nov 2026; se retoma tras el lanzamiento, ver docs/pagos-culqi.md) ----------
+
+class CulqiEnabledMixin:
+    """Con CULQI_ENABLED apagado los endpoints de Culqi responden 404, igual que una ruta que no existe.
+    Va primero en la herencia para decidir antes que CSRF, autenticación y throttling."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if not settings.CULQI_ENABLED:
+            raise Http404
+        return super().dispatch(request, *args, **kwargs)
+
 
 class CulqiChargeSerializer(serializers.Serializer):
     token_id = serializers.CharField(max_length=80)  # lo genera Culqi Checkout en el navegador (SAQ-A)
@@ -67,7 +78,7 @@ class CulqiOrderSerializer(serializers.Serializer):
     idempotency_key = serializers.CharField(max_length=60)
 
 
-class CulqiBase(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
+class CulqiBase(CulqiEnabledMixin, CsrfProtectedMixin, ScopedThrottleMixin, APIView):
     permission_classes = [AllowAny]
     throttle_scope = "checkout"
 
@@ -119,7 +130,7 @@ class CulqiOrderView(CulqiBase):
         return Response({"culqi_order_id": payment.external_id, "monto": str(payment.monto)}, status=status.HTTP_201_CREATED)
 
 
-class CulqiWebhookView(APIView):
+class CulqiWebhookView(CulqiEnabledMixin, APIView):
     """Recibe eventos de Culqi. Ver apps/payments/webhooks.py para el modelo de seguridad."""
 
     permission_classes = [AllowAny]

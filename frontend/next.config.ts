@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 
 const API = process.env.API_INTERNAL_URL ?? "http://localhost:8000";
 const isProd = process.env.NODE_ENV === "production";
+// Culqi (tarjeta) está en pausa: sus dominios solo quedan en la CSP si el build se hace con
+// NEXT_PUBLIC_CARD_PAYMENTS=true (ver docs/pagos-culqi.md). Sin eso se quitan de todas las directivas.
+const cardPayments = process.env.NEXT_PUBLIC_CARD_PAYMENTS === "true";
+const withoutCulqi = (directive: string) => (cardPayments ? directive : directive.replace(/ https:\/\/[\w*.-]*culqi\.com/g, ""));
 
 // CSP solo en producción (el modo desarrollo de Next necesita eval). Culqi Checkout y su API se permiten
 // por dominio; 'unsafe-inline' es necesario para los scripts en línea de Next sin nonces.
@@ -19,7 +23,9 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
-].join("; ");
+]
+  .map(withoutCulqi)
+  .join("; ");
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },

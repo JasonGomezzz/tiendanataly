@@ -14,3 +14,11 @@ def get_provider(name=None) -> PaymentProvider:
         return _REGISTRY[name]()
     except KeyError:
         raise NotImplementedError(f"Pasarela «{name}» no disponible todavía")
+
+
+def card_payments_enabled() -> bool:
+    """La tienda ofrece tarjeta (Culqi) solo con el interruptor CULQI_ENABLED encendido, PAYMENTS_PROVIDER=culqi
+    y ambas llaves. Culqi está en pausa desde el 27 nov 2026 (ver docs/pagos-culqi.md)."""
+    return bool(
+        settings.CULQI_ENABLED and settings.PAYMENTS_PROVIDER == "culqi" and settings.CULQI_PUBLIC_KEY and settings.CULQI_SECRET_KEY
+    )

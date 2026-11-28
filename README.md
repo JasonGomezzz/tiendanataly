@@ -13,7 +13,7 @@ Todo el trabajo está unido en `main`. Lo que falta para abrir al público (domi
 |---|---|---|
 | 1. Base | Monorepo, modelos, seed, API base, admin con roles, auth segura, tests | Hecha |
 | 2. Vitrina | Catálogo, producto, bolsa, reserva atómica, WhatsApp, Yape/Plin manual, SEO | Hecha |
-| 3. Pagos y estados | Culqi (sin validar contra sandbox), webhooks verificados, n8n, encargos con adelanto | Hecha |
+| 3. Pagos y estados | Culqi (sin validar contra sandbox), webhooks verificados, n8n, encargos con adelanto | Hecha; Culqi en pausa |
 | 4. Panel `/admin` en Next.js | Dashboard, alta de producto con cámara, calculadora, tablero de pedidos | Hecha |
 | 5. Endurecimiento y salida | 2FA, IP real tras proxy, CSP, respaldos, CI, carga, compose de producción | Hecha |
 | Datos reales | Catálogo con precios y fotos propias (20 productos), logo de la marca, fotos de mesa con fondo quitado | Hecha |
@@ -97,7 +97,7 @@ docker compose exec backend python manage.py audit_stock
 - **Stock**: `ProductVariant.stock_disponible` (físico) y `stock_reservado`, solo modificables por `apps/inventory/services.py` (bloqueo de fila con `select_for_update`, un `InventoryMovement` por cambio). Reservas con expiración configurable (`StoreSettings.minutos_reserva`); el job de Celery libera y pasa el pedido a `EXPIRADO`.
 - **Precios**: `apps/pricing/services.py`, función pura con `Decimal`: `(precio_usd + envío + impuestos) × tipo de cambio + margen`, con la comisión de pasarela incorporada y redondeo comercial hacia arriba.
 - **Pedidos**: máquina de estados en `apps/orders/services.py` con historial y eventos al outbox (n8n, fase 3). El cliente consulta por `public_token` (UUID), no por id.
-- **Pagos**: interfaz `PaymentProvider` + adaptadores. Hoy `manual_yape_plin`; `culqi` se activa con `PAYMENTS_PROVIDER` en la fase 3.
+- **Pagos**: interfaz `PaymentProvider` + adaptadores. Hoy solo `manual_yape_plin` (Yape, Plin y transferencia con comprobante y aprobación en el panel). Culqi está **en pausa** desde el 27 nov 2026: su código se conserva, apagado con `CULQI_ENABLED=false` (ver [docs/pagos-culqi.md](docs/pagos-culqi.md)).
 - **Sesión**: cookies `HttpOnly`, `SameSite=Lax`, CSRF activo. El frontend habla solo con Next, que reenvía `/api/v1/*` al backend.
 - **Autorización**: siempre en Django. Los endpoints privados filtran por propietaria.
 

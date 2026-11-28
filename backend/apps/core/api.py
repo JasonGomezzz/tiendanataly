@@ -42,9 +42,10 @@ class PublicStoreSettingsSerializer(serializers.ModelSerializer):
         return list(BankAccount.objects.filter(activa=True).values("id", "banco", "etiqueta", "numero", "cci", "titular"))
 
     def get_payments_provider(self, obj):
-        # Culqi solo se ofrece si está activado por feature flag Y hay llaves configuradas.
-        ok = settings.PAYMENTS_PROVIDER == "culqi" and settings.CULQI_PUBLIC_KEY and settings.CULQI_SECRET_KEY
-        return "culqi" if ok else "manual_yape_plin"
+        # Culqi solo se ofrece con el interruptor CULQI_ENABLED, PAYMENTS_PROVIDER=culqi Y llaves configuradas.
+        from apps.payments.providers import card_payments_enabled
+
+        return "culqi" if card_payments_enabled() else "manual_yape_plin"
 
     def get_culqi_public_key(self, obj):
         return settings.CULQI_PUBLIC_KEY if self.get_payments_provider(obj) == "culqi" else ""

@@ -235,6 +235,9 @@ EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Marle Fashion <no-responder@localhost>")
 STORE_WHATSAPP = env("STORE_WHATSAPP", default="")
 PAYMENTS_PROVIDER = env("PAYMENTS_PROVIDER", default="manual_yape_plin")
+# Culqi EN PAUSA (decisión del 27 nov 2026): apagado, la tienda no ofrece tarjeta y sus endpoints responden 404
+# aunque haya PAYMENTS_PROVIDER=culqi y llaves. Para retomarlo ver docs/pagos-culqi.md.
+CULQI_ENABLED = env.bool("CULQI_ENABLED", default=False)
 # Culqi. La clave secreta solo vive en el backend. CULQI_API_BASE y la unidad del monto (céntimos)
 # deben confirmarse contra el sandbox antes de salir a producción (ver docs/pagos-culqi.md).
 CULQI_PUBLIC_KEY = env("CULQI_PUBLIC_KEY", default="")

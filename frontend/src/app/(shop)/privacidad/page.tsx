@@ -15,9 +15,9 @@ export default function Privacy() {
         <ul>
           <li>Nombre, teléfono y, opcionalmente, correo electrónico.</li>
           <li>Dirección de entrega (solo si tu pedido se envía).</li>
-          <li>Comprobantes de pago que tú subes (capturas de Yape/Plin).</li>
+          <li>Comprobantes de pago que tú subes (capturas de Yape o Plin, o constancias de transferencia).</li>
         </ul>
-        <p>No recogemos más datos de los necesarios. Nunca recibimos ni guardamos datos de tu tarjeta: el pago con tarjeta lo procesa la pasarela.</p>
+        <p>No recogemos más datos de los necesarios. No aceptamos pagos con tarjeta, así que nunca te pedimos ni recibimos datos de tu tarjeta.</p>
       </section>
       <section>
         <h2>Para qué los usamos</h2>
