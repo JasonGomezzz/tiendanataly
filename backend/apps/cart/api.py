@@ -130,6 +130,7 @@ class CartItemsView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
             raise serializers.ValidationError({"cantidad": f"Máximo {MAX_PER_LINE} por producto."})
         variant = _check_variant(s.validated_data["variante_id"], total)
         CartItem.objects.update_or_create(cart=cart, variante=variant, defaults={"cantidad": total})
+        cart.touch()
         return with_cookie(request, Response(serialize_cart(cart), status=status.HTTP_201_CREATED), cart)
 
 
@@ -150,6 +151,7 @@ class CartItemDetailView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
         _check_variant(item.variante_id, s.validated_data["cantidad"])
         item.cantidad = s.validated_data["cantidad"]
         item.save(update_fields=["cantidad"])
+        cart.touch()
         return Response(serialize_cart(cart))
 
     def delete(self, request, pk):
@@ -157,6 +159,7 @@ class CartItemDetailView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
         if item is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
         item.delete()
+        cart.touch()
         return Response(serialize_cart(cart))
 
 
@@ -182,6 +185,7 @@ class CartMergeView(CsrfProtectedMixin, APIView):
                     item.cart = mine
                     item.save(update_fields=["cart"])
             guest.delete()
+            mine.touch()
         response = Response(serialize_cart(mine))
         response.delete_cookie(COOKIE)
         return response
