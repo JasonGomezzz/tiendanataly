@@ -67,7 +67,7 @@ La dueña y el staff **no son superusuarios**. Se crean desde el admin (como sup
 | Rol | Puede | No puede |
 |---|---|---|
 | Administradora | productos, precios y costos, pedidos, pagos, clientas, configuración, tipo de cambio, auditoría | usuarios, grupos, dispositivos 2FA |
-| Staff | productos (sin costos ni precios) y pedidos | finanzas, pagos, clientas, configuración, auditoría, borrar productos |
+| Staff | productos (sin costos ni precios) y pedidos | finanzas, pagos (incluido marcar un pedido como pagado), clientas, configuración, auditoría, borrar productos |
 | Superusuario | todo | — |
 
 ### 2FA
