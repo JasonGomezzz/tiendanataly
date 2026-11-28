@@ -6,7 +6,7 @@
   no ve costos, pagos, configuración ni auditoría.
 - Toda escritura queda en AuditLog.
 """
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.conf import settings
@@ -29,6 +29,7 @@ from apps.core.validators import validate_image_file
 from apps.inventory import services as stock
 from apps.orders import services as order_services
 from apps.orders.models import Order
+from apps.orders.reports import sales_report
 from apps.payments import services as payment_services
 from apps.payments.models import BankAccount, Payment
 from apps.pricing.services import PricingError, calculate_price
@@ -591,3 +592,46 @@ class BankAccountDetailView(StaffView):
         audit(request, AuditLog.Accion.ELIMINAR, account)
         account.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# --- Ventas (solo Administradora) ---------------------------------------------------
+
+SALES_MAX_DAYS = 731
+
+
+def _date_param(request, name, default):
+    raw = request.query_params.get(name)
+    return date.fromisoformat(raw) if raw else default
+
+
+def _jsonable(value):
+    """Decimal y fechas a texto (mismo formato que el resto del panel), recorriendo listas y diccionarios."""
+    if isinstance(value, dict):
+        return {k: _jsonable(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_jsonable(v) for v in value]
+    if isinstance(value, (Decimal, date)):
+        return str(value)
+    return value
+
+
+class SalesReportView(StaffView):
+    """Ventas por departamento y distrito, productos, ticket promedio, canales (UTM) y conversión.
+
+    Exige `catalog.ver_finanzas` (solo Administradora y superusuario): Staff recibe 403.
+    """
+
+    perm_map = {"GET": ["catalog.ver_finanzas", "orders.view_order"]}
+
+    def get(self, request):
+        today = timezone.localdate()
+        try:
+            hasta = _date_param(request, "hasta", today)
+            desde = _date_param(request, "desde", hasta - timedelta(days=29))
+        except ValueError:
+            return Response({"detail": "Fecha no válida. Usa el formato AAAA-MM-DD."}, status=status.HTTP_400_BAD_REQUEST)
+        if desde > hasta:
+            return Response({"detail": "La fecha inicial no puede ser posterior a la final."}, status=status.HTTP_400_BAD_REQUEST)
+        if (hasta - desde).days >= SALES_MAX_DAYS:
+            return Response({"detail": "Elige un rango de hasta 2 años."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(_jsonable(sales_report(desde, hasta)))

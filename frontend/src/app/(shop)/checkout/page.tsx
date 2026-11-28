@@ -5,9 +5,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AddressSuggest } from "@/components/AddressSuggest";
 import { Honeypot, useAntispam } from "@/components/Antispam";
+import { useBeginCheckout } from "@/components/AnalyticsEvents";
 import { useCart } from "@/components/CartProvider";
 import { MapaRecojo } from "@/components/MapaRecojo";
 import { btnPrimary, inputClass, labelClass } from "@/components/ui";
+import { trackShippingInfo } from "@/lib/analytics";
+import { readAttribution } from "@/lib/attribution";
 import { api, ApiError, messageFrom, sessionInfo } from "@/lib/client";
 import { money } from "@/lib/format";
 import type { Order, StoreInfo, Zone } from "@/lib/types";
@@ -27,6 +30,7 @@ export default function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const antispam = useAntispam();
+  useBeginCheckout(cart);
 
   useEffect(() => {
     api<Zone[]>("/shipping/zones/").then((z) => {
@@ -62,8 +66,10 @@ export default function CheckoutPage() {
           direccion: needsAddress ? { departamento: form.departamento, provincia: form.provincia, distrito: form.distrito, direccion: form.direccion, referencia: form.referencia } : undefined,
           acepta_privacidad: privacy, acepta_terminos: terms, acepta_marketing: marketing,
           ...spam,
+          origen: readAttribution(),
         },
       });
+      trackShippingInfo(cart, zone.metodo);
       await refresh();
       router.push(`/pedido/${order.token}`);
     } catch (err) {

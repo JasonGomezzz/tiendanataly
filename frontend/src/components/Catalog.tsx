@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TrackViewItemList } from "@/components/AnalyticsEvents";
 import { ProductCard } from "@/components/ui";
 import { getBrands, getCategories, getProducts } from "@/lib/api";
 import { one, PUBLICOS, shopHeading, shopHref, type PublicoFiltro, type ShopParams, type SP } from "@/lib/catalog";
@@ -88,6 +89,7 @@ export async function Catalog({ publico, sp }: { publico?: PublicoFiltro; sp: SP
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
+      <TrackViewItemList name={q ? "Búsqueda" : categoria ? `Categoría ${categoria}` : marca ? `Marca ${marca}` : publico ? `Tienda ${publico}` : "Tienda"} products={products} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-serif text-4xl sm:text-5xl">{q ? `Resultados para “${q}”` : shopHeading(publico, category?.nombre)}</h1>

@@ -1,5 +1,6 @@
 import uuid
 
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.generics import RetrieveAPIView
@@ -15,15 +16,24 @@ from apps.core.ip import client_ip
 from apps.payments.models import Payment
 from apps.shipping.models import ShippingZone
 
+from .attribution import analytics_id, clean_origin
 from .checkout import CheckoutError, create_order_from_cart
 from .models import Order, OrderItem, OrderStatusHistory
 from .whatsapp import order_whatsapp
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
+    # Datos públicos del catálogo para los eventos de ecommerce (mismo item_id que en la tienda).
+    producto_slug = serializers.CharField(source="variante.producto.slug", read_only=True)
+    producto_nombre = serializers.CharField(source="variante.producto.nombre", read_only=True)
+
     class Meta:
         model = OrderItem
-        fields = ("nombre_snapshot", "sku_snapshot", "precio_unitario", "cantidad")
+        fields = ("nombre_snapshot", "sku_snapshot", "precio_unitario", "cantidad", "producto_slug", "producto_nombre")
+
+
+def order_items_prefetch():
+    return Prefetch("items", queryset=OrderItem.objects.select_related("variante__producto"))
 
 
 class OrderHistorySerializer(serializers.ModelSerializer):
@@ -46,12 +56,17 @@ class OrderSerializer(serializers.ModelSerializer):
     pagos = OrderPaymentSerializer(many=True, read_only=True)
     monto_a_cobrar = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     por_pagar = serializers.DecimalField(source="amount_due", max_digits=10, decimal_places=2, read_only=True)
+    ref_analitica = serializers.SerializerMethodField()
+
+    def get_ref_analitica(self, obj):
+        return analytics_id(obj)
 
     class Meta:
         model = Order
         fields = (
             "numero", "token", "estado", "tipo_venta", "subtotal_pen", "descuento_pen", "envio_pen", "total_pen", "adelanto_pen", "saldo_pen",
             "monto_a_cobrar", "por_pagar", "metodo_entrega", "expira_en", "creado_en", "items", "historial", "pagos",
+            "ref_analitica",
         )
 
 
@@ -66,7 +81,7 @@ class MyOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
     def get_queryset(self):
         return (
             Order.objects.filter(cliente__user=self.request.user)
-            .prefetch_related("items", "historial", "pagos")
+            .prefetch_related(order_items_prefetch(), "historial", "pagos")
             .order_by("-creado_en")
         )
 
@@ -79,7 +94,7 @@ class TrackOrderView(RetrieveAPIView):
     authentication_classes = []
     throttle_classes = [AnonRateThrottle]
     lookup_field = "public_token"
-    queryset = Order.objects.prefetch_related("items", "historial", "pagos")
+    queryset = Order.objects.prefetch_related(order_items_prefetch(), "historial", "pagos")
 
 
 class OrderWhatsappView(RetrieveAPIView):
@@ -100,6 +115,16 @@ class AddressDataSerializer(serializers.Serializer):
     referencia = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
 
 
+class OriginField(serializers.Field):
+    """UTM y página de llegada: se limpian y recortan, nunca hacen fallar la compra."""
+
+    def to_internal_value(self, data):
+        return clean_origin(data)
+
+    def to_representation(self, value):
+        return value
+
+
 class CheckoutSerializer(serializers.Serializer):
     nombre = serializers.CharField(max_length=120)
     telefono = serializers.RegexField(r"^\+?[0-9 ]{7,15}$", max_length=20, error_messages={"invalid": "Ingresa un teléfono válido."})
@@ -113,6 +138,7 @@ class CheckoutSerializer(serializers.Serializer):
     acepta_privacidad = serializers.BooleanField()
     acepta_terminos = serializers.BooleanField()
     acepta_marketing = serializers.BooleanField(required=False, default=False)
+    origen = OriginField(required=False, allow_null=True, default=dict)
 
     def validate_acepta_privacidad(self, value):
         if not value:
@@ -148,5 +174,5 @@ class CheckoutView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
             order = create_order_from_cart(cart, s.validated_data, user=request.user, ip=client_ip(request))
         except CheckoutError as exc:
             return Response({"detail": str(exc), "code": exc.code}, status=exc.status)
-        order = Order.objects.prefetch_related("items", "historial", "pagos").get(pk=order.pk)
+        order = Order.objects.prefetch_related(order_items_prefetch(), "historial", "pagos").get(pk=order.pk)
         return Response({**OrderSerializer(order).data, "whatsapp": order_whatsapp(order)}, status=status.HTTP_201_CREATED)

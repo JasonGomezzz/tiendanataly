@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { trackAddToCart } from "@/lib/analytics";
 import { api, ApiError } from "@/lib/client";
 import type { Cart } from "@/lib/types";
 
@@ -57,8 +58,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setOpen,
       refresh,
       add: async (variantId, qty = 1) => {
-        const err = await mutate(() => api<Cart>("/cart/items/", { json: { variante_id: variantId, cantidad: qty } }));
-        if (!err) setOpen(true);
+        const box: { cart?: Cart } = {};
+        const err = await mutate(async () => (box.cart = await api<Cart>("/cart/items/", { json: { variante_id: variantId, cantidad: qty } })));
+        if (!err) {
+          setOpen(true);
+          const line = box.cart?.items.find((i) => i.variante_id === variantId);
+          if (line) trackAddToCart(line, qty);
+        }
         return err;
       },
       setQty: (itemId, qty) => mutate(() => api<Cart>(`/cart/items/${itemId}/`, { method: "PATCH", json: { cantidad: qty } })),

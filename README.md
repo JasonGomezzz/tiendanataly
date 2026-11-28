@@ -24,6 +24,8 @@ Todo el trabajo está unido en `main`. Lo que falta para abrir al público (domi
 
 Documentación: [despliegue](docs/despliegue.md) · [VPS o Vercel](docs/hosting-opciones.md) · [direcciones y envío con Google](docs/direcciones-y-envio.md) · [respaldos](docs/respaldos.md) · [checklist de salida](docs/checklist-salida.md) · [Culqi y n8n](docs/pagos-culqi.md) · [marca](docs/marca.md) · [guía de fotos](docs/guia-fotos.md).
 
+Analítica: [GA4 con aviso de cookies y página «Ventas» del panel](docs/analitica.md) (opcional con `NEXT_PUBLIC_GA_ID`; la página Ventas funciona siempre).
+
 ## Levantar el proyecto
 
 Requisitos: Docker Desktop encendido.

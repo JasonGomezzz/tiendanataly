@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Analytics } from "@/components/Analytics";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CartProvider } from "@/components/CartProvider";
+import { ConsentBanner, CookieSettingsButton } from "@/components/ConsentBanner";
 import { Header } from "@/components/Header";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { getStore } from "@/lib/api";
@@ -38,6 +40,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             <Link href="/terminos" className="hover:text-ink">Términos y condiciones</Link>
             <Link href="/privacidad" className="hover:text-ink">Política de privacidad</Link>
             <Link href="/libro-de-reclamaciones" className="hover:text-ink">Libro de reclamaciones</Link>
+            <CookieSettingsButton className="hover:text-ink" />
           </nav>
           <div className="text-xs leading-relaxed">
             <p className="uppercase tracking-[0.14em]">Pagos</p>
@@ -51,6 +54,9 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         </div>
       </footer>
       <WhatsAppFloat phone={store?.whatsapp} store={name} />
+      {/* Analítica (Fase 5): origen de la visita, GA4 solo con NEXT_PUBLIC_GA_ID y consentimiento, y su aviso. */}
+      <Analytics />
+      <ConsentBanner />
     </>
   );
 }
