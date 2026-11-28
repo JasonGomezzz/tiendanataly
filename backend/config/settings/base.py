@@ -214,6 +214,7 @@ REST_FRAMEWORK = {
         "login": env("THROTTLE_LOGIN", default="10/min"),
         "register": env("THROTTLE_REGISTER", default="5/min"),
         "password_reset": env("THROTTLE_PASSWORD_RESET", default="5/hour"),
+        "email_verification": env("THROTTLE_EMAIL_VERIFICATION", default="5/hour"),
         "checkout": env("THROTTLE_CHECKOUT", default="10/min"),
         "complaint": env("THROTTLE_COMPLAINT", default="5/hour"),
         "places": env("THROTTLE_PLACES", default="40/min"),
@@ -259,6 +260,11 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Marle Fashion <no-responder@localhost>")
+# Las clientas que se registran confirman su correo con un enlace firmado antes de ingresar (requiere SMTP).
+# false solo en entornos sin correo: la cuenta se crea con sesión iniciada, como antes. El staff no cambia (2FA).
+ACCOUNT_EMAIL_VERIFICATION = env.bool("ACCOUNT_EMAIL_VERIFICATION", default=True)
+# Vida del enlace de confirmación en segundos (48 h).
+EMAIL_VERIFICATION_TIMEOUT = env.int("EMAIL_VERIFICATION_TIMEOUT", default=60 * 60 * 48)
 STORE_WHATSAPP = env("STORE_WHATSAPP", default="")
 PAYMENTS_PROVIDER = env("PAYMENTS_PROVIDER", default="manual_yape_plin")
 # Culqi EN PAUSA (decisión del 27 nov 2026): apagado, la tienda no ofrece tarjeta y sus endpoints responden 404

@@ -29,7 +29,7 @@ def test_registro_crea_cuenta_clienta_y_consentimientos(api):
     user = User.objects.get(email="nueva@example.com")
     assert not user.is_staff and not user.is_superuser
     assert set(Consent.objects.filter(customer__user=user).values_list("tipo", flat=True)) == {"privacidad", "terminos"}
-    assert api.get("/api/v1/me/").status_code == 200  # quedó con sesión
+    assert api.get("/api/v1/auth/session/").json()["authenticated"] is False  # sin sesión hasta confirmar el correo
 
 
 @pytest.mark.parametrize("missing", ["acepta_privacidad", "acepta_terminos"])

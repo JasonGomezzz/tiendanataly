@@ -36,8 +36,11 @@ def make_product(*, slug=None, stock_units=1, estado=Product.Estado.PUBLICADO, p
     return product, out
 
 
-def make_user(username, *, groups=(), staff=False, superuser=False, password=PASSWORD):
-    user = User.objects.create_user(username=f"{username}@example.com", email=f"{username}@example.com", password=password, is_staff=staff, is_superuser=superuser)
+def make_user(username, *, groups=(), staff=False, superuser=False, password=PASSWORD, verified=True):
+    user = User.objects.create_user(
+        username=f"{username}@example.com", email=f"{username}@example.com", password=password,
+        is_staff=staff, is_superuser=superuser, email_verificado=verified,
+    )
     for g in groups:
         user.groups.add(Group.objects.get(name=g))
     return user

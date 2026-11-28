@@ -31,6 +31,8 @@ auth_patterns = [
     path("logout/", account_views.LogoutView.as_view()),
     path("password/reset/", account_views.PasswordResetRequestView.as_view()),
     path("password/reset/confirm/", account_views.PasswordResetConfirmView.as_view()),
+    path("email/verify/", account_views.EmailVerifyView.as_view()),
+    path("email/resend/", account_views.EmailVerificationResendView.as_view()),
 ]
 
 urlpatterns = [

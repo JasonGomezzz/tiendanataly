@@ -8,6 +8,12 @@ class User(AbstractUser):
 
     email = models.EmailField("correo", unique=True)
     telefono = models.CharField(max_length=20, blank=True)
+    # Las clientas que se registran en la tienda confirman su correo con un enlace antes de poder ingresar
+    # (apps/accounts/verification.py). No se usa para el staff, que entra con 2FA.
+    email_verificado = models.BooleanField(
+        "correo verificado", default=False,
+        help_text="La clienta abrió el enlace de confirmación (o restableció su contraseña desde su correo).",
+    )
 
     @property
     def is_staff_role(self):

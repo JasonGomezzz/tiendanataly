@@ -1,13 +1,16 @@
-"""Correos de la cuenta: restablecer la contraseña (y, más abajo, confirmar el correo).
+"""Correos de la cuenta: restablecer la contraseña y confirmar el correo al registrarse.
 
 Solo van al correo de la propia clienta. Cada enlace dice cuánto dura, tomado de la configuración.
 Si el servidor de correo falla se registra el tipo de error (sin el correo ni el enlace) y la vista
 decide qué responder: nunca un 500 que delate que la cuenta existe.
 """
 import logging
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.core.mail import send_mail
+
+from .verification import crear_token
 
 logger = logging.getLogger(__name__)
 
@@ -43,3 +46,15 @@ def enviar_restablecer_contrasena(user, uid, token) -> bool:
         "Si no lo pediste tú, ignora este mensaje: tu contraseña no cambia."
     )
     return _enviar(f"Restablece tu contraseña de {settings.STORE_NAME}", cuerpo, user, "restablecer contraseña")
+
+
+def enviar_verificacion(user) -> bool:
+    enlace = f"{settings.SITE_URL}/verificar-correo?{urlencode({'token': crear_token(user)})}"
+    cuerpo = (
+        "Hola,\n\n"
+        f"Gracias por crear tu cuenta en {settings.STORE_NAME}. Confirma tu correo con este enlace:\n"
+        f"{enlace}\n\n"
+        f"Vence en {duracion(settings.EMAIL_VERIFICATION_TIMEOUT)}. Después de confirmarlo, ingresa con tu correo y tu contraseña.\n\n"
+        "Si no creaste una cuenta, ignora este mensaje."
+    )
+    return _enviar(f"Confirma tu correo en {settings.STORE_NAME}", cuerpo, user, "verificación")
