@@ -2,7 +2,7 @@
 
 Qué hace: corrige la rotación EXIF, recorta alrededor del producto (quita barras de capturas
 de pantalla y gente de fondo), lleva la imagen a proporción 4:5, mejora luz/color/nitidez y
-exporta JPG optimizados a seed/images/<slug>[-N].jpg.
+exporta JPG optimizados a seed/images/<slug>[-N].jpg sin metadatos (ni EXIF con GPS ni comentarios).
 
 Qué NO hace: no descarga fotos de internet ni usa imágenes oficiales de marcas. Una foto
 tomada en tienda no se vuelve foto de estudio con un script; para el mejor resultado ver
@@ -164,7 +164,10 @@ def main(src):
         if img.width > MAX_W:
             img = img.resize((MAX_W, int(MAX_W / RATIO)), Image.LANCZOS)
         name = f"{slug}.jpg" if n == 1 else f"{slug}-{n}.jpg"
-        enhance(img).save(OUT / name, "JPEG", quality=86, optimize=True, progressive=True)
+        out = enhance(img)
+        # El EXIF no se copia si no se pide, pero Pillow sí vuelve a escribir el comentario JPEG de la original.
+        out.info.clear()
+        out.save(OUT / name, "JPEG", quality=86, optimize=True, progressive=True)
         print(f"  {name}: {img.size[0]}x{img.size[1]}")
 
 
