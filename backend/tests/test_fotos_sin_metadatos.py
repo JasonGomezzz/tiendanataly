@@ -285,3 +285,69 @@ def test_guardar_sin_validar_algo_que_no_es_imagen_no_escribe_nada(disco):
     with pytest.raises(ValidationError):
         ProductImage.objects.create(producto=product, imagen=subida(b"no soy una imagen", "x.jpg"))
     assert not list((disco / "media").rglob("*.*"))
+
+
+# --- Comando para lo que ya estaba guardado ------------------------------------------------------------
+
+def _guardar_tal_cual(storage, name, datos):
+    """Como quedaron las fotos subidas antes de este cambio: los bytes del celular, sin limpiar."""
+    assert storage.save(name, ContentFile(datos)) == name
+    return name
+
+
+def _limpiar(*args):
+    out, err = io.StringIO(), io.StringIO()
+    call_command("limpiar_metadatos_fotos", *args, stdout=out, stderr=err)
+    return out.getvalue(), err.getvalue()
+
+
+@pytest.mark.django_db
+def test_el_comando_limpia_fotos_y_comprobantes_guardados_y_se_puede_repetir(disco):
+    product, (v,) = make_product(slug="fotos-viejas", stock_units=1)
+    sucia = ProductImage.objects.create(producto=product, imagen=_guardar_tal_cual(default_storage, "productos/vieja.jpg", jpeg_con_gps()))
+    limpia = ProductImage.objects.create(producto=product, imagen=_guardar_tal_cual(default_storage, "productos/limpia.jpg", limpiar_imagen(jpeg_con_gps()).contenido))
+    pago = Payment.objects.create(
+        pedido=make_order(v), proveedor="manual_yape_plin", monto=100, idempotency_key="viejo",
+        comprobante=_guardar_tal_cual(comprobantes, "comprobantes/viejo.png", png_con_metadatos()),
+    )
+    ProductImage.objects.create(producto=product, imagen="productos/perdida.jpg")
+    actualizado_en = pago.actualizado_en
+
+    out, err = _limpiar("--dry-run")
+    assert "por limpiar: 2" in out and "ya estaban limpias: 1" in out and "no encontradas: 1" in out
+    assert "productos/perdida.jpg" in err
+    assert tiene_gps(leer(default_storage, "productos/vieja.jpg"))
+    assert ProductImage.objects.get(pk=sucia.pk).imagen.name == "productos/vieja.jpg"
+
+    out, _ = _limpiar()
+    assert "limpiadas: 2" in out and "ya estaban limpias: 1" in out
+    sucia.refresh_from_db()
+    pago.refresh_from_db()
+    assert sucia.imagen.name.startswith("productos/") and sucia.imagen.name.endswith(".jpg") and sucia.imagen.name != "productos/vieja.jpg"
+    assert pago.comprobante.name.startswith("comprobantes/") and pago.comprobante.name.endswith(".png")
+    assert_sin_metadatos(leer(default_storage, sucia.imagen.name), "JPEG")
+    assert_sin_metadatos(leer(comprobantes, pago.comprobante.name), "PNG")
+    assert (disco / "privado" / pago.comprobante.name).is_file()  # sigue en la carpeta privada
+    assert not default_storage.exists("productos/vieja.jpg") and not comprobantes.exists("comprobantes/viejo.png")
+    assert ProductImage.objects.get(pk=limpia.pk).imagen.name == "productos/limpia.jpg"  # la limpia no se tocó
+    assert pago.actualizado_en == actualizado_en
+
+    out, _ = _limpiar()
+    assert "limpiadas" not in out and "ya estaban limpias: 3" in out
+
+
+@pytest.mark.django_db
+def test_el_comando_limpia_lo_que_ya_esta_en_supabase(supabase):
+    product, (v,) = make_product(slug="fotos-s3-viejas", stock_units=1)
+    image = ProductImage.objects.create(producto=product, imagen=_guardar_tal_cual(default_storage, "productos/vieja.jpg", jpeg_con_gps()))
+    pago = Payment.objects.create(
+        pedido=make_order(v), proveedor="manual_yape_plin", monto=100, idempotency_key="s3",
+        comprobante=_guardar_tal_cual(comprobantes, "comprobantes/viejo.webp", webp_con_metadatos()),
+    )
+    out, _ = _limpiar()
+    assert "limpiadas: 2" in out
+    image.refresh_from_db()
+    pago.refresh_from_db()
+    assert keys(supabase, "fotos") == [image.imagen.name] and keys(supabase, "comprobantes") == [pago.comprobante.name]
+    assert_sin_metadatos(supabase.get_object(Bucket="fotos", Key=image.imagen.name)["Body"].read(), "JPEG")
+    assert_sin_metadatos(supabase.get_object(Bucket="comprobantes", Key=pago.comprobante.name)["Body"].read(), "WEBP")
