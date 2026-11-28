@@ -96,6 +96,7 @@ class MetaView(StaffView):
             "colecciones": list(Collection.objects.values("id", "nombre")),
             "estados_producto": [{"value": v, "label": l} for v, l in Product.Estado.choices],
             "tipos_venta": [{"value": v, "label": l} for v, l in Product.TipoVenta.choices],
+            "publicos": [{"value": v, "label": l} for v, l in Product.Publico.choices],
             "estados_pedido": [{"value": v, "label": l} for v, l in Order.Estado.choices],
             "tipos_variante": [{"value": v, "label": l} for v, l in ProductVariant.Atributo.choices],
             "transiciones": {k.value if hasattr(k, "value") else k: sorted(getattr(x, "value", x) for x in v) for k, v in order_services.ALLOWED_TRANSITIONS.items()},
@@ -180,7 +181,7 @@ class AdminProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = (
-            "id", "nombre", "slug", "marca", "marca_nombre", "categoria", "categoria_nombre", "linea", "descripcion", "detalles",
+            "id", "nombre", "slug", "marca", "marca_nombre", "categoria", "categoria_nombre", "publico", "linea", "descripcion", "detalles",
             "estado", "tipo_venta", "orden", "notas_internas", "precio_compra_usd", "margen", "precio_venta_pen", "oferta_cantidad", "oferta_precio",
             "stock_total", "variantes", "imagenes",
         )

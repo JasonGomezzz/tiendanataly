@@ -8,7 +8,7 @@ export default function Terms() {
     <LegalPage title="Términos y condiciones">
       <section>
         <h2>Quiénes somos</h2>
-        <p>Tienda independiente de importación y venta de bolsos, mochilas y fragancias con entrega en Lima, Perú. No estamos afiliados a Victoria&apos;s Secret ni a otras marcas; sus nombres se usan solo para identificar los productos que vendemos. Titular: <strong>[nombre completo de la titular]</strong>, persona natural sin RUC, Lima, Perú.</p>
+        <p>Tienda independiente de importación y venta de ropa, ropa interior, bolsos, accesorios, relojes, fragancias y productos de cuidado personal para mujer y hombre, con entrega en Lima, Perú. No estamos afiliados a ninguna de las marcas que vendemos; sus nombres se usan solo para identificar los productos. Titular: <strong>[nombre completo de la titular]</strong>, persona natural sin RUC, Lima, Perú.</p>
       </section>
       <section>
         <h2>Precios y pagos</h2>

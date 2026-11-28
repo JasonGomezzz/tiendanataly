@@ -9,6 +9,7 @@ export type Meta = {
   colecciones: Option[];
   estados_producto: Choice[];
   tipos_venta: Choice[];
+  publicos: Choice[];
   estados_pedido: Choice[];
   tipos_variante: Choice[];
   transiciones: Record<string, string[]>;
@@ -35,6 +36,7 @@ export type AdminProduct = {
   marca_nombre: string;
   categoria: number;
   categoria_nombre: string;
+  publico: "mujer" | "hombre" | "unisex";
   linea: string;
   descripcion: string;
   detalles: string;

@@ -6,10 +6,11 @@ import { useEffect, useRef } from "react";
 import { Logo } from "./Logo";
 import { useCart } from "./CartProvider";
 
+// Las categorías (polos, bolsos, calzado…) se eligen dentro de cada sección, en los filtros de /tienda.
 const NAV = [
-  { label: "Bolsos", href: "/tienda?categoria=bolsos" },
-  { label: "Mochilas", href: "/tienda?categoria=mochilas" },
-  { label: "Fragancias", href: "/tienda?categoria=fragancias" },
+  { label: "Mujer", href: "/tienda/mujer" },
+  { label: "Hombre", href: "/tienda/hombre" },
+  { label: "Todo", href: "/tienda" },
   { label: "Últimas unidades", href: "/tienda?ultimas=true" },
 ];
 

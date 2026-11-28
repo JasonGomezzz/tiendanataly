@@ -1,11 +1,13 @@
 export type Brand = { nombre: string; slug: string };
 export type Category = { nombre: string; slug: string };
+export type Publico = "mujer" | "hombre" | "unisex";
 
 export type ProductCard = {
   slug: string;
   nombre: string;
   marca: Brand;
   categoria: Category;
+  publico: Publico;
   linea: string;
   tipo_venta: "stock_local" | "por_encargo";
   precio_venta_pen: string;

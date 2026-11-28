@@ -1,9 +1,9 @@
 # Marle Fashion
 
-Tienda web de importación y venta de bolsos, mochilas y fragancias para un negocio familiar en Lima.
+Tienda web de importación y venta de ropa y accesorios para mujer y hombre (ropa, ropa interior, bolsos, relojes, fragancias y cuidado personal) de distintas marcas, para un negocio familiar en Lima.
 Monorepo con **Django + DRF + PostgreSQL** (backend), **Next.js (App Router) + TypeScript + Tailwind** (frontend), Celery + Redis para tareas, y Docker Compose para desarrollo.
 
-> Tienda independiente de importación, no afiliada a Victoria's Secret. Las fotos de producto son propias.
+> Tienda independiente de importación, no afiliada a ninguna de las marcas que vende. Las fotos de producto son propias.
 
 ## Estado
 
@@ -20,6 +20,7 @@ Todo el trabajo está unido en `main`. Lo que falta para abrir al público (domi
 | Ofertas | Oferta «N por S/ X» por producto (aplicada en bolsa, checkout y pedido) | Hecha |
 | Medios de pago | Yape, Plin y transferencia (BCP, Interbank) con imagen de referencia y botón de copiar; cuentas editables en el panel | Hecha |
 | Producción | Respaldos con copia externa cifrada y aviso, healthchecks, un solo `beat`, Sentry opcional | Hecha; falta crear las cuentas externas |
+| Mujer y hombre | Público por producto (mujer, hombre o unisex), secciones `/tienda/mujer` y `/tienda/hombre`, 48 productos de noviembre con fotos propias | Hecha; los nuevos quedan en borrador hasta tener precio, stock y talla |
 
 Documentación: [despliegue](docs/despliegue.md) · [VPS o Vercel](docs/hosting-opciones.md) · [direcciones y envío con Google](docs/direcciones-y-envio.md) · [respaldos](docs/respaldos.md) · [checklist de salida](docs/checklist-salida.md) · [Culqi y n8n](docs/pagos-culqi.md) · [marca](docs/marca.md) · [guía de fotos](docs/guia-fotos.md).
 

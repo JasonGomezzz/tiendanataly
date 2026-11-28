@@ -11,7 +11,7 @@ const NAME = process.env.NEXT_PUBLIC_STORE_NAME ?? "Marle Fashion";
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
   const store = await getStore();
   const name = store?.nombre_tienda ?? NAME;
-  const aviso = store?.aviso_legal ?? "Tienda independiente de importación, no afiliada a Victoria's Secret.";
+  const aviso = store?.aviso_legal ?? "Tienda independiente de importación. No estamos afiliados a las marcas que vendemos.";
 
   return (
     <>

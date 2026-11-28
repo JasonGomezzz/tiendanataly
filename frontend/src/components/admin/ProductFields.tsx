@@ -11,6 +11,7 @@ export type ProductDraft = {
   nombre: string;
   marca: string;
   categoria: string;
+  publico: string;
   tipo_venta: string;
   linea: string;
   descripcion: string;
@@ -24,7 +25,7 @@ export type ProductDraft = {
 };
 
 export const EMPTY_DRAFT: ProductDraft = {
-  nombre: "", marca: "", categoria: "", tipo_venta: "stock_local", linea: "", descripcion: "", detalles: "", notas_internas: "",
+  nombre: "", marca: "", categoria: "", publico: "mujer", tipo_venta: "stock_local", linea: "", descripcion: "", detalles: "", notas_internas: "",
   precio_compra_usd: "", margen: "", precio_venta_pen: "", oferta_cantidad: "", oferta_precio: "",
 };
 
@@ -56,6 +57,9 @@ export function ProductFields({ draft, onChange }: { draft: ProductDraft; onChan
         <div><label className={labelClass} htmlFor="categoria">Categoría</label>
           <select id="categoria" required value={draft.categoria} onChange={set("categoria")} className={inputClass}><option value="">Elegir…</option>{meta.categorias.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></div>
       </div>
+      <div><label className={labelClass} htmlFor="publico">Para</label>
+        <select id="publico" required value={draft.publico} onChange={set("publico")} className={inputClass} aria-describedby="publico-ayuda">{(meta.publicos ?? []).map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select>
+        <p id="publico-ayuda" className="mt-1 text-xs text-umber">Unisex aparece tanto en Mujer como en Hombre.</p></div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div><label className={labelClass} htmlFor="linea">Línea / presentación</label><input id="linea" value={draft.linea} onChange={set("linea")} className={inputClass} placeholder="Ej: Fragrance mist 250 ml" /></div>
         <div><label className={labelClass} htmlFor="tipo">Tipo de venta</label>
@@ -128,7 +132,7 @@ export function PhotoPicker({ files, onChange }: { files: File[]; onChange: (f: 
 
 export function toPayload(d: ProductDraft, finance: boolean) {
   const base: Record<string, unknown> = {
-    nombre: d.nombre, marca: Number(d.marca), categoria: Number(d.categoria), tipo_venta: d.tipo_venta, linea: d.linea,
+    nombre: d.nombre, marca: Number(d.marca), categoria: Number(d.categoria), publico: d.publico, tipo_venta: d.tipo_venta, linea: d.linea,
     descripcion: d.descripcion, detalles: d.detalles, notas_internas: d.notas_internas,
   };
   if (finance) {

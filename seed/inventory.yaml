@@ -2,13 +2,21 @@
 # Precios PENDIENTES: todos los productos quedan en "borrador" hasta que la administradora
 # complete precio de compra y de venta desde el admin.
 # Fotos: ./seed/images/<slug>.jpg (o .png/.webp). Si falta, el producto queda marcado "sin imagen".
+# publico: mujer | hombre | unisex (si falta, mujer). En la tienda, "Mujer" muestra mujer + unisex y "Hombre", hombre + unisex.
+# El seed actualiza nombre y orden de las categorías existentes (por slug); los productos existentes no se tocan.
 
 categorias:
   - {nombre: Bolsos, slug: bolsos, orden: 1}
   - {nombre: Mochilas, slug: mochilas, orden: 2}
-  - {nombre: Fragancias, slug: fragancias, orden: 3}
-  - {nombre: Cuidado corporal, slug: cuidado-corporal, orden: 4}
-  - {nombre: Relojes y accesorios, slug: relojes-accesorios, orden: 5}
+  - {nombre: Polos, slug: polos, orden: 3}
+  - {nombre: Conjuntos y polerones, slug: conjuntos-polerones, orden: 4}
+  - {nombre: Vestidos, slug: vestidos, orden: 5}
+  - {nombre: Ropa interior, slug: ropa-interior, orden: 6}
+  - {nombre: Gorras, slug: gorras, orden: 7}
+  - {nombre: Calzado, slug: calzado, orden: 8}
+  - {nombre: Relojes y accesorios, slug: relojes-accesorios, orden: 9}
+  - {nombre: Fragancias, slug: fragancias, orden: 10}
+  - {nombre: Cuidado personal, slug: cuidado-corporal, orden: 11}
 
 marcas:
   - {nombre: "Victoria's Secret", slug: victorias-secret}
@@ -18,6 +26,18 @@ marcas:
   - {nombre: bebe, slug: bebe}
   - {nombre: Aéropostale, slug: aeropostale}
   - {nombre: Guess, slug: guess}
+  - {nombre: New Balance, slug: new-balance}
+  - {nombre: Nike, slug: nike}
+  - {nombre: Michael Kors, slug: michael-kors}
+  - {nombre: Calvin Klein, slug: calvin-klein}
+  - {nombre: Looney Tunes, slug: looney-tunes}
+  - {nombre: Tommy Hilfiger, slug: tommy-hilfiger}
+  - {nombre: Armani Exchange, slug: armani-exchange}
+  - {nombre: U.S. Polo Assn., slug: us-polo-assn}
+  - {nombre: Nautica, slug: nautica}
+  - {nombre: Steve Madden, slug: steve-madden}
+  - {nombre: Truly, slug: truly}
+  - {nombre: Clear Beauty, slug: clear-beauty}
 
 # PLACEHOLDER: costos y cobertura por confirmar con la administradora. Se editan en el admin.
 zonas_envio:
@@ -265,3 +285,583 @@ productos:
     orden: 19
     variantes:
       - {sku: PK-PIN-01, nombre: Única, atributo: unico, stock: 0}
+
+  # --- Catálogo de noviembre 2026 -------------------------------------------------------------
+  # Todo en BORRADOR, sin precio y con stock 0: la administradora manda precios, stock y tallas en
+  # una planilla numerada (el n.º de la planilla va al inicio de notas_internas). Nombres provisionales.
+
+  - slug: gorra-new-balance-azul-marino
+    nombre: Gorra New Balance azul marino
+    marca: new-balance
+    categoria: gorras
+    publico: unisex
+    descripcion: Gorra azul marino con el logo NB en blanco al frente y visera curva.
+    notas_internas: "Planilla n.º 1. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 20
+    variantes:
+      - {sku: NB-GAM-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: gorra-new-balance-verde-olivo
+    nombre: Gorra New Balance verde olivo
+    marca: new-balance
+    categoria: gorras
+    publico: unisex
+    descripcion: Gorra verde olivo con el logo NB en relieve del mismo tono y visera curva.
+    notas_internas: "Planilla n.º 2. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 21
+    variantes:
+      - {sku: NB-GVO-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: gorra-new-balance-negra
+    nombre: Gorra New Balance negra
+    marca: new-balance
+    categoria: gorras
+    publico: unisex
+    descripcion: Gorra negra con el logo NB en relieve del mismo tono y visera curva.
+    notas_internas: "Planilla n.º 3. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 22
+    variantes:
+      - {sku: NB-GNE-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: gorra-new-balance-gris
+    nombre: Gorra New Balance gris
+    marca: new-balance
+    categoria: gorras
+    publico: unisex
+    descripcion: Gorra gris jaspeado con el logo NB en negro al frente y visera curva.
+    notas_internas: "Planilla n.º 4. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 23
+    variantes:
+      - {sku: NB-GGR-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: gorra-guess-cuadros
+    nombre: Gorra Guess a cuadros
+    marca: guess
+    categoria: gorras
+    publico: unisex
+    descripcion: Gorra con el frente a cuadros en tonos camel, negro y blanco, parche con el logo y visera negra.
+    notas_internas: "Planilla n.º 5. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 24
+    variantes:
+      - {sku: GU-GCU-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: gorra-nike-club-blanca
+    nombre: Gorra Nike Club blanca
+    marca: nike
+    categoria: gorras
+    publico: unisex
+    descripcion: Gorra blanca con el logo de Nike bordado en negro y visera curva.
+    notas_internas: "Planilla n.º 6. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 25
+    variantes:
+      - {sku: NK-GBL-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: polo-michael-kors-negro
+    nombre: Polo Michael Kors negro
+    marca: michael-kors
+    categoria: polos
+    publico: hombre
+    descripcion: Polo negro de manga corta con el nombre de la marca en el cuello, ribete blanco y logo MK pequeño en el pecho.
+    notas_internas: "Planilla n.º 7. PENDIENTE: precio de venta, stock y talla."
+    estado: borrador
+    orden: 26
+    variantes:
+      - {sku: MK-PNE-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: polo-calvin-klein-negro-logo-azul
+    nombre: Polo Calvin Klein negro con logo azul
+    marca: calvin-klein
+    categoria: polos
+    publico: hombre
+    descripcion: Polo negro de manga corta con el logo CK en azul dentro de un recuadro.
+    notas_internas: "Planilla n.º 8. PENDIENTE: precio de venta, stock y talla."
+    estado: borrador
+    orden: 27
+    variantes:
+      - {sku: CK-PNA-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: polo-calvin-klein-camel
+    nombre: Polo Calvin Klein camel
+    marca: calvin-klein
+    categoria: polos
+    publico: hombre
+    descripcion: Polo camel de manga corta con el logo CK en negro y blanco dentro de un recuadro.
+    notas_internas: "Planilla n.º 9. PENDIENTE: precio de venta, stock y talla."
+    estado: borrador
+    orden: 28
+    variantes:
+      - {sku: CK-PCA-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: polo-calvin-klein-negro-estampado
+    nombre: Polo Calvin Klein negro estampado
+    marca: calvin-klein
+    categoria: polos
+    publico: hombre
+    descripcion: Polo negro de manga corta con el logo de la marca en el pecho y estampado de letras CK en blanco y plateado en la parte baja.
+    notas_internas: "Planilla n.º 10. PENDIENTE: precio de venta, stock y talla."
+    estado: borrador
+    orden: 29
+    variantes:
+      - {sku: CK-PNE-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: polo-bugs-bunny-rojo
+    nombre: Polo Bugs Bunny rojo
+    marca: looney-tunes
+    categoria: polos
+    publico: unisex
+    descripcion: Polo rojo de manga corta con estampado grande de Bugs Bunny.
+    notas_internas: "Planilla n.º 11. PENDIENTE: precio de venta, stock y talla."
+    estado: borrador
+    orden: 30
+    variantes:
+      - {sku: LT-PBR-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: polo-guess-negro-marmoleado
+    nombre: Polo Guess negro marmoleado
+    marca: guess
+    categoria: polos
+    publico: hombre
+    descripcion: Polo negro de manga corta con estampado marmoleado en blanco y el logo de Guess en rojo.
+    notas_internas: "Planilla n.º 12. PENDIENTE: precio de venta, stock y talla."
+    estado: borrador
+    orden: 31
+    variantes:
+      - {sku: GU-PNM-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: polo-camisero-tommy-rayas-azul
+    nombre: Polo camisero Tommy Hilfiger a rayas
+    marca: tommy-hilfiger
+    categoria: polos
+    publico: hombre
+    descripcion: Polo camisero azul con rayas horizontales azul marino, cuello con botones y la bandera de la marca bordada.
+    notas_internas: "Planilla n.º 13. PENDIENTE: precio de venta y stock. Talla XL según la etiqueta."
+    estado: borrador
+    orden: 32
+    variantes:
+      - {sku: TH-PCR-01, nombre: XL, atributo: talla, stock: 0}
+
+  - slug: polo-tommy-hilfiger-negro-letras
+    nombre: Polo Tommy Hilfiger negro con letras
+    marca: tommy-hilfiger
+    categoria: polos
+    publico: hombre
+    descripcion: Polo de manga corta con el nombre de la marca en letras grandes con borde dorado al frente.
+    notas_internas: "Planilla n.º 14. PENDIENTE: precio de venta y stock. Talla S según la etiqueta. En la foto se ve azul marino muy oscuro: confirmar color."
+    estado: borrador
+    orden: 33
+    variantes:
+      - {sku: TH-PNL-01, nombre: S, atributo: talla, stock: 0}
+
+  - slug: polo-armani-exchange-blanco-brillos
+    nombre: Polo Armani Exchange blanco con brillos
+    marca: armani-exchange
+    categoria: polos
+    publico: mujer
+    descripcion: Polo blanco de manga corta con el logo A|X dentro de un círculo de brillos.
+    notas_internas: "Planilla n.º 15. PENDIENTE: precio de venta, stock y talla. Confirmar si es de mujer."
+    estado: borrador
+    orden: 34
+    variantes:
+      - {sku: AX-PBB-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: polo-guess-henley-negro
+    nombre: Polo Guess negro con botones
+    marca: guess
+    categoria: polos
+    publico: mujer
+    descripcion: Polo acanalado de cuello redondo con botones al frente y el logo de Guess bordado en el mismo tono.
+    notas_internas: "Planilla n.º 16. PENDIENTE: precio de venta, stock y talla. En la foto se ve gris oscuro: confirmar color."
+    estado: borrador
+    orden: 35
+    variantes:
+      - {sku: GU-PHN-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: polo-guess-beige-acanalado
+    nombre: Polo Guess beige acanalado
+    marca: guess
+    categoria: polos
+    publico: mujer
+    descripcion: Polo beige acanalado con ribete blanco en el cuello y el logo de Guess bordado en tono claro.
+    notas_internas: "Planilla n.º 17. PENDIENTE: precio de venta, stock y talla."
+    estado: borrador
+    orden: 36
+    variantes:
+      - {sku: GU-PBA-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: polo-calvin-klein-rojo-brillos
+    nombre: Polo Calvin Klein rojo con brillos
+    marca: calvin-klein
+    categoria: polos
+    publico: mujer
+    descripcion: Polo rojo de manga corta con el logo de la marca en el pecho y estampado de letras CK con brillos plateados.
+    notas_internas: "Planilla n.º 18. PENDIENTE: precio de venta, stock y talla."
+    estado: borrador
+    orden: 37
+    variantes:
+      - {sku: CK-PRB-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: polo-tommy-hilfiger-rosado
+    nombre: Polo Tommy Hilfiger rosado
+    marca: tommy-hilfiger
+    categoria: polos
+    publico: mujer
+    descripcion: Polo rosado de manga corta con una franja azul, blanca y roja y el nombre de la marca en letra cursiva.
+    notas_internas: "Planilla n.º 19. PENDIENTE: precio de venta y stock. Talla L según la etiqueta."
+    estado: borrador
+    orden: 38
+    variantes:
+      - {sku: TH-PRO-01, nombre: L, atributo: talla, stock: 0}
+
+  - slug: pack-4-polos-us-polo-oscuros
+    nombre: Pack de 4 polos U.S. Polo Assn. (tonos oscuros)
+    marca: us-polo-assn
+    categoria: polos
+    publico: hombre
+    descripcion: Pack de 4 polos de cuello redondo en tonos oscuros, en su empaque original.
+    notas_internas: "Planilla n.º 20. PENDIENTE: precio de venta, stock, talla y colores del pack."
+    estado: borrador
+    orden: 39
+    variantes:
+      - {sku: US-P4O-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: pack-4-polos-us-polo-blanco-gris
+    nombre: Pack de 4 polos U.S. Polo Assn. (blanco y gris)
+    marca: us-polo-assn
+    categoria: polos
+    publico: hombre
+    descripcion: Pack de 4 polos de cuello redondo en blanco y gris, en su empaque original.
+    notas_internas: "Planilla n.º 21. PENDIENTE: precio de venta y stock. Talla M según el empaque."
+    estado: borrador
+    orden: 40
+    variantes:
+      - {sku: US-P4B-01, nombre: M, atributo: talla, stock: 0}
+
+  - slug: pack-polos-tommy-cotton-essentials
+    nombre: Pack de polos Tommy Hilfiger Cotton Essentials
+    marca: tommy-hilfiger
+    categoria: polos
+    publico: hombre
+    descripcion: Pack de polos de cuello redondo de la línea Cotton Essentials, en su caja original.
+    notas_internas: "Planilla n.º 22. PENDIENTE: precio de venta, stock, cuántos polos trae y colores. Talla M según la caja."
+    estado: borrador
+    orden: 41
+    variantes:
+      - {sku: TH-PCE-01, nombre: M, atributo: talla, stock: 0}
+
+  - slug: conjunto-calvin-klein-negro-gris
+    nombre: Conjunto Calvin Klein Jeans polera y jogger negro y gris
+    marca: calvin-klein
+    categoria: conjuntos-polerones
+    publico: unisex
+    descripcion: Conjunto de polera con capucha y cierre en negro y gris, y jogger gris con el nombre de la marca en la pierna.
+    notas_internas: "Planilla n.º 23. PENDIENTE: precio de venta, stock y talla. Confirmar si es de adulto o de niño."
+    estado: borrador
+    orden: 42
+    variantes:
+      - {sku: CK-CNG-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: conjunto-calvin-klein-gris-claro
+    nombre: Conjunto Calvin Klein Jeans polera y jogger gris claro
+    marca: calvin-klein
+    categoria: conjuntos-polerones
+    publico: unisex
+    descripcion: Conjunto de polera con capucha y jogger en gris claro, con el nombre de la marca en la manga y en la pierna.
+    notas_internas: "Planilla n.º 24. PENDIENTE: precio de venta, stock y talla. Confirmar si es de adulto o de niño."
+    estado: borrador
+    orden: 43
+    variantes:
+      - {sku: CK-CGC-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: conjunto-juicy-top-short-negro
+    nombre: Conjunto Juicy Couture top y short negro
+    marca: juicy-couture
+    categoria: conjuntos-polerones
+    publico: mujer
+    descripcion: Conjunto de top strapless con la palabra Juicy en brillos y short con cordón y logo de brillos.
+    notas_internas: "Planilla n.º 25. PENDIENTE: precio de venta, stock y talla. En la foto se ve gris oscuro: confirmar color."
+    estado: borrador
+    orden: 44
+    variantes:
+      - {sku: JC-CTS-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: polera-armani-exchange-crema
+    nombre: Polera Armani Exchange crema
+    marca: armani-exchange
+    categoria: conjuntos-polerones
+    publico: mujer
+    descripcion: Polera crema de cuello redondo con el logo A|X repetido en el borde inferior.
+    notas_internas: "Planilla n.º 26. PENDIENTE: precio de venta, stock y talla."
+    estado: borrador
+    orden: 45
+    variantes:
+      - {sku: AX-PCR-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: vestido-guess-tejido-rayas
+    nombre: Vestido tejido Guess a rayas
+    marca: guess
+    categoria: vestidos
+    publico: mujer
+    descripcion: Vestido tejido de manga larga a rayas en crema, granate y beige, con el nombre de la marca en el pecho.
+    notas_internas: "Planilla n.º 27. PENDIENTE: precio de venta, stock y talla."
+    estado: borrador
+    orden: 46
+    variantes:
+      - {sku: GU-VTR-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: prenda-juicy-animal-print
+    nombre: Bata animal print Juicy Couture
+    marca: juicy-couture
+    categoria: vestidos
+    publico: mujer
+    descripcion: Bata animal print de manga larga con cuello solapa y cinturón para amarrar.
+    notas_internas: "Planilla n.º 28. PENDIENTE: precio de venta, stock y talla. La lista decía bata o vestido: en la foto se ve abierta adelante, con cuello solapa y cinturón, como una bata. Confirmar tipo de prenda; si es bata, decidir la categoría (por ahora Vestidos)."
+    estado: borrador
+    orden: 47
+    variantes:
+      - {sku: JC-BAP-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+
+  - slug: pack-3-boxers-nautica
+    nombre: Pack de 3 bóxers Nautica
+    marca: nautica
+    categoria: ropa-interior
+    publico: hombre
+    descripcion: Pack de 3 bóxers en su caja original.
+    notas_internas: "Planilla n.º 29. PENDIENTE: precio de venta, stock y colores. Talla L según la caja."
+    estado: borrador
+    orden: 48
+    variantes:
+      - {sku: NA-B3B-01, nombre: L, atributo: talla, stock: 0}
+
+  - slug: pack-6-medias-us-polo
+    nombre: Pack de 6 pares de medias U.S. Polo Assn.
+    marca: us-polo-assn
+    categoria: ropa-interior
+    publico: hombre
+    descripcion: Pack de 6 pares de medias tobilleras en blanco y gris.
+    notas_internas: "Planilla n.º 30. PENDIENTE: precio de venta, stock y rango de talla del pack."
+    estado: borrador
+    orden: 49
+    variantes:
+      - {sku: US-M6M-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: pack-tangas-steve-madden
+    nombre: Pack de tangas Steve Madden
+    marca: steve-madden
+    categoria: ropa-interior
+    publico: mujer
+    descripcion: Pack de tangas en colgador, en negro, marrón, nude y estampado de cebra.
+    notas_internas: "Planilla n.º 31. PENDIENTE: precio de venta, stock y cuántas trae. La talla S se ve en el colgador."
+    estado: borrador
+    orden: 50
+    variantes:
+      - {sku: SM-PTA-01, nombre: S, atributo: talla, stock: 0}
+
+  - slug: pack-panties-encaje-juicy
+    nombre: Pack de panties de encaje Juicy Couture
+    marca: juicy-couture
+    categoria: ropa-interior
+    publico: mujer
+    descripcion: Pack de panties de encaje en colgador, en negro, blanco, nude, rosado y fucsia.
+    notas_internas: "Planilla n.º 32. PENDIENTE: precio de venta, stock y cuántas trae. La talla M se ve en el colgador."
+    estado: borrador
+    orden: 51
+    variantes:
+      - {sku: JC-PPE-01, nombre: M, atributo: talla, stock: 0}
+
+  - slug: sandalias-calvin-klein-negras
+    nombre: Sandalias Calvin Klein negras
+    marca: calvin-klein
+    categoria: calzado
+    publico: unisex
+    descripcion: Sandalias tipo slide negras con el logo CK grande en la tira.
+    notas_internas: "Planilla n.º 33. PENDIENTE: precio de venta y stock. Talla 8 según la etiqueta; confirmar si es talla de hombre o de mujer."
+    estado: borrador
+    orden: 52
+    variantes:
+      - {sku: CK-SAN-01, nombre: "8", atributo: talla, stock: 0}
+
+  - slug: pantuflas-juicy-animal-print
+    nombre: Pantuflas Juicy Couture animal print
+    marca: juicy-couture
+    categoria: calzado
+    publico: mujer
+    descripcion: Pantuflas de peluche animal print con lazo de brillos, en su caja. La caja indica talla L (8/9).
+    notas_internas: "Planilla n.º 34. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 53
+    variantes:
+      - {sku: JC-PAP-01, nombre: L, atributo: talla, stock: 0}
+
+  - slug: set-reloj-aeropostale-plateado
+    nombre: Set reloj Aéropostale plateado con pulseras
+    marca: aeropostale
+    categoria: relojes-accesorios
+    publico: hombre
+    descripcion: Set de reloj plateado con esfera negra y dos pulseras, en su estuche.
+    notas_internas: "Planilla n.º 35. PENDIENTE: precio de venta y stock. Confirmar si las dos fotos son el mismo reloj o dos unidades."
+    estado: borrador
+    orden: 54
+    variantes:
+      - {sku: AE-SRP-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: reloj-steve-madden-dorado
+    nombre: Reloj Steve Madden dorado
+    marca: steve-madden
+    categoria: relojes-accesorios
+    publico: mujer
+    descripcion: Reloj dorado con esfera rectangular azul, en su estuche.
+    notas_internas: "Planilla n.º 36. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 55
+    variantes:
+      - {sku: SM-RDO-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: set-reloj-us-polo-dorado
+    nombre: Set reloj U.S. Polo Assn. dorado con pulseras
+    marca: us-polo-assn
+    categoria: relojes-accesorios
+    publico: mujer
+    descripcion: Set de reloj dorado con esfera blanca y pulseras a juego, en su estuche.
+    notas_internas: "Planilla n.º 37. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 56
+    variantes:
+      - {sku: US-SRD-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: billetera-guess-negra
+    nombre: Billetera Guess negra
+    marca: guess
+    categoria: relojes-accesorios
+    publico: hombre
+    descripcion: Billetera negra con el logo de Guess en relieve, en su caja.
+    notas_internas: "Planilla n.º 38. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 57
+    variantes:
+      - {sku: GU-BNE-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: billetera-steve-madden-blanca
+    nombre: Billetera Steve Madden blanca
+    marca: steve-madden
+    categoria: relojes-accesorios
+    publico: mujer
+    descripcion: Billetera blanca con textura en cuadros y el nombre de la marca en dorado, en su caja.
+    notas_internas: "Planilla n.º 39. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 58
+    variantes:
+      - {sku: SM-BBL-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: cooler-bag-juicy-negro
+    nombre: Cooler bag Juicy Couture negro
+    marca: juicy-couture
+    categoria: bolsos
+    publico: mujer
+    descripcion: Cooler bag negro con la palabra Juicy en brillos y correa para el hombro.
+    notas_internas: "Planilla n.º 40. PENDIENTE: precio de venta y stock. Hay un video del producto (no se usa en la tienda)."
+    estado: borrador
+    orden: 59
+    variantes:
+      - {sku: JC-CBN-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: bolso-marron-monograma
+    nombre: Bolso Tommy Hilfiger marrón con monograma
+    marca: tommy-hilfiger
+    categoria: bolsos
+    publico: mujer
+    descripcion: Bolso de hombro marrón con monograma en relieve, logo metálico y correa ajustable.
+    notas_internas: "Planilla n.º 41. PENDIENTE: precio de venta y stock. La lista decía marca por confirmar; la etiqueta y el monograma de la foto son de Tommy Hilfiger."
+    estado: borrador
+    orden: 60
+    variantes:
+      - {sku: TH-BMM-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: bolso-juicy-negro-corazon
+    nombre: Bolso Juicy Couture negro con corazón dorado
+    marca: juicy-couture
+    categoria: bolsos
+    publico: mujer
+    descripcion: Bolso negro con corazón dorado con el logo, tachas doradas y asa de cadena.
+    notas_internas: "Planilla n.º 42. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 61
+    variantes:
+      - {sku: JC-BNC-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: bolso-juicy-monograma-hebilla
+    nombre: Bolso Juicy Couture monograma con hebilla
+    marca: juicy-couture
+    categoria: bolsos
+    publico: mujer
+    descripcion: Bolso con monograma JC, solapa con hebilla dorada y asa negra con cadena.
+    notas_internas: "Planilla n.º 43. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 62
+    variantes:
+      - {sku: JC-BMH-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: bolso-tommy-media-luna-marron
+    nombre: Bolso media luna Tommy Hilfiger marrón
+    marca: tommy-hilfiger
+    categoria: bolsos
+    publico: mujer
+    descripcion: Bolso media luna marrón con solapa, logo metálico dorado y correa ajustable.
+    notas_internas: "Planilla n.º 44. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 63
+    variantes:
+      - {sku: TH-BML-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: bolso-tommy-camara-marron
+    nombre: Bolso tipo cámara Tommy Hilfiger marrón
+    marca: tommy-hilfiger
+    categoria: bolsos
+    publico: mujer
+    descripcion: Bolso tipo cámara marrón con monograma en relieve, cierre, logo dorado y correa ajustable.
+    notas_internas: "Planilla n.º 45. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 64
+    variantes:
+      - {sku: TH-BCM-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: bolso-tommy-baguette-gamuza
+    nombre: Bolso baguette Tommy Hilfiger de gamuza
+    marca: tommy-hilfiger
+    categoria: bolsos
+    publico: mujer
+    descripcion: Bolso baguette marrón de gamuza con solapa, logo dorado y dos asas largas.
+    notas_internas: "Planilla n.º 46. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 65
+    variantes:
+      - {sku: TH-BBG-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: serum-facial-24k-niacinamida
+    nombre: Serum facial 24K Gold y niacinamida 50 ml
+    marca: clear-beauty
+    categoria: cuidado-corporal
+    publico: unisex
+    descripcion: Serum facial de 50 ml con oro 24K y niacinamida, en su caja.
+    notas_internas: "Planilla n.º 47. PENDIENTE: precio de venta y stock. La lista decía marca por confirmar; en la caja se lee CB Clear Beauty: confirmar."
+    estado: borrador
+    orden: 66
+    variantes:
+      - {sku: CB-SER-01, nombre: Única, atributo: unico, stock: 0}
+
+  - slug: aceite-after-shave-truly
+    nombre: Aceite after shave Truly Glass Skin 90 ml
+    marca: truly
+    categoria: cuidado-corporal
+    publico: hombre
+    descripcion: Aceite after shave Glass Skin de 90 ml, en su caja.
+    notas_internas: "Planilla n.º 48. PENDIENTE: precio de venta y stock."
+    estado: borrador
+    orden: 67
+    variantes:
+      - {sku: TR-AAS-01, nombre: Única, atributo: unico, stock: 0}
