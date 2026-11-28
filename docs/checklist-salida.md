@@ -72,6 +72,16 @@
 - [ ] Probar el consentimiento en el dominio real (sin aceptar no hay peticiones a Google; al rechazar se borran las `_ga`) y ver un `purchase` de prueba en Tiempo real.
 - [ ] Vincular Search Console con GA4 y armar los enlaces con UTM de la bio de Instagram, WhatsApp y TikTok.
 
+## Conservación de datos (Ley 29733)
+
+- [x] Limpieza diaria `limpiar_datos_vencidos` (Celery beat, 4:00 hora de Lima; reglas en `apps/core/retencion.py`), en bloques transaccionales e idempotente, con comando `--dry-run`. Plazos por defecto, editables con `RETENCION_*`: carritos sin actividad 30 días; sesiones vencidas al vencer; eventos salientes enviados 90; eventos de pago procesados 180; **archivo** de comprobantes rechazados 90 (el registro del pago queda); pedidos expirados o cancelados sin pago aprobado ni en revisión, anonimizados a los 180 días sin movimiento (quedan distrito, montos, productos y UTM: la página Ventas no cambia).
+- [x] La política de privacidad muestra esos plazos (los lee de la API) y explica cómo pedir el borrado.
+- [x] **No toca** pedidos pagados (tampoco los cancelados después de pagar) ni comprobantes aprobados: son respaldo contable.
+- [ ] Plazo de conservación de pedidos pagados y comprobantes aprobados: lo define el **contador**. Ponerlo en la política (hoy dice «[plazo por confirmar con el contador]») y, si corresponde, programar su limpieza.
+- [ ] Confirmar con la dueña y el asesor legal los plazos por defecto antes de abrir.
+- [ ] En el servidor, después del primer despliegue: `limpiar_datos_vencidos --dry-run`, revisar los números y confirmar al día siguiente la línea «Limpieza de datos vencidos» en `logs worker`.
+- [ ] Aún sin plazo ni limpieza automática: avisos de stock («Avísame cuando vuelva»), eventos salientes fallidos (llevan nombre y teléfono), hojas del Libro de Reclamaciones (plazo de Indecopi por confirmar) y la dirección de entrega de los pedidos de una cuenta eliminada. Tampoco hay botón en el panel para anonimizar a una clienta invitada que lo pide por WhatsApp (hoy: `Customer.anonymize()` desde `manage.py shell`).
+
 ## P0 de lanzamiento (Fase 3)
 
 - [x] **Staging con noindex y contraseña** (en código): `SITE_ENV=staging` → `robots.txt` con `Disallow: /`, `X-Robots-Tag: noindex, nofollow` en todas las respuestas (también errores) y contraseña en Caddy (`STAGING_AUTH_USER` / `STAGING_AUTH_HASH`). Producción no cambia. Falta: levantar el servidor de staging (ver `docs/despliegue.md`).

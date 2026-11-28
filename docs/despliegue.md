@@ -7,7 +7,7 @@ Internet ─► Caddy (80/443, HTTPS automático)
               ├─ /media/*, /static/*  → archivos desde disco (/media/comprobantes/* siempre 404)
               ├─ /api/*, /health/, /<ADMIN_URL_PATH>  → backend (gunicorn)
               └─ todo lo demás         → frontend (Next.js standalone)
-backend ─► PostgreSQL 17, Redis (cache, rate limit, Celery) · worker y beat (expiración de reservas, n8n)
+backend ─► PostgreSQL 17, Redis (cache, rate limit, Celery) · worker y beat (expiración de reservas, n8n, limpieza diaria de datos)
 backup  ─► pg_dump + fotos y comprobantes cada 24 h, retención configurable
 ```
 
@@ -161,6 +161,7 @@ Antes de actualizar, haz un respaldo manual (`$P exec backup sh /scripts/backup.
 - Dependabot (`.github/dependabot.yml`) avisa de actualizaciones y vulnerabilidades, y la CI (`.github/workflows/ci.yml`) corre en cada cambio.
 - **Sentry (opcional, plan gratuito):** crea un proyecto de Django, copia su DSN a `SENTRY_DSN` en `.env.prod` y reinicia el backend. Reporta errores del sitio y de las tareas de Celery **sin** datos personales (sin IP, cookies ni cuerpos de peticiones). El frontend aún no reporta a Sentry: ante un fallo en la tienda mira `logs frontend`.
 - **Aviso de respaldos:** `BACKUP_PING_URL` (ver `docs/respaldos.md`).
+- **Limpieza diaria de datos (Ley 29733):** el beat corre `limpiar_datos_vencidos` a las 4:00 (hora de Lima) y el log del `worker` deja una línea «Limpieza de datos vencidos: …» con lo que borró o anonimizó. Para ver qué haría sin tocar nada: `$P exec backend python manage.py limpiar_datos_vencidos --dry-run`. Plazos en `RETENCION_*` (ver `.env.prod.example`); un plazo en 0 o negativo frena el arranque del backend.
 
 ## 6. Lista de producción (resumen)
 
