@@ -3,7 +3,6 @@ from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.contrib.auth.password_validation import validate_password
-from django.core.mail import send_mail
 from django.db import transaction
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
@@ -21,6 +20,7 @@ from apps.core import antispam
 from apps.core.api import CsrfProtectedMixin, ScopedThrottleMixin
 from apps.core.ip import client_ip
 
+from . import emails
 from .models import Consent, Customer
 from .serializers import (
     AddressSerializer,
@@ -32,7 +32,11 @@ from .serializers import (
 )
 
 User = get_user_model()
-RESET_SENT = "Si el correo existe, te enviamos instrucciones."
+
+
+def _reset_sent():
+    vence = emails.duracion(settings.PASSWORD_RESET_TIMEOUT)
+    return f"Si el correo tiene una cuenta, te enviamos un enlace para elegir una nueva contraseña. Vence en {vence}."
 
 
 def _client_ip(request):
@@ -185,25 +189,19 @@ class PasswordResetRequestView(CsrfProtectedMixin, ScopedThrottleMixin, APIView)
     def post(self, request):
         if antispam.honeypot_filled(request.data):
             antispam.log_honeypot(request)
-            return Response({"detail": RESET_SENT})  # la respuesta de siempre, sin enviar correo
+            return Response({"detail": _reset_sent()})  # la respuesta de siempre, sin enviar correo
         s = PasswordResetRequestSerializer(data=request.data)
         s.is_valid(raise_exception=True)
         if error := antispam.check_turnstile(request):
             return error
         user = User.objects.filter(email__iexact=s.validated_data["email"], is_active=True, is_staff=False).first()
         if user:
+            # El enlace vence a las PASSWORD_RESET_TIMEOUT y sirve una sola vez: el token depende del hash de la
+            # contraseña y del último ingreso, así que deja de valer apenas se usa.
             uid = urlsafe_base64_encode(force_bytes(user.pk))
-            token = default_token_generator.make_token(user)
-            send_mail(
-                f"Restablece tu contraseña de {settings.STORE_NAME}",
-                "Hola,\n\nUsa este enlace para elegir una nueva contraseña (vence en unas horas):\n"
-                f"{settings.SITE_URL}/restablecer?uid={uid}&token={token}\n\n"
-                "Si no lo pediste tú, ignora este mensaje.",
-                None,
-                [user.email],
-            )
-        # Misma respuesta exista o no la cuenta (no revela qué correos están registrados).
-        return Response({"detail": RESET_SENT})
+            emails.enviar_restablecer_contrasena(user, uid, default_token_generator.make_token(user))
+        # Misma respuesta exista o no la cuenta, y aunque falle el correo (no revela qué correos están registrados).
+        return Response({"detail": _reset_sent()})
 
 
 class PasswordResetConfirmView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
@@ -224,6 +222,8 @@ class PasswordResetConfirmView(CsrfProtectedMixin, ScopedThrottleMixin, APIView)
             validate_password(d["password"], user)
         except DjangoValidationError as exc:
             return Response({"password": list(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
+        # Con la contraseña nueva cambia el hash de sesión de la usuaria: Django cierra sus demás sesiones abiertas
+        # (en otro celular o computadora) en su siguiente petición. Lo cubre test_sesiones_y_correo.py.
         user.set_password(d["password"])
         user.save()
-        return Response({"detail": "Contraseña actualizada."})
+        return Response({"detail": "Listo, tu contraseña se actualizó. Cerramos tu sesión en los demás dispositivos."})

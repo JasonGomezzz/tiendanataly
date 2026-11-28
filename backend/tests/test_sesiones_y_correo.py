@@ -3,12 +3,15 @@ from datetime import datetime, timedelta
 from datetime import timezone as dt_timezone
 
 import pytest
+from django.contrib.auth.tokens import default_token_generator
 from django.contrib.sessions.models import Session
 from django.test import Client
 from django.utils import timezone
 from django_otp.oath import TOTP
 from django_otp.plugins.otp_totp.models import TOTPDevice
+from rest_framework.test import APIClient
 
+from apps.accounts.emails import duracion
 from tests.factories import PASSWORD
 
 pytestmark = pytest.mark.django_db
@@ -86,3 +89,89 @@ def test_las_clientas_siguen_con_14_dias(api, customer_user, monkeypatch):
     assert vence_en(r) == CATORCE_DIAS
     mas_tarde(monkeypatch, DOCE_HORAS + 60)
     assert api.get("/api/v1/me/").status_code == 200
+
+
+# --- Recuperar contraseña: 1 h, un solo uso y cierra las demás sesiones ----------------------------
+
+NUEVA = "Otra-Clave-Segura-99"
+
+
+def pedir_enlace(api, mailoutbox, email="clienta1@example.com"):
+    api.post("/api/v1/auth/password/reset/", {"email": email}, format="json")
+    body = mailoutbox[-1].body
+    uid = body.split("uid=")[1].split("&")[0]
+    token = body.split("token=")[1].split()[0]
+    return body, uid, token
+
+
+def confirmar(api, uid, token, password=NUEVA):
+    return api.post("/api/v1/auth/password/reset/confirm/", {"uid": uid, "token": token, "password": password}, format="json")
+
+
+def enlace_de_hace(monkeypatch, api, mailoutbox, minutos):
+    """Pide el enlace con el reloj del generador de tokens atrasado `minutos`."""
+    with monkeypatch.context() as m:
+        antes = datetime.now() - timedelta(minutes=minutos)
+        m.setattr(default_token_generator, "_now", lambda: antes)
+        _, uid, token = pedir_enlace(api, mailoutbox)
+    return uid, token
+
+
+@pytest.mark.parametrize(("segundos", "texto"), [
+    (3600, "1 hora"), (7200, "2 horas"), (172800, "48 horas"), (5400, "1 hora y 30 minutos"), (900, "15 minutos"), (60, "1 minuto"),
+])
+def test_duracion_legible(segundos, texto):
+    assert duracion(segundos) == texto
+
+
+def test_el_correo_dice_cuanto_dura_el_enlace(api, customer_user, mailoutbox):
+    body, _, _ = pedir_enlace(api, mailoutbox)
+    assert "Vence en 1 hora y sirve una sola vez" in body
+    r = api.post("/api/v1/auth/password/reset/", {"email": "nadie@example.com"}, format="json")
+    assert "Vence en 1 hora" in r.json()["detail"]
+
+
+def test_el_enlace_vale_hasta_una_hora(api, customer_user, mailoutbox, monkeypatch):
+    uid, token = enlace_de_hace(monkeypatch, api, mailoutbox, minutos=59)
+    assert confirmar(api, uid, token).status_code == 200
+
+
+def test_el_enlace_vencido_no_sirve(api, customer_user, mailoutbox, monkeypatch):
+    uid, token = enlace_de_hace(monkeypatch, api, mailoutbox, minutos=61)
+    r = confirmar(api, uid, token)
+    assert r.status_code == 400 and "venció" in r.json()["detail"]
+    assert login_api(api, customer_user.email).status_code == 200  # la contraseña no cambió
+
+
+def test_la_duracion_del_enlace_es_configurable(api, customer_user, mailoutbox, monkeypatch, settings):
+    settings.PASSWORD_RESET_TIMEOUT = 30 * 60
+    uid, token = enlace_de_hace(monkeypatch, api, mailoutbox, minutos=31)
+    assert "Vence en 30 minutos" in mailoutbox[-1].body
+    assert confirmar(api, uid, token).status_code == 400
+
+
+def test_el_enlace_sirve_una_sola_vez(api, customer_user, mailoutbox):
+    _, uid, token = pedir_enlace(api, mailoutbox)
+    assert confirmar(api, uid, token).status_code == 200
+    assert confirmar(api, uid, token, password="Tercera-Clave-Segura-77").status_code == 400
+    assert APIClient().post("/api/v1/auth/login/", {"email": customer_user.email, "password": NUEVA}, format="json").status_code == 200
+
+
+def test_restablecer_cierra_las_demas_sesiones(api, customer_user, mailoutbox):
+    celular = APIClient()
+    assert login_api(celular, customer_user.email).status_code == 200
+    assert celular.get("/api/v1/me/").status_code == 200
+    _, uid, token = pedir_enlace(api, mailoutbox)
+    assert confirmar(api, uid, token).status_code == 200
+    assert celular.get("/api/v1/me/").status_code in (401, 403)
+    assert celular.get("/api/v1/auth/session/").json()["authenticated"] is False
+
+
+def test_si_falla_el_correo_la_respuesta_no_cambia(api, customer_user, monkeypatch):
+    def caido(*args, **kwargs):
+        raise OSError("SMTP caído")
+
+    monkeypatch.setattr("apps.accounts.emails.send_mail", caido)
+    a = api.post("/api/v1/auth/password/reset/", {"email": "clienta1@example.com"}, format="json")
+    b = api.post("/api/v1/auth/password/reset/", {"email": "nadie@example.com"}, format="json")
+    assert a.status_code == b.status_code == 200 and a.json() == b.json()

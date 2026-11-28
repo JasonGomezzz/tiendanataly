@@ -127,6 +127,8 @@ SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # clientas: 14 días
 # Cuentas del panel (is_staff): la sesión vence a las N segundos de entrar, por API o por el admin de Django
 # (apps/accounts/signals.py). 12 h por defecto.
 STAFF_SESSION_SECONDS = env.int("STAFF_SESSION_SECONDS", default=60 * 60 * 12)
+# Enlace para restablecer la contraseña: vence en estos segundos (1 h) y sirve una sola vez.
+PASSWORD_RESET_TIMEOUT = env.int("PASSWORD_RESET_TIMEOUT", default=60 * 60)
 CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=False)
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
