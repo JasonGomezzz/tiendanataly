@@ -351,3 +351,39 @@ def test_el_comando_limpia_lo_que_ya_esta_en_supabase(supabase):
     assert keys(supabase, "fotos") == [image.imagen.name] and keys(supabase, "comprobantes") == [pago.comprobante.name]
     assert_sin_metadatos(supabase.get_object(Bucket="fotos", Key=image.imagen.name)["Body"].read(), "JPEG")
     assert_sin_metadatos(supabase.get_object(Bucket="comprobantes", Key=pago.comprobante.name)["Body"].read(), "WEBP")
+
+
+@pytest.mark.django_db
+def test_una_foto_cortada_se_rechaza_con_400_sin_guardar_nada(api, disco):
+    _, (v,) = make_product(stock_units=1)
+    order = make_order(v)
+    entera = jpeg_con_gps(size=(400, 300))
+    r = api.post(
+        f"/api/v1/orders/{order.public_token}/payments/manual/",
+        {"comprobante": subida(entera[: len(entera) // 2], "cortada.jpg"), "metodo": "yape"}, format="multipart",
+    )
+    assert r.status_code == 400, r.content
+    assert not Payment.objects.filter(pedido=order).exists()
+
+
+def mpo_de_celular():
+    principal, extra = Image.new("RGB", (60, 40), "red"), Image.new("RGB", (60, 40), "blue")
+    buf = io.BytesIO()
+    principal.save(buf, "MPO", save_all=True, append_images=[extra], exif=exif_con_gps())
+    return buf.getvalue()
+
+
+@pytest.mark.django_db
+def test_una_foto_mpo_de_celular_se_acepta_y_se_guarda_como_jpeg_sin_gps(api, disco):
+    datos = mpo_de_celular()
+    with Image.open(io.BytesIO(datos)) as img:
+        assert img.format == "MPO"
+    _, (v,) = make_product(stock_units=1)
+    order = make_order(v)
+    r = api.post(
+        f"/api/v1/orders/{order.public_token}/payments/manual/",
+        {"comprobante": subida(datos, "foto.jpg"), "metodo": "yape"}, format="multipart",
+    )
+    assert r.status_code == 201, r.content
+    name = Payment.objects.get(pedido=order).comprobante.name
+    assert_sin_metadatos((disco / "privado" / name).read_bytes(), "JPEG")
