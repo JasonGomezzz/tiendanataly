@@ -66,6 +66,24 @@ export const getProducts = (params: ProductParams = {}) =>
  */
 export const getProductsForVisitor = (params: ProductParams) => get<Paginated<ProductCard>>(productsPath(params), { noStore: true });
 
+// Mismo formato que el SlugField de Django (hasta 160 caracteres en Product).
+const PRODUCT_SLUG = /^[-a-zA-Z0-9_]{1,160}$/;
+
+/**
+ * ¿Vale la pena pedirle a Django esta ficha? Solo si el slug está en el listado publicado, que ya está en caché (la
+ * misma consulta de generateStaticParams, el sitemap y la tienda). Una ficha inventada (/producto/<cualquier-cosa>)
+ * responde 404 sin consultar a Django: Django no guarda en caché sus 404, y cada una gastaría el cupo del servidor
+ * (THROTTLE_SSR). Un producto recién publicado: al guardarlo, Django pide la revalidación (REVALIDATE_SECRET) y el
+ * listado se renueva al momento; si esa llamada falla, a lo más en 2 minutos (el revalidate del listado).
+ * Sin listado (Django no respondió) o con el listado incompleto (más de 200 productos) se pregunta a Django, como antes.
+ */
+export async function isPublishedProduct(slug: string): Promise<boolean> {
+  if (!PRODUCT_SLUG.test(slug)) return false;
+  const list = await getProducts({ page_size: "200" });
+  if (!list || list.count > list.results.length) return true;
+  return list.results.some((p) => p.slug === slug);
+}
+
 export const getProduct = (slug: string) => get<ProductDetail>(`/products/${encodeURIComponent(slug)}/`, { tags: ["catalog"], revalidate: 120 });
 export const getRelated = (slug: string) => get<ProductCard[]>(`/products/${encodeURIComponent(slug)}/related/`, { tags: ["catalog"], revalidate: 120 });
 export const getOrder = (token: string) => get<Order>(`/orders/track/${encodeURIComponent(token)}/`, { noStore: true });
