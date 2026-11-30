@@ -134,6 +134,18 @@ def test_el_servidor_sin_visitante_tiene_su_propio_cupo_y_no_es_ilimitado(api, s
     assert api.get("/api/v1/categories/", REMOTE_ADDR=CONTENEDOR_NEXT).status_code == 200
 
 
+def test_las_busquedas_al_azar_de_una_visitante_no_agotan_el_cupo_del_servidor(api, settings, cupos):
+    """Next manda la búsqueda y los filtros de /tienda sin caché y con la IP de la visitante (getProductsForVisitor):
+    quien manda búsquedas al azar gasta solo su cupo, y el catálogo con caché sigue respondiendo para todas."""
+    settings.INTERNAL_API_SECRET = SECRETO
+    settings.BEHIND_PROXY = True
+    cupos(anon="3/min", ssr="5/min")
+    atacante = [api.get(f"/api/v1/products/?search=zz{i}", **_ssr(ip="203.0.113.66")).status_code for i in range(6)]
+    assert atacante == [200, 200, 200, 429, 429, 429]
+    assert api.get("/api/v1/products/", **_ssr()).status_code == 200  # el servidor (caché compartida) no se enteró
+    assert api.get("/api/v1/products/?search=bolso", **_ssr(ip="203.0.113.67")).status_code == 200  # otra visitante
+
+
 # --- Bloqueo por intentos fallidos (axes) -------------------------------------------
 
 def _login(api, email, password, **headers):
