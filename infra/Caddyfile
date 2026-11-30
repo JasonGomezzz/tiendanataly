@@ -19,6 +19,13 @@
 	header @local_hsts -Strict-Transport-Security
 }
 
+# Cabeceras que solo pone el servidor de Next al llamar a Django por la red interna (INTERNAL_API_SECRET; ver
+# apps/core/ip.py). Si un cliente las manda desde afuera, se borran antes de reenviar la petición.
+(sin_cabeceras_internas) {
+	header_up -X-Internal-Api-Secret
+	header_up -X-Visitor-Ip
+}
+
 # Según SITE_ENV se importa uno de estos dos bloques.
 (entorno_production) {
 }
@@ -78,12 +85,17 @@
 			# El proxy es la única fuente de X-Forwarded-For: se descarta lo que envíe el cliente.
 			header_up X-Forwarded-For {remote_host}
 			header_up X-Forwarded-Proto {scheme}
+			import sin_cabeceras_internas
 		}
 	}
 
-	# Todo lo demás: la tienda (Next.js)
+	# Todo lo demás: la tienda (Next.js). Next toma la IP de la visitante de X-Forwarded-For (la última) y se la pasa
+	# a Django en sus peticiones internas: también aquí la pone solo Caddy.
 	handle {
-		reverse_proxy frontend:3000
+		reverse_proxy frontend:3000 {
+			header_up X-Forwarded-For {remote_host}
+			import sin_cabeceras_internas
+		}
 	}
 }
 
