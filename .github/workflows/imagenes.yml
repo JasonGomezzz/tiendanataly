@@ -50,6 +50,7 @@ jobs:
               NEXT_PUBLIC_CARD_PAYMENTS=${{ vars.NEXT_PUBLIC_CARD_PAYMENTS || 'false' }}
               MEDIA_PUBLIC_BASE_URL=${{ vars.MEDIA_PUBLIC_BASE_URL }}
               MEDIA_S3_ENDPOINT_URL=${{ vars.MEDIA_S3_ENDPOINT_URL }}
+              NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v7
         with:

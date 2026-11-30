@@ -213,6 +213,7 @@ GitHub → el repositorio → *Settings* → *Secrets and variables* → *Action
 | `NEXT_PUBLIC_CARD_PAYMENTS` | `false` | `false` (Culqi en pausa) |
 | `MEDIA_PUBLIC_BASE_URL` | `https://REF.supabase.co/storage/v1/object/public/fotos` | solo hace falta con `MEDIA_STORAGE=s3` |
 | `MEDIA_S3_ENDPOINT_URL` | `https://REF.storage.supabase.co/storage/v1/s3` | solo hace falta con `MEDIA_STORAGE=s3` |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | `123…apps.googleusercontent.com` | sin «Continuar con Google» (ver `docs/acceso-con-google.md`) |
 
 Deben coincidir con `.env.prod` (Django lee de ahí las suyas). Si cambias una: *Run workflow* sobre `main` y vuelve a desplegar ese SHA (el tag se reescribe con la imagen nueva).
 
