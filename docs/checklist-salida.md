@@ -19,6 +19,7 @@
 
 - [ ] Dominio comprado y DNS apuntando al VPS.
 - [ ] `.env.prod` completo; `DJANGO_SECRET_KEY`, contraseñas y `ADMIN_URL_PATH` generados al azar; `DJANGO_DEBUG=false`.
+- [ ] `INTERNAL_API_SECRET` generado en `.env.prod` (lo leen backend y tienda): sin él, todas las visitas que pasan por el servidor de Next comparten un solo cupo de peticiones y la tienda puede responder 429 con tráfico. Ver `docs/despliegue.md`, «IP real de las visitantes en el SSR».
 - [ ] Superusuario técnico creado; administradora y staff **sin** superusuario; 2FA activado con `enroll_2fa` y códigos de respaldo entregados.
 - [ ] Correo SMTP configurado y probado. Lo usan recuperar contraseña y **confirmar el correo al registrarse**: con `ACCOUNT_EMAIL_VERIFICATION=true` (por defecto) y sin SMTP, `/cuenta` no ofrece crear cuenta con contraseña (aviso `accounts.W001` al arrancar; se compra sin cuenta o con Google). Probar con una cuenta real: registrarse, recibir el enlace, confirmarlo en `/verificar-correo` e ingresar; y pedir un enlace para restablecer la contraseña.
 - [x] **Registro sin correo, sin errores** (en código): sin SMTP la configuración pública dice `registro_con_correo: false`, `/cuenta` oculta el formulario y ofrece comprar sin cuenta, y el endpoint de registro responde 403 con un mensaje claro sin crear nada. Nunca un 503 por falta de correo.
@@ -107,6 +108,7 @@
 2. Rotar o crear de cero, sin reutilizar nada de desarrollo ni staging:
    - [ ] `DJANGO_SECRET_KEY` (cierra todas las sesiones de prueba), `POSTGRES_PASSWORD` y `ADMIN_URL_PATH`.
    - [ ] `REVALIDATE_SECRET` y `N8N_WEBHOOK_SECRET` (también en n8n).
+   - [ ] `INTERNAL_API_SECRET` (uno nuevo, distinto del de staging).
    - [ ] Contraseñas de las cuentas de staff usadas en pruebas y su 2FA (`enroll_2fa correo --reset`); borrar cuentas de staff de prueba desde el admin.
    - [ ] `EMAIL_HOST_PASSWORD` (contraseña de aplicación del correo).
    - [ ] `GOOGLE_PLACES_KEY` y `GOOGLE_MAPS_EMBED_KEY`: restringidas por IP del servidor y por dominio; si se compartieron en pruebas, crear nuevas.
