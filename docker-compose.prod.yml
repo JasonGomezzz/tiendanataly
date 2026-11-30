@@ -152,8 +152,10 @@ services:
     volumes:
       - ./scripts:/scripts:ro
       - backups:/backups
-      - media:/media:ro
-      - private_media:/media-privado:ro
+      # nocopy: la imagen (Alpine) trae /media/cdrom, /floppy y /usb. Sin esto Docker los copia al volumen de fotos
+      # recién creado y lo deja de root, y el backend (usuario app) ya no puede guardar fotos.
+      - media:/media:ro,nocopy
+      - private_media:/media-privado:ro,nocopy
     depends_on:
       db:
         condition: service_healthy
