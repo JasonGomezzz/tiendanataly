@@ -22,7 +22,7 @@ Todo el trabajo está unido en `main`. Lo que falta para abrir al público (domi
 | Producción | Respaldos con copia externa cifrada y aviso, healthchecks, un solo `beat`, Sentry opcional | Hecha; falta crear las cuentas externas |
 | Mujer y hombre | Público por producto (mujer, hombre o unisex), secciones `/tienda/mujer` y `/tienda/hombre`, 48 productos de noviembre con fotos propias | Hecha; los nuevos quedan en borrador hasta tener precio, stock y talla |
 
-Documentación: [despliegue](docs/despliegue.md) · [VPS o Vercel](docs/hosting-opciones.md) · [envíos por ubigeo y Google Maps](docs/direcciones-y-envio.md) · [respaldos](docs/respaldos.md) · [checklist de salida](docs/checklist-salida.md) · [Culqi y n8n](docs/pagos-culqi.md) · [marca](docs/marca.md) · [guía de fotos](docs/guia-fotos.md).
+Documentación: [despliegue](docs/despliegue.md) · [VPS o Vercel](docs/hosting-opciones.md) · [envíos por ubigeo y Google Maps](docs/direcciones-y-envio.md) · [respaldos](docs/respaldos.md) · [checklist de salida](docs/checklist-salida.md) · [cuentas sin correo y acceso con Google](docs/acceso-con-google.md) · [Culqi y n8n](docs/pagos-culqi.md) · [marca](docs/marca.md) · [guía de fotos](docs/guia-fotos.md).
 
 Analítica: [GA4 con aviso de cookies y página «Ventas» del panel](docs/analitica.md) (opcional con `NEXT_PUBLIC_GA_ID`; la página Ventas funciona siempre).
 
@@ -81,6 +81,8 @@ La sesión del panel (cuentas `is_staff`, por la API o por el admin de Django) s
 - **Confirmar el correo** (`ACCOUNT_EMAIL_VERIFICATION=true`, por defecto): al registrarse en `/cuenta` no se inicia sesión. Llega un correo con un enlace firmado que vence a las `EMAIL_VERIFICATION_TIMEOUT` (48 h) y abre `/verificar-correo`; confirmar **no** inicia sesión, luego se ingresa con la contraseña. Si intenta ingresar sin confirmar, `/cuenta` se lo dice y ofrece reenviar el enlace (máximo 3 correos por hora a la misma dirección y `THROTTLE_EMAIL_VERIFICATION` por IP; la respuesta es la misma exista o no la cuenta). Restablecer la contraseña desde el correo también lo confirma.
 - Las cuentas que ya existían quedaron verificadas (migración `accounts.0003`). El staff (2FA) y la compra como invitada no cambian. El admin de Django muestra y permite marcar *correo verificado*.
 - En desarrollo el correo sale en el log del backend (`docker compose logs backend`); en producción hace falta SMTP. Con `ACCOUNT_EMAIL_VERIFICATION=false` (solo entornos sin correo) el registro inicia sesión como antes.
+- **Sin SMTP** (con la verificación activa) `/cuenta` no ofrece crear cuenta con contraseña y ofrece comprar sin cuenta; el endpoint de registro responde 403 sin crear nada y al arrancar aparece el aviso `accounts.W001`. Nunca un 503 por falta de correo.
+- **«Continuar con Google»** (opcional, `GOOGLE_OAUTH_CLIENT_ID` y `NEXT_PUBLIC_GOOGLE_CLIENT_ID`): botón oficial de Google; Django verifica el ID token y las cuentas del panel nunca entran así. Ver [docs/acceso-con-google.md](docs/acceso-con-google.md).
 - **Recuperar contraseña**: el enlace vence a las `PASSWORD_RESET_TIMEOUT` (1 h), sirve una sola vez y el correo dice cuánto dura. Al cambiarla se cierran las demás sesiones de esa clienta (Django invalida las sesiones cuyo hash ya no calza con la contraseña).
 
 ## Tests

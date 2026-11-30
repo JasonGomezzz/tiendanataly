@@ -97,6 +97,10 @@ Checkout, registro, recuperar contraseña, subir comprobante y Libro de Reclamac
 - **Decisión: si Cloudflare no responde, falla abierto.** Ante una caída, un tiempo agotado o una llave secreta mal puesta, el formulario pasa y queda un aviso en el log (error si es la llave, visible en Sentry): una caída ajena no debe frenar las ventas, y el honeypot y los límites por IP siguen activos. Un token ausente, falso, vencido o ya usado siempre se rechaza con «No pudimos comprobar que eres una persona…».
 - Para probar en local sin cuenta, Cloudflare publica llaves de prueba que funcionan en `localhost`: pública `1x00000000000000000000AA` con secreta `1x0000000000000000000000000000000AA` (siempre pasa) o `2x0000000000000000000000000000000AA` (siempre falla).
 
+### Cuentas de clientas sin SMTP y «Continuar con Google» (opcional)
+
+Sin SMTP la tienda no ofrece crear cuenta con contraseña (aviso `accounts.W001` al arrancar) y se compra sin cuenta, sin errores. Para que las clientas creen su cuenta o entren con Google, crea un cliente OAuth web en Google Cloud con el dominio (y el de staging) como orígenes autorizados y pon su ID en `GOOGLE_OAUTH_CLIENT_ID` y `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (el secreto del cliente no se usa). Paso a paso y cómo comprobarlo en [acceso-con-google.md](acceso-con-google.md).
+
 ### Correo con el dominio propio (SPF, DKIM y DMARC)
 
 La tienda manda correos (recuperar contraseña) por el SMTP de `EMAIL_HOST`. Para que lleguen a la bandeja de entrada y nadie pueda mandar correos falsos a nombre de la tienda, el dominio necesita tres registros DNS. Los valores exactos los da el proveedor SMTP que elijas (Brevo, Amazon SES, Google Workspace, Zoho, Mailgun u otro): los de abajo son **ejemplos genéricos** con `tu-dominio.pe` y `tu-proveedor.com`.
@@ -186,6 +190,7 @@ Con las imágenes de GHCR, `scripts/deploy.sh` hace el respaldo, las migraciones
 | Comprobantes de pago privados | Hecho: carpeta `private_media` (o bucket privado) y vista protegida del panel; Caddy da 404 en `/media/comprobantes/` |
 | Base y archivos en Supabase | Hecho en el código y probado en local; falta crear el proyecto (ver `docs/supabase.md`) |
 | Correo del dominio con SPF, DKIM y DMARC | Documentado (sección 2); falta el dominio y el proveedor SMTP |
+| «Continuar con Google» | Hecho en el código, apagado hasta poner el ID de cliente (ver `docs/acceso-con-google.md`) |
 
 ## 7. Imágenes de GHCR y `scripts/deploy.sh`
 
