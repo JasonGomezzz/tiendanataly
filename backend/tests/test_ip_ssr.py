@@ -10,7 +10,9 @@ import pytest
 from axes.models import AccessAttempt
 
 from apps.core.ip import client_ip, es_servidor_next_sin_visitante, secreto_interno_check
+from apps.catalog.models import Product
 from apps.core.throttling import AnonThrottle, UserThrottle
+from tests import factories
 from tests.factories import PASSWORD
 
 pytestmark = pytest.mark.django_db
@@ -144,6 +146,20 @@ def test_las_busquedas_al_azar_de_una_visitante_no_agotan_el_cupo_del_servidor(a
     assert atacante == [200, 200, 200, 429, 429, 429]
     assert api.get("/api/v1/products/", **_ssr()).status_code == 200  # el servidor (caché compartida) no se enteró
     assert api.get("/api/v1/products/?search=bolso", **_ssr(ip="203.0.113.67")).status_code == 200  # otra visitante
+
+
+def test_el_listado_publicado_trae_justo_las_fichas_que_django_sirve(api):
+    """La ficha de un slug que no está en /products/?page_size=200 responde 404 sin consultar a Django
+    (isPublishedProduct en frontend/src/lib/api.ts): ese listado debe traer las mismas fichas que sirve el detalle."""
+    factories.make_product(slug="bolso-publicado")
+    factories.make_product(slug="bolso-agotado", estado=Product.Estado.AGOTADO, stock_units=0)
+    factories.make_product(slug="bolso-borrador", estado=Product.Estado.BORRADOR)
+    data = api.get("/api/v1/products/?page_size=200").json()
+    listados = {p["slug"] for p in data["results"]}
+    assert listados == {"bolso-publicado", "bolso-agotado"}
+    assert data["count"] == len(data["results"])  # con más de 200, Next vuelve a preguntar a Django
+    for slug in ("bolso-publicado", "bolso-agotado", "bolso-borrador", "no-existe"):
+        assert (slug in listados) == (api.get(f"/api/v1/products/{slug}/").status_code == 200)
 
 
 # --- Bloqueo por intentos fallidos (axes) -------------------------------------------
