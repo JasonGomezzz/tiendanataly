@@ -1,14 +1,40 @@
+import { headers as requestHeaders } from "next/headers";
 import type { Brand, Category, Order, Paginated, ProductCard, ProductDetail, StoreInfo, Zone } from "./types";
 
 const API = process.env.API_INTERNAL_URL ?? "http://localhost:8000";
 
 type Opts = { tags?: string[]; revalidate?: number | false; noStore?: boolean };
 
+/**
+ * Cabeceras de las llamadas internas a Django. Este archivo solo corre en el servidor (usa next/headers).
+ *
+ * Next llama a Django directo, sin pasar por Caddy: Django vería a todas las visitantes con la IP de este
+ * contenedor (un solo cupo de peticiones y un solo bloqueo por intentos). Con INTERNAL_API_SECRET:
+ * - Sin caché (por visitante, p. ej. el seguimiento de un pedido): la IP real de la visitante en X-Visitor-Ip.
+ *   Sale de X-Forwarded-For, que pone Caddy; se usa la última, como en Django.
+ * - Con caché de datos (catálogo, ajustes): solo el secreto. La respuesta se comparte entre todas las visitantes:
+ *   Next incluye las cabeceras en la llave del caché, así que la IP crearía una entrada por IP, y leerla volvería
+ *   dinámicas las páginas estáticas. Django cuenta estas peticiones aparte, con su propio cupo (THROTTLE_SSR).
+ * El secreto no lleva NEXT_PUBLIC_: nunca llega al navegador. Sin él, todo queda como antes.
+ */
+async function internalHeaders(perVisitor: boolean): Promise<Record<string, string>> {
+  // El header evita la redirección a HTTPS de Django (el TLS lo termina Caddy).
+  const headers: Record<string, string> = { "X-Forwarded-Proto": "https" };
+  const secret = process.env.INTERNAL_API_SECRET;
+  if (!secret) return headers;
+  headers["X-Internal-Api-Secret"] = secret;
+  if (perVisitor) {
+    const ip = (await requestHeaders()).get("x-forwarded-for")?.split(",").pop()?.trim();
+    if (ip) headers["X-Visitor-Ip"] = ip;
+  }
+  return headers;
+}
+
 /** Lectura desde el servidor de Next. Si el backend no responde, devuelve null y la página se muestra igual. */
 async function get<T>(path: string, { tags = [], revalidate = 300, noStore = false }: Opts = {}): Promise<T | null> {
+  // Fuera del try: si Next corta el render estático al leer las cabeceras de la visita, su aviso no se pierde.
+  const headers = await internalHeaders(noStore);
   try {
-    // Llamada interna a Django: el header evita su redirección a HTTPS (el TLS lo termina Caddy).
-    const headers = { "X-Forwarded-Proto": "https" };
     const res = await fetch(`${API}/api/v1${path}`, noStore ? { cache: "no-store", headers } : { headers, next: { tags, revalidate } });
     return res.ok ? ((await res.json()) as T) : null;
   } catch {
