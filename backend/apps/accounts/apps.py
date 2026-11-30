@@ -6,4 +6,4 @@ class AccountsConfig(AppConfig):
     label = "accounts"
 
     def ready(self):
-        from . import signals  # noqa: F401  (conecta la sesión corta del panel)
+        from . import checks, signals  # noqa: F401  (avisos de configuración y sesión corta del panel)

@@ -51,6 +51,12 @@ def _verificacion_pendiente(email):
     }
 
 
+REGISTRO_NO_DISPONIBLE = (
+    "Por ahora no se pueden crear cuentas con correo y contraseña. Puedes comprar sin cuenta: "
+    "al terminar te damos un enlace para seguir tu pedido."
+)
+
+
 def _reenvio_enviado():
     vence = emails.duracion(settings.EMAIL_VERIFICATION_TIMEOUT)
     return f"Si hay una cuenta por confirmar con ese correo, te enviamos un enlace nuevo. Vence en {vence}."
@@ -87,6 +93,10 @@ class RegisterView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
 
     @transaction.atomic
     def post(self, request):
+        if not emails.registro_con_correo_disponible():
+            # Verificación activa sin correo configurado: nadie recibiría el enlace. No se crea nada y se dice claro
+            # (la tienda ya oculta el formulario: lo informa store-settings/public como registro_con_correo).
+            return Response({"detail": REGISTRO_NO_DISPONIBLE, "registro_no_disponible": True}, status=status.HTTP_403_FORBIDDEN)
         if antispam.honeypot_filled(request.data):
             antispam.log_honeypot(request)
             # Parece una cuenta creada, pero no se crea ni se inicia sesión.
