@@ -8,7 +8,7 @@ import { Header } from "@/components/Header";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { getStore } from "@/lib/api";
 
-const NAME = process.env.NEXT_PUBLIC_STORE_NAME ?? "Marle Fashion";
+const NAME = process.env.NEXT_PUBLIC_STORE_NAME || "Marle Fashion";
 
 /** Vitrina pública: cabecera, bolsa y pie de página. El panel /admin usa su propio diseño. */
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {

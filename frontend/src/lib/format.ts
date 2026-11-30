@@ -10,7 +10,8 @@ export function deliveryTime(days: number | null | undefined): string {
   return days === 1 ? "Llega en aprox. 1 día hábil" : `Llega en aprox. ${days} días hábiles`;
 }
 
-export const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+// "||" y no "??": la imagen de la CI se compila con la variable vacía si falta en GitHub, y new URL("") rompe el build.
+export const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 export function absolute(path: string): string {
   return path.startsWith("http") ? path : `${SITE}${path}`;
