@@ -16,6 +16,11 @@ Con la base y los archivos en **Supabase** (decidido para producción) se suma `
 Probado localmente con este mismo compose: HTTPS, CSP, HSTS, enrutamiento, optimizador de imágenes, respaldo y restauración,
 bloqueo por IP real detrás del proxy y prueba de carga (ver `docs/checklist-salida.md`).
 
+**Dos formas de desplegar**, con este mismo `docker-compose.prod.yml`: con las imágenes que la CI publica en GHCR y
+`scripts/deploy.sh` (recomendado: el servidor no compila y vuelve solo a la versión anterior si algo falla; ver
+[sección 7](#7-imágenes-de-ghcr-y-scriptsdeploysh) y, en AWS, [Lightsail São Paulo](#8-lightsail-são-paulo-2-gb-paso-a-paso)),
+o compilando en el servidor como en las secciones 2 y 3.
+
 ## 1. Servidor
 
 - VPS Linux (Ubuntu 24.04 LTS), mínimo 2 vCPU / 2 GB RAM / 40 GB de disco.
@@ -32,7 +37,7 @@ bloqueo por IP real detrás del proxy y prueba de carga (ver `docs/checklist-sal
 ```bash
 git clone https://github.com/JasonGomezzz/tiendanataly.git && cd tiendanataly
 cp .env.prod.example .env.prod      # completa TODOS los valores marcados GENERA/tu-dominio
-docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+IMAGE_TAG=local docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build   # o scripts/deploy.sh (sección 7)
 docker compose -f docker-compose.prod.yml --env-file .env.prod ps     # todo "Up (healthy)"
 ```
 
@@ -138,9 +143,10 @@ La tienda manda correos (recuperar contraseña) por el SMTP de `EMAIL_HOST`. Par
 ## 3. Actualizar
 
 ```bash
-git pull && $P up -d --build          # migra solo; las reservas y pedidos no se pierden
+git pull && IMAGE_TAG=local $P up -d --build          # migra solo; las reservas y pedidos no se pierden
 ```
 Antes de actualizar, haz un respaldo manual (`$P exec backup sh /scripts/backup.sh`). Si algo sale mal: `git checkout <commit anterior>` y `up -d --build`; si hubo migraciones destructivas, restaura el respaldo (ver `docs/respaldos.md`).
+Con las imágenes de GHCR, `scripts/deploy.sh` hace el respaldo, las migraciones, el chequeo y la vuelta atrás (sección 7).
 
 ## 4. Fotos y comprobantes
 
@@ -174,8 +180,107 @@ Antes de actualizar, haz un respaldo manual (`$P exec backup sh /scripts/backup.
 | Secretos en variables de entorno | Hecho: `.env.prod` y `.env.offsite` fuera de git; en el servidor `chmod 600 .env.prod .env.offsite` |
 | `restart: unless-stopped` y healthchecks | Hecho en todos los servicios; healthcheck en base, Redis, backend y tienda |
 | gunicorn en vez de `runserver` | Hecho (3 workers) |
+| Imágenes sin root ni dependencias de test | Hecho: backend como `app` (UID 10001) solo con `requirements.txt` fijado con hashes; tienda como `node`; `no-new-privileges` y sin capacidades |
 | Una sola instancia de `beat` | Hecho; no escalar `beat` (el worker sí se puede escalar) |
 | Avisos de errores (Sentry) | Hecho en el backend, apagado hasta poner `SENTRY_DSN`; falta el frontend |
 | Comprobantes de pago privados | Hecho: carpeta `private_media` (o bucket privado) y vista protegida del panel; Caddy da 404 en `/media/comprobantes/` |
 | Base y archivos en Supabase | Hecho en el código y probado en local; falta crear el proyecto (ver `docs/supabase.md`) |
 | Correo del dominio con SPF, DKIM y DMARC | Documentado (sección 2); falta el dominio y el proveedor SMTP |
+
+## 7. Imágenes de GHCR y `scripts/deploy.sh`
+
+### Qué publica la CI
+
+- `.github/workflows/imagenes.yml` construye en cada push a `main` (y a mano: Actions → *Imágenes de producción* → *Run workflow*) `ghcr.io/jasongomezzz/tiendanataly-backend` y `ghcr.io/jasongomezzz/tiendanataly-frontend` para `linux/amd64`, revisa que no corran como root ni traigan `.env`, tests o pytest, y las publica con dos tags: el **SHA completo del commit** (el que se despliega) y `latest`. En los PR solo las construye.
+- Usa el `GITHUB_TOKEN` del workflow (`contents: read`, `packages: write`): no hay secretos que crear.
+- Backend: target `prod` de `backend/Dockerfile` (solo `requirements.txt`, código de solo lectura, usuario `app` con UID 10001). Tienda: `frontend/Dockerfile.prod` (salida standalone, usuario `node`). worker y beat usan la imagen del backend.
+
+### Variables del repositorio (se fijan al compilar la tienda)
+
+GitHub → el repositorio → *Settings* → *Secrets and variables* → *Actions* → pestaña **Variables** → *New repository variable*. Van en el JavaScript que recibe el navegador: **nunca** pongas un secreto ahí. Si falta una, la imagen se compila igual con el valor vacío.
+
+| Variable | Ejemplo | Si queda vacía |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | `https://tu-dominio.pe` | enlaces canónicos, sitemap y Open Graph con `http://localhost:3000`: **obligatoria** para producción |
+| `NEXT_PUBLIC_STORE_NAME` | `Marle Fashion` | `Marle Fashion` |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | llave pública de Turnstile | sin antispam de Cloudflare |
+| `NEXT_PUBLIC_GA_ID` | `G-XXXXXXXXXX` | sin Google Analytics |
+| `NEXT_PUBLIC_CARD_PAYMENTS` | `false` | `false` (Culqi en pausa) |
+| `MEDIA_PUBLIC_BASE_URL` | `https://REF.supabase.co/storage/v1/object/public/fotos` | solo hace falta con `MEDIA_STORAGE=s3` |
+| `MEDIA_S3_ENDPOINT_URL` | `https://REF.storage.supabase.co/storage/v1/s3` | solo hace falta con `MEDIA_STORAGE=s3` |
+
+Deben coincidir con `.env.prod` (Django lee de ahí las suyas). Si cambias una: *Run workflow* sobre `main` y vuelve a desplegar ese SHA (el tag se reescribe con la imagen nueva).
+
+### Desplegar y volver atrás
+
+En el servidor, cuando el commit de `main` tenga el check verde de *Imágenes de producción*:
+
+```bash
+cd ~/tiendanataly && git pull --ff-only          # compose, Caddyfile, scripts y seed al día
+./scripts/deploy.sh "$(git rev-parse HEAD)"     # el SHA del commit cuya imagen se despliega
+```
+
+1. Descarga las dos imágenes (si el tag no existe todavía, se detiene sin tocar nada).
+2. Respaldo completo con `scripts/backup.sh` (base, fotos y comprobantes; también la copia externa si está configurada).
+3. Migra con la imagen nueva en un contenedor aparte: si una migración falla, la versión actual sigue atendiendo.
+4. `up -d --wait`: espera a que backend, worker y tienda queden *healthy* (`ESPERA_MAXIMA`, 300 s). Si falla, o si falla `URL_SALUD=https://tu-dominio.pe/health/` cuando la pasas, vuelve solo al tag anterior.
+5. Solo si todo salió bien guarda `IMAGE_TAG=<sha>` en `.env.prod`, así `$P ps`, `$P exec`, `$P up -d` usan la misma versión.
+
+- **Volver a mano** a una versión anterior: `./scripts/deploy.sh <sha-anterior>` (los tags SHA no se borran de GHCR).
+- La vuelta atrás cambia el código, no la base: si la versión nueva aplicó migraciones que la anterior no entiende, restaura el respaldo del paso 2 (`docs/respaldos.md`).
+- Con la base en Supabase: `COMPOSE_FILES="docker-compose.prod.yml docker-compose.supabase.yml" ./scripts/deploy.sh <sha>`.
+- **Compilar en el servidor** sigue funcionando (secciones 2 y 3) con `IMAGE_TAG=local ... up -d --build`, o compilando y luego `DESCARGAR=no ./scripts/deploy.sh local`. Compilar la tienda pide más de 1 GB de RAM: en un servidor de 2 GB, con swap.
+- **Permisos:** el backend corre como `app` (UID 10001) y solo escribe en `media`, `private_media` y `static`. `deploy.sh` les cambia el dueño si vienen de una versión anterior que corría como root (o de restaurar un respaldo viejo). A mano: `$P run --rm --no-deps --user root --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --entrypoint chown backend -R app:app /app/media /app/private_media /app/staticfiles`.
+- **Disco:** cada versión deja su imagen. Una vez al mes: `docker image prune -a --filter until=720h` (borra las que ningún contenedor usa y tienen más de 30 días).
+
+## 8. Lightsail São Paulo (2 GB) paso a paso
+
+Antes de crear nada, revisa el precio mensual del plan en la consola: la IP estática es gratis solo mientras está adjunta a una instancia, y las instantáneas automáticas se cobran aparte.
+
+1. **Llave SSH** (en tu computadora; la privada nunca sale de ahí):
+   ```bash
+   ssh-keygen -t ed25519 -C "marle-lightsail" -f ~/.ssh/marle_lightsail
+   ```
+   Lightsail → *Account* → *SSH keys* → región **São Paulo** → *Upload new* → `~/.ssh/marle_lightsail.pub`.
+2. **Instancia:** *Create instance* → región **São Paulo (sa-east-1)**, zona A → *Linux/Unix* → *OS Only* → **Ubuntu 24.04 LTS** → llave `marle_lightsail` → plan de **2 GB de RAM** (2 vCPU) → nombre `marle-prod`.
+3. **IP estática:** *Networking* → *Create static IP* → misma región → adjúntala a `marle-prod`. Esa IP va en el registro `A` del dominio (y de `www`).
+4. **Firewall de Lightsail** (instancia → *Networking*), en IPv4 y en IPv6:
+   - SSH (22): *Restrict to IP address* con tu IP pública (`curl -4 ifconfig.me`). En IPv6, borra la regla de SSH si no la usas.
+   - HTTP (80) y HTTPS (443): abiertos. Borra cualquier otra regla.
+   - Si tu IP cambia, actualiza la regla desde la consola. El botón de SSH del navegador deja de funcionar con el 22 limitado: es lo esperado.
+5. **Primer ingreso y base del servidor:**
+   ```bash
+   ssh -i ~/.ssh/marle_lightsail ubuntu@IP-ESTATICA
+   sudo apt-get update && sudo apt-get -y upgrade && sudo apt-get install -y unattended-upgrades
+   sudo sshd -T | grep -E '^(passwordauthentication|permitrootlogin) '   # debe decir "no" y "no" o "prohibit-password"
+   # 2 GB de swap: un pico de memoria no tumba la base
+   sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+   # ufw como segunda capa (la primera es el firewall de Lightsail)
+   sudo ufw default deny incoming && sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw enable
+   ```
+6. **Docker** (repositorio oficial de Docker para Ubuntu):
+   ```bash
+   sudo install -m 0755 -d /etc/apt/keyrings
+   sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+   echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list
+   sudo apt-get update && sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+   # Logs con tope (10 MB x 3 por contenedor) para que no llenen el disco
+   echo '{"log-driver": "local", "log-opts": {"max-size": "10m", "max-file": "3"}}' | sudo tee /etc/docker/daemon.json
+   sudo systemctl restart docker
+   sudo usermod -aG docker ubuntu && exit           # vuelve a entrar para que tome el grupo
+   ```
+   El grupo `docker` equivale a root: solo para `ubuntu`.
+7. **Login a GHCR con un token de solo lectura:** GitHub → tu perfil → *Settings* → *Developer settings* → *Personal access tokens* → *Tokens (classic)* → *Generate new token (classic)*: nombre `marle-prod-ghcr`, un vencimiento (anótalo para renovarlo) y **solo** el permiso `read:packages`. Según la documentación de GitHub Packages el registro de contenedores pide tokens *classic*; si ya acepta los *fine-grained*, usa uno con solo lectura de paquetes. En el servidor:
+   ```bash
+   read -rs GHCR_TOKEN && echo "$GHCR_TOKEN" | docker login ghcr.io -u JasonGomezzz --password-stdin; unset GHCR_TOKEN
+   chmod 600 ~/.docker/config.json
+   ```
+   Con solo `read:packages`, si alguien entra al servidor no puede publicar imágenes. (Alternativa: hacer públicos los dos paquetes en GHCR; no llevan secretos, pero se decide aparte.)
+8. **Tienda:**
+   ```bash
+   git clone https://github.com/JasonGomezzz/tiendanataly.git && cd tiendanataly
+   cp .env.prod.example .env.prod && chmod 600 .env.prod && nano .env.prod   # todo lo marcado GENERA/tu-dominio
+   ./scripts/deploy.sh "$(git rev-parse HEAD)"
+   ```
+   El DNS tiene que apuntar a la IP estática **antes** de este paso (Caddy saca el certificado al arrancar). El primer despliegue no tiene respaldo previo ni versión a la que volver. Luego sigue con el superusuario, la 2FA y los datos del negocio de la sección 2.

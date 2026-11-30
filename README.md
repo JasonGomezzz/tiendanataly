@@ -37,7 +37,7 @@ docker compose up --build
 
 Esto arranca Postgres, Redis, el backend (migra y crea los roles solo), el worker y el beat de Celery, y el frontend.
 
-El panel de la administradora está en `/admin` (login con correo, contraseña y código 2FA). Producción: ver [docs/despliegue.md](docs/despliegue.md) y `docker-compose.prod.yml`.
+El panel de la administradora está en `/admin` (login con correo, contraseña y código 2FA). Producción: ver [docs/despliegue.md](docs/despliegue.md) y `docker-compose.prod.yml` (imágenes en GHCR que publica la CI y `scripts/deploy.sh`).
 
 | Servicio | URL |
 |---|---|
@@ -97,6 +97,10 @@ Sin Docker se puede correr casi todo sobre SQLite (el test de concurrencia se om
 cd backend && pip install -r requirements-dev.txt
 TEST_DB=sqlite pytest
 ```
+
+### Dependencias de Python
+
+Los rangos viven en `backend/requirements.in` (producción) y `backend/requirements-dev.in` (tests). `requirements.txt` y `requirements-dev.txt` tienen las versiones exactas con hashes que genera pip-compile, y los tests usan las mismas versiones que producción. Para agregar o subir una, edita el `.in` y corre `sh scripts/compilar-requirements.sh` (o `--upgrade-package nombre`); después `docker compose build backend` y los tests. Dependabot hace lo mismo cada semana.
 
 Auditoría de stock (compara contadores con el libro de movimientos):
 

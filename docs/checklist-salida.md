@@ -12,6 +12,7 @@
 | Supabase simulado en local (fase 6) | base copiada con `migrar-a-supabase.sh` (45 tablas, mismos conteos), RLS sin políticas: `anon` sin permisos y 0 filas aunque se le devuelva `SELECT`; respaldo por `DATABASE_URL` con TLS 1.3 y restauración por URL con los mismos conteos; comprobantes con 404 en `/media/comprobantes/` (Caddy) y 403 para Staff, clientas y visitantes |
 | Bloqueo por intentos fallidos detrás del proxy | bloquea por IP real aunque el atacante falsifique `X-Forwarded-For` |
 | `pip-audit` y `npm audit` | 0 vulnerabilidades conocidas |
+| Imágenes de producción (local, 30 nov 2026) | backend 552 → 419 MB, como `app` (UID 10001), sin pytest, moto, pip-audit, tests ni `.env`; tienda 334 MB como `node`, sin código fuente ni `.env`. Pila de `docker-compose.prod.yml` en el puerto 8180: `/health/` 200, tienda 200, worker y beat ejecutando tareas; `deploy.sh` probado con respaldo previo, cambio de dueño de volúmenes viejos y vuelta atrás automática ante una tienda que no arranca |
 | Lighthouse móvil (build de producción, local) | producto: rendimiento 98, LCP 2.3 s; accesibilidad 100, SEO 100, buenas prácticas 96. **Home: rendimiento 93–96, LCP 2.7–3.3 s (meta 2.5 s no alcanzada en laboratorio local)**: reevaluar ya desplegado con CDN/HTTP2 real |
 
 ## Antes de abrir al público (bloqueantes)
@@ -26,6 +27,8 @@
 - [ ] Respaldo copiado **fuera** del servidor, cifrado, con aviso si falla (`BACKUP_OFFSITE`, `.env.offsite` y `BACKUP_PING_URL`; ver `docs/respaldos.md`) y restauración probada en el servidor real. Es lo más importante de la lista.
 - [ ] Sentry (plan gratuito) con `SENTRY_DSN` en `.env.prod`, y un chequeo externo gratuito a `/health/` (ver `docs/despliegue.md`, sección 6).
 - [ ] En el servidor: `chmod 600 .env.prod .env.offsite`, firewall solo con 22/80/443, y confirmar con `docker compose ps` que `db` y `redis` no publican puertos y que hay **una sola** instancia de `beat`.
+- [ ] Variables del repositorio en GitHub para compilar la tienda (`NEXT_PUBLIC_SITE_URL` con el dominio real, nombre y las opcionales; ver `docs/despliegue.md`, sección 7) y check verde de *Imágenes de producción* en `main`.
+- [ ] Servidor creado (Lightsail São Paulo 2 GB: IP estática, firewall con 22 solo a tu IP, 80 y 443, llave SSH, Docker) y `docker login ghcr.io` con un token de solo `read:packages`; primer despliegue con `scripts/deploy.sh <sha>` (ver `docs/despliegue.md`, sección 8).
 - [x] WhatsApp del negocio y titular de Yape/Plin y de las cuentas (la dueña), cargados en la base local desde `seed/negocio.local.yaml`.
 - [ ] Datos reales que faltan: tipo de cambio, margen, reparto de los splash por fragancia y stock de pañalero, relojes, set de 4 splash y Peach.
 - [ ] **Tarifas de envío reales** en `/admin` → Envíos: delivery en Lima por zona o distrito (¿y el Callao, `0701`?) y el tarifario del courier a provincias (Shalom, Olva u otro), cargado por CSV. Hoy quedan las tarifas de ejemplo migradas de las zonas anteriores (S/ 10 Lima Metropolitana, S/ 20 resto del Perú, recojo gratis). Ver `docs/direcciones-y-envio.md`, parte 1.
