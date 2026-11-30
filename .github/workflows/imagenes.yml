@@ -1,0 +1,120 @@
+name: Imágenes de producción
+
+# Construye las imágenes de producción del backend (target "prod") y de la tienda (Dockerfile.prod):
+# - push a main y a mano (Actions → «Imágenes de producción» → Run workflow): las publica en GHCR como
+#   ghcr.io/<dueño>/tiendanataly-backend y -frontend, con el SHA completo del commit y "latest" (solo main);
+# - pull requests: solo las construye y las revisa, sin publicar.
+# Despliegue con estas imágenes: docs/despliegue.md, sección «Imágenes de GHCR».
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: imagenes-${{ github.ref }}
+  # En main no se cancela: cada commit deja su imagen (sirve para volver atrás).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  imagen:
+    name: ${{ matrix.imagen }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # solo para publicar en GHCR (en los PR no se inicia sesión)
+    env:
+      PUBLICAR: ${{ github.event_name != 'pull_request' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - imagen: backend
+            context: backend
+            file: backend/Dockerfile
+            target: prod
+            build-args: ""
+          - imagen: frontend
+            context: frontend
+            file: frontend/Dockerfile.prod
+            target: run
+            # Se fijan al compilar (bundle y CSP). Van en GitHub → Settings → Secrets and variables → Actions →
+            # Variables (son públicas, no secretos). Si falta una, se compila con vacío y el build no falla.
+            build-args: |
+              NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL }}
+              NEXT_PUBLIC_STORE_NAME=${{ vars.NEXT_PUBLIC_STORE_NAME }}
+              NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+              NEXT_PUBLIC_GA_ID=${{ vars.NEXT_PUBLIC_GA_ID }}
+              NEXT_PUBLIC_CARD_PAYMENTS=${{ vars.NEXT_PUBLIC_CARD_PAYMENTS || 'false' }}
+              MEDIA_PUBLIC_BASE_URL=${{ vars.MEDIA_PUBLIC_BASE_URL }}
+              MEDIA_S3_ENDPOINT_URL=${{ vars.MEDIA_S3_ENDPOINT_URL }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Nombre de la imagen (GHCR exige minúsculas)
+        id: nombre
+        run: echo "imagen=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/tiendanataly-${{ matrix.imagen }}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/metadata-action@v6
+        id: meta
+        with:
+          images: ${{ steps.nombre.outputs.imagen }}
+          tags: |
+            type=sha,format=long,prefix=
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Construir
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          platforms: linux/amd64
+          build-args: ${{ matrix.build-args }}
+          load: true
+          tags: revision:${{ matrix.imagen }}
+          cache-from: type=gha,scope=${{ matrix.imagen }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.imagen }}
+
+      - name: Revisar la imagen (sin root, sin secretos ni archivos de test)
+        env:
+          IMAGEN: revision:${{ matrix.imagen }}
+        run: |
+          uid="$(docker run --rm --entrypoint id "$IMAGEN" -u)"
+          if [ "$uid" = "0" ]; then echo "::error::La imagen corre como root"; exit 1; fi
+          sobrantes="$(docker run --rm --entrypoint sh "$IMAGEN" -c \
+            'find /app \( -name ".env" -o -name ".env.*" -o -name "tests" -o -name "conftest.py" -o -name "pytest.ini" \) -not -path "*/node_modules/*"')"
+          if [ -n "$sobrantes" ]; then echo "::error::Archivos que no van en producción: $sobrantes"; exit 1; fi
+          if [ "${{ matrix.imagen }}" = "backend" ]; then
+            docker run --rm --entrypoint python "$IMAGEN" -c \
+              'import importlib.util as u, sys; malos = [m for m in ("pytest", "moto", "pip_audit") if u.find_spec(m)]; sys.exit(f"Dependencias de test en la imagen: {malos}" if malos else 0)'
+          fi
+          echo "Usuario $uid, sin .env, tests ni dependencias de test."
+
+      - name: Iniciar sesión en GHCR
+        if: env.PUBLICAR == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publicar
+        if: env.PUBLICAR == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          platforms: linux/amd64
+          build-args: ${{ matrix.build-args }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.imagen }}
