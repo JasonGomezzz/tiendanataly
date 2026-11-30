@@ -105,6 +105,8 @@ services:
         # Antispam (opcional): llave pública de Cloudflare Turnstile; vacía, los formularios no la piden.
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
         NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
+        # «Continuar con Google» (opcional): mismo ID de cliente que GOOGLE_OAUTH_CLIENT_ID del backend.
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
         # Supabase Storage (opcional): dominios permitidos para fotos y comprobantes firmados.
         MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-}
         MEDIA_S3_ENDPOINT_URL: ${MEDIA_S3_ENDPOINT_URL:-}

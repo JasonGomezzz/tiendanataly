@@ -17,6 +17,8 @@ ARG NEXT_PUBLIC_STORE_NAME=
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 # Google Analytics 4 (opcional): vacío = no se carga nada y la CSP no lo permite.
 ARG NEXT_PUBLIC_GA_ID=
+# «Continuar con Google» (opcional): ID de cliente web (público). Vacío = sin botón y la CSP no permite Google.
+ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID=
 # Supabase Storage (opcional): next.config permite sus imágenes solo si llegan estas variables.
 ARG MEDIA_PUBLIC_BASE_URL=""
 ARG MEDIA_S3_ENDPOINT_URL=""
@@ -27,6 +29,7 @@ ENV API_INTERNAL_URL=$API_INTERNAL_URL \
     NEXT_PUBLIC_STORE_NAME=$NEXT_PUBLIC_STORE_NAME \
     NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY \
     NEXT_PUBLIC_GA_ID=$NEXT_PUBLIC_GA_ID \
+    NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID \
     MEDIA_PUBLIC_BASE_URL=$MEDIA_PUBLIC_BASE_URL \
     MEDIA_S3_ENDPOINT_URL=$MEDIA_S3_ENDPOINT_URL \
     NEXT_TELEMETRY_DISABLED=1
