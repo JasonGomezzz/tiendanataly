@@ -61,6 +61,8 @@ export type StoreInfo = {
   mapa_embed_key: string;
   direcciones_google: boolean;
   retencion?: Retencion;
+  /** false si Django no puede mandar el correo de confirmación: /cuenta no ofrece el registro con contraseña. */
+  registro_con_correo?: boolean;
 };
 
 /** Días que se guarda cada dato antes de la limpieza diaria (RETENCION_* del backend). */
