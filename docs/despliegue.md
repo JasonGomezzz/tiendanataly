@@ -87,6 +87,32 @@ En `/admin` → Ajustes: WhatsApp, Yape/Plin, tipo de cambio, margen y comisión
   docker run --rm -v "$PWD/infra:/etc/caddy" -e SITE_ADDRESS=tu-dominio.pe -e SITE_WWW_ADDRESS=www.tu-dominio.pe caddy:2 caddy validate --config /etc/caddy/Caddyfile
   ```
 
+### IP real de las visitantes en el SSR (`INTERNAL_API_SECRET`)
+
+El navegador llega a Django por Caddy, que pone la IP real en `X-Forwarded-For`. Pero el servidor de Next (páginas, metadatos, sitemap) llama a Django **directo** por la red interna (`API_INTERNAL_URL=http://backend:8000`): sin más, Django ve a todas esas visitas con la IP del contenedor de Next, comparten un solo cupo `anon` (120/min) y con algo de tráfico la tienda respondería 429; el bloqueo por intentos y los demás límites por IP también las verían como una sola persona.
+
+**Generarlo** (uno solo, que leen backend y tienda desde `.env.prod`):
+
+```bash
+python3 -c "import secrets; print(secrets.token_urlsafe(48))"     # o: openssl rand -base64 48
+```
+
+Pégalo en `INTERNAL_API_SECRET` de `.env.prod` y aplica con `$P up -d` (recrea backend, worker, beat y tienda; no hace falta volver a compilar: Next lo lee al arrancar, no al compilar). Con menos de 32 caracteres, `manage.py check` y el arranque avisan (`core.W001`). Para rotarlo es lo mismo; el caché de datos de Next se vuelve a llenar solo (una consulta por página).
+
+**Cómo funciona** (`frontend/src/lib/api.ts`, `backend/apps/core/ip.py` y `apps/core/throttling.py`):
+
+- Next manda el secreto en `X-Internal-Api-Secret` y Django lo compara en tiempo constante. Solo si coincide cree la IP de `X-Visitor-Ip`; si no, sigue como siempre (`REMOTE_ADDR`, o la última IP de `X-Forwarded-For` con `BEHIND_PROXY`). Sin el secreto configurado todo queda como antes.
+- **Peticiones por visitante** (sin caché, p. ej. el seguimiento de un pedido): llevan la IP de la visitante, que Next toma de la **última** IP de `X-Forwarded-For` (la pone Caddy). Cuentan en el cupo de esa visitante, el mismo que usa cuando su navegador llama a la API por Caddy.
+- **Peticiones con caché de datos** (catálogo, ajustes, producto, sitemap) y las de la compilación o del ISR: solo el secreto, **sin IP**. Su respuesta se comparte entre todas las visitantes; Next incluye las cabeceras en la llave de su caché, así que agregar la IP crearía una entrada por IP, y leer la visita volvería dinámicas las páginas estáticas (y en `generateStaticParams` hace fallar el build). Django las cuenta aparte, por la IP del contenedor, con su propio cupo `THROTTLE_SSR` (1200/min por defecto): no se saltan los límites ni le quitan cupo a las visitantes.
+- El secreto no lleva `NEXT_PUBLIC_`, así que nunca entra al JavaScript del navegador, y Next no lo agrega a lo que el navegador manda por el rewrite `/api/v1` (desarrollo). Caddy borra `X-Internal-Api-Secret` y `X-Visitor-Ip` si un cliente las manda desde afuera, hacia Django y hacia la tienda, y pone él mismo `X-Forwarded-For`. Next no debe recibir tráfico sin pasar por Caddy (en producción no publica puertos).
+- Límite conocido: búsquedas o filtros siempre distintos en `/tienda` no están en caché y consumen el cupo `THROTTLE_SSR`. Si alguien lo agota, las páginas que aún no estaban en caché se ven sin productos hasta el minuto siguiente; las que ya estaban se siguen sirviendo.
+
+Comprobar del lado de Next (compila contra un Django simulado en los puertos 8120 y 3120, sin tocar la base):
+
+```bash
+cd frontend && node scripts/verificar-ip-ssr.mjs     # luego `npm run build` antes de usar .next para otra cosa
+```
+
 ### Antispam de formularios (honeypot y Cloudflare Turnstile)
 
 Checkout, registro, recuperar contraseña, subir comprobante y Libro de Reclamaciones tienen, además del límite de envíos por IP:
@@ -187,6 +213,7 @@ Con las imágenes de GHCR, `scripts/deploy.sh` hace el respaldo, las migraciones
 | Imágenes sin root ni dependencias de test | Hecho: backend como `app` (UID 10001) solo con `requirements.txt` fijado con hashes; tienda como `node`; `no-new-privileges` y sin capacidades |
 | Una sola instancia de `beat` | Hecho; no escalar `beat` (el worker sí se puede escalar) |
 | Avisos de errores (Sentry) | Hecho en el backend, apagado hasta poner `SENTRY_DSN`; falta el frontend |
+| IP real de las visitantes en el SSR | Hecho en el código; falta generar `INTERNAL_API_SECRET` en `.env.prod` (sección 2) |
 | Comprobantes de pago privados | Hecho: carpeta `private_media` (o bucket privado) y vista protegida del panel; Caddy da 404 en `/media/comprobantes/` |
 | Base y archivos en Supabase | Hecho en el código y probado en local; falta crear el proyecto (ver `docs/supabase.md`) |
 | Correo del dominio con SPF, DKIM y DMARC | Documentado (sección 2); falta el dominio y el proveedor SMTP |
