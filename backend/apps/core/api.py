@@ -31,6 +31,11 @@ class PublicStoreSettingsSerializer(serializers.ModelSerializer):
     direcciones_google = serializers.SerializerMethodField()
     retencion = serializers.SerializerMethodField()
     registro_con_correo = serializers.SerializerMethodField()
+    acceso_google = serializers.SerializerMethodField()
+
+    def get_acceso_google(self, obj):
+        # «Continuar con Google»: la tienda muestra el botón solo si esto es true y además tiene su client id.
+        return bool(settings.GOOGLE_OAUTH_CLIENT_ID)
 
     def get_registro_con_correo(self, obj):
         # false con la verificación de correo activa y sin correo configurado: la tienda oculta el formulario de registro.
@@ -70,7 +75,7 @@ class PublicStoreSettingsSerializer(serializers.ModelSerializer):
             "nombre_tienda", "whatsapp", "aviso_legal", "costo_envio_default", "pct_adelanto",
             "minutos_reserva", "yape_numero", "yape_titular", "plin_numero", "plin_titular", "payments_provider", "culqi_public_key", "cuentas",
             "punto_recojo_nombre", "punto_recojo_direccion", "mapa_embed_key", "direcciones_google", "retencion",
-            "registro_con_correo",
+            "registro_con_correo", "acceso_google",
         )
 
 

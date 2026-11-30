@@ -39,6 +39,15 @@ class RegisterSerializer(serializers.Serializer):
         return attrs
 
 
+class GoogleLoginSerializer(serializers.Serializer):
+    # ID token que Google Identity Services entrega al navegador; se verifica en apps/accounts/google.py.
+    credential = serializers.CharField(max_length=4096)
+    # Solo cuentan si la cuenta no existe: se exigen para crearla, igual que en el registro.
+    acepta_privacidad = serializers.BooleanField(required=False, default=False)
+    acepta_terminos = serializers.BooleanField(required=False, default=False)
+    acepta_marketing = serializers.BooleanField(required=False, default=False)
+
+
 class LoginSerializer(serializers.Serializer):
     email = serializers.CharField()
     password = serializers.CharField(trim_whitespace=False)

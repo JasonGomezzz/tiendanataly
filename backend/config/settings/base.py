@@ -215,6 +215,7 @@ REST_FRAMEWORK = {
         "user": env("THROTTLE_USER", default="240/min"),
         "login": env("THROTTLE_LOGIN", default="10/min"),
         "register": env("THROTTLE_REGISTER", default="5/min"),
+        "google_login": env("THROTTLE_GOOGLE_LOGIN", default="10/min"),
         "password_reset": env("THROTTLE_PASSWORD_RESET", default="5/hour"),
         "email_verification": env("THROTTLE_EMAIL_VERIFICATION", default="5/hour"),
         "checkout": env("THROTTLE_CHECKOUT", default="10/min"),
@@ -254,6 +255,10 @@ GOOGLE_PLACES_KEY = env("GOOGLE_PLACES_KEY", default="")
 GOOGLE_PLACES_DAILY_LIMIT = env.int("GOOGLE_PLACES_DAILY_LIMIT", default=300)
 # Solo cambia en pruebas locales con un Google simulado; en producción no se toca.
 GOOGLE_PLACES_BASE = env("GOOGLE_PLACES_BASE", default="https://places.googleapis.com/v1")
+
+# «Continuar con Google» (opcional; ver docs/acceso-con-google.md). ID de cliente web de Google Cloud: es público
+# (el secreto del cliente no se usa en ninguna parte). Vacío = sin botón y sus endpoints responden 404.
+GOOGLE_OAUTH_CLIENT_ID = env("GOOGLE_OAUTH_CLIENT_ID", default="").strip()
 
 # Correo (recuperar contraseña). En desarrollo se imprime en consola.
 EMAIL_HOST = env("EMAIL_HOST", default="")

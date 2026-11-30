@@ -33,6 +33,8 @@ auth_patterns = [
     path("password/reset/confirm/", account_views.PasswordResetConfirmView.as_view()),
     path("email/verify/", account_views.EmailVerifyView.as_view()),
     path("email/resend/", account_views.EmailVerificationResendView.as_view()),
+    path("google/nonce/", account_views.GoogleNonceView.as_view()),
+    path("google/", account_views.GoogleLoginView.as_view()),
 ]
 
 urlpatterns = [
