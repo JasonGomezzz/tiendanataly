@@ -12,20 +12,27 @@
 | Supabase simulado en local (fase 6) | base copiada con `migrar-a-supabase.sh` (45 tablas, mismos conteos), RLS sin políticas: `anon` sin permisos y 0 filas aunque se le devuelva `SELECT`; respaldo por `DATABASE_URL` con TLS 1.3 y restauración por URL con los mismos conteos; comprobantes con 404 en `/media/comprobantes/` (Caddy) y 403 para Staff, clientas y visitantes |
 | Bloqueo por intentos fallidos detrás del proxy | bloquea por IP real aunque el atacante falsifique `X-Forwarded-For` |
 | `pip-audit` y `npm audit` | 0 vulnerabilidades conocidas |
+| Imágenes de producción (local, 30 nov 2026) | backend 552 → 419 MB, como `app` (UID 10001), sin pytest, moto, pip-audit, tests ni `.env`; tienda 334 MB como `node`, sin código fuente ni `.env`. Pila de `docker-compose.prod.yml` en el puerto 8180: `/health/` 200, tienda 200, worker y beat ejecutando tareas; `deploy.sh` probado con respaldo previo, cambio de dueño de volúmenes viejos y vuelta atrás automática ante una tienda que no arranca |
 | Lighthouse móvil (build de producción, local) | producto: rendimiento 98, LCP 2.3 s; accesibilidad 100, SEO 100, buenas prácticas 96. **Home: rendimiento 93–96, LCP 2.7–3.3 s (meta 2.5 s no alcanzada en laboratorio local)**: reevaluar ya desplegado con CDN/HTTP2 real |
 
 ## Antes de abrir al público (bloqueantes)
 
 - [ ] Dominio comprado y DNS apuntando al VPS.
 - [ ] `.env.prod` completo; `DJANGO_SECRET_KEY`, contraseñas y `ADMIN_URL_PATH` generados al azar; `DJANGO_DEBUG=false`.
+- [ ] `INTERNAL_API_SECRET` generado en `.env.prod` (lo leen backend y tienda): sin él, todas las visitas que pasan por el servidor de Next comparten un solo cupo de peticiones y la tienda puede responder 429 con tráfico. Ver `docs/despliegue.md`, «IP real de las visitantes en el SSR».
 - [ ] Superusuario técnico creado; administradora y staff **sin** superusuario; 2FA activado con `enroll_2fa` y códigos de respaldo entregados.
-- [ ] Correo SMTP configurado y probado. Lo usan recuperar contraseña y **confirmar el correo al registrarse**: con `ACCOUNT_EMAIL_VERIFICATION=true` (por defecto) sin SMTP nadie puede crear cuenta (el registro responde 503; la compra como invitada sigue). Probar con una cuenta real: registrarse, recibir el enlace, confirmarlo en `/verificar-correo` e ingresar; y pedir un enlace para restablecer la contraseña.
+- [ ] Correo SMTP configurado y probado. Lo usan recuperar contraseña y **confirmar el correo al registrarse**: con `ACCOUNT_EMAIL_VERIFICATION=true` (por defecto) y sin SMTP, `/cuenta` no ofrece crear cuenta con contraseña (aviso `accounts.W001` al arrancar; se compra sin cuenta o con Google). Probar con una cuenta real: registrarse, recibir el enlace, confirmarlo en `/verificar-correo` e ingresar; y pedir un enlace para restablecer la contraseña.
+- [x] **Registro sin correo, sin errores** (en código): sin SMTP la configuración pública dice `registro_con_correo: false`, `/cuenta` oculta el formulario y ofrece comprar sin cuenta, y el endpoint de registro responde 403 con un mensaje claro sin crear nada. Nunca un 503 por falta de correo.
+- [x] **«Continuar con Google»** (en código, opcional): botón oficial de Google Identity Services en `/cuenta`; Django verifica firma, `aud`, `iss`, vencimiento, correo verificado y nonce de la sesión; las cuentas del panel nunca entran con Google (queda en Auditoría); cuenta nueva solo con las casillas de privacidad y términos. Ver `docs/acceso-con-google.md`.
+- [ ] Si se activa Google: cliente OAuth web en Google Cloud **con la cuenta de la dueña**, app publicada («En producción»), orígenes autorizados `https://tu-dominio.pe` y el de staging, ID de cliente en `GOOGLE_OAUTH_CLIENT_ID` y `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (sin el secreto del cliente), frontend recompilado y prueba con una cuenta de Gmail real (nueva y existente) y con una cuenta del panel (debe rechazarla).
 - [ ] Correo con el dominio propio (ver `docs/despliegue.md`, «Correo con el dominio propio»): `DEFAULT_FROM_EMAIL` con `@tu-dominio.pe`, dominio verificado en el proveedor SMTP, **un solo** registro SPF con su `include:`, DKIM publicado y la firma activada en el proveedor.
 - [ ] DMARC publicado en `p=none` con `rua` a un buzón propio (sin `ruf`), y `sendtestemail` a una cuenta de prueba con `spf=pass`, `dkim=pass header.d=tu-dominio.pe` y `dmarc=pass` en las cabeceras.
 - [x] Cuentas y sesiones (en código): la sesión del panel se cierra a las 12 h de entrar (`STAFF_SESSION_SECONDS`), el enlace para restablecer la contraseña dura 1 h y sirve una sola vez (`PASSWORD_RESET_TIMEOUT`), cambiarla cierra las demás sesiones, y las clientas nuevas confirman su correo antes de ingresar (enlace de 48 h, reenvío con límite). Las cuentas existentes quedaron verificadas.
 - [ ] Respaldo copiado **fuera** del servidor, cifrado, con aviso si falla (`BACKUP_OFFSITE`, `.env.offsite` y `BACKUP_PING_URL`; ver `docs/respaldos.md`) y restauración probada en el servidor real. Es lo más importante de la lista.
 - [ ] Sentry (plan gratuito) con `SENTRY_DSN` en `.env.prod`, y un chequeo externo gratuito a `/health/` (ver `docs/despliegue.md`, sección 6).
 - [ ] En el servidor: `chmod 600 .env.prod .env.offsite`, firewall solo con 22/80/443, y confirmar con `docker compose ps` que `db` y `redis` no publican puertos y que hay **una sola** instancia de `beat`.
+- [ ] Variables del repositorio en GitHub para compilar la tienda (`NEXT_PUBLIC_SITE_URL` con el dominio real, nombre y las opcionales; ver `docs/despliegue.md`, sección 7) y check verde de *Imágenes de producción* en `main`.
+- [ ] Servidor creado (Lightsail São Paulo 2 GB: IP estática, firewall con 22 solo a tu IP, 80 y 443, llave SSH, Docker) y `docker login ghcr.io` con un token de solo `read:packages`; primer despliegue con `scripts/deploy.sh <sha>` (ver `docs/despliegue.md`, sección 8).
 - [x] WhatsApp del negocio y titular de Yape/Plin y de las cuentas (la dueña), cargados en la base local desde `seed/negocio.local.yaml`.
 - [ ] Datos reales que faltan: tipo de cambio, margen, reparto de los splash por fragancia y stock de pañalero, relojes, set de 4 splash y Peach.
 - [ ] **Tarifas de envío reales** en `/admin` → Envíos: delivery en Lima por zona o distrito (¿y el Callao, `0701`?) y el tarifario del courier a provincias (Shalom, Olva u otro), cargado por CSV. Hoy quedan las tarifas de ejemplo migradas de las zonas anteriores (S/ 10 Lima Metropolitana, S/ 20 resto del Perú, recojo gratis). Ver `docs/direcciones-y-envio.md`, parte 1.
@@ -101,10 +108,12 @@
 2. Rotar o crear de cero, sin reutilizar nada de desarrollo ni staging:
    - [ ] `DJANGO_SECRET_KEY` (cierra todas las sesiones de prueba), `POSTGRES_PASSWORD` y `ADMIN_URL_PATH`.
    - [ ] `REVALIDATE_SECRET` y `N8N_WEBHOOK_SECRET` (también en n8n).
+   - [ ] `INTERNAL_API_SECRET` (uno nuevo, distinto del de staging).
    - [ ] Contraseñas de las cuentas de staff usadas en pruebas y su 2FA (`enroll_2fa correo --reset`); borrar cuentas de staff de prueba desde el admin.
    - [ ] `EMAIL_HOST_PASSWORD` (contraseña de aplicación del correo).
    - [ ] `GOOGLE_PLACES_KEY` y `GOOGLE_MAPS_EMBED_KEY`: restringidas por IP del servidor y por dominio; si se compartieron en pruebas, crear nuevas.
    - [ ] `TURNSTILE_SECRET_KEY` y `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: nunca las llaves de prueba `1x000…` en producción.
+   - [ ] `GOOGLE_OAUTH_CLIENT_ID` / `NEXT_PUBLIC_GOOGLE_CLIENT_ID`: el cliente de producción, que solo autoriza el dominio real (no el de staging ni `localhost`).
    - [ ] `CULQI_*`: en producción vacías mientras Culqi siga en pausa; nunca llaves `test` en producción.
    - [ ] `STAGING_AUTH_USER` / `STAGING_AUTH_HASH`: una contraseña propia de staging, distinta de cualquier otra.
    - [ ] Respaldos: `RCLONE_CONFIG_B2_KEY` y `RCLONE_CONFIG_OFFSITE_PASSWORD` (guardar esta última fuera del servidor: sin ella no se restaura), `BACKUP_PING_URL`.

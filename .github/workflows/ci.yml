@@ -34,13 +34,25 @@ jobs:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: backend/requirements-dev.txt
-      - run: pip install -r requirements-dev.txt
+      # Versiones exactas con hashes (pip-compile): las mismas que la imagen de producción.
+      - run: pip install --require-hashes -r requirements-dev.txt
+      - name: Tests con las mismas versiones que producción
+        run: |
+          python - <<'EOF'
+          import re, sys
+          def fijadas(ruta):
+              lineas = (re.match(r"([A-Za-z0-9_.-]+)==([^\s;\\]+)", l) for l in open(ruta))
+              return {re.sub(r"[-_.]+", "-", m[1]).lower(): m[2] for m in lineas if m}
+          prod, dev = fijadas("requirements.txt"), fijadas("requirements-dev.txt")
+          distintas = {k: (v, dev.get(k)) for k, v in prod.items() if dev.get(k) != v}
+          sys.exit(f"Corre scripts/compilar-requirements.sh: {distintas}" if distintas else 0)
+          EOF
       - name: Migraciones al día
         run: python manage.py makemigrations --check --dry-run
       - name: Tests (incluye concurrencia en PostgreSQL)
         run: pytest -p no:cacheprovider
       - name: Auditoría de dependencias
-        run: pip-audit -r requirements.txt
+        run: pip-audit -r requirements.txt --require-hashes --disable-pip
 
   frontend:
     runs-on: ubuntu-latest

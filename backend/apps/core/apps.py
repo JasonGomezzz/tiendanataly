@@ -14,4 +14,4 @@ class CoreConfig(AppConfig):
     verbose_name = "Configuración"
 
     def ready(self):
-        from . import retencion  # noqa: F401  (registra la revisión de los plazos RETENCION_*)
+        from . import ip, retencion  # noqa: F401  (registran las revisiones de INTERNAL_API_SECRET y de los plazos RETENCION_*)

@@ -1,0 +1,25 @@
+# Lo que nunca entra a la imagen: secretos, cachés, archivos subidos y lo que solo sirve para tests.
+# (La imagen de desarrollo tampoco lo necesita: docker-compose.yml monta backend/ entero.)
+.env
+.env.*
+**/.env
+**/.env.*
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+.coverage
+htmlcov/
+.venv/
+venv/
+media/
+private_media/
+staticfiles/
+*.sqlite3
+celerybeat-schedule*
+*.log
+tests/
+conftest.py
+pytest.ini
+Dockerfile
+.dockerignore
+**/.DS_Store

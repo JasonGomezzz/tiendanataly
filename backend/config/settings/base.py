@@ -111,6 +111,10 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Permisos explícitos de lo que se sube: sin depender del umask del contenedor (en algunos hosts es 0000 y
+# quedarían carpetas 777). Archivos 644 y carpetas 755: el usuario de la app escribe, los demás solo leen.
+FILE_UPLOAD_PERMISSIONS = 0o644
+FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o755
 # Comprobantes de pago en disco local: carpeta que ni Caddy ni Django publican (ver apps/core/storage.py).
 PRIVATE_MEDIA_ROOT = Path(env("PRIVATE_MEDIA_ROOT", default=str(BASE_DIR / "private_media")))
 # Vida de la URL firmada de un comprobante cuando están en un bucket privado (Supabase Storage).
@@ -187,6 +191,9 @@ AXES_RESET_ON_SUCCESS = True
 # se usa la IP real (ver apps/core/ip.py).
 BEHIND_PROXY = env.bool("BEHIND_PROXY", default=False)
 AXES_CLIENT_IP_CALLABLE = "apps.core.ip.client_ip"
+# El servidor de Next (SSR) llama directo a Django, sin Caddy: con este secreto compartido manda la IP real de la
+# visitante y Django la usa para axes y los límites. Vacío: se ignora y todo sigue como antes (apps/core/ip.py).
+INTERNAL_API_SECRET = env("INTERNAL_API_SECRET", default="")
 
 # --- DRF --------------------------------------------------------------------
 REST_FRAMEWORK = {
@@ -205,8 +212,9 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 24,
     "DEFAULT_THROTTLE_CLASSES": [
-        "rest_framework.throttling.AnonRateThrottle",
-        "rest_framework.throttling.UserRateThrottle",
+        # Las de DRF, pero por la IP real también en las peticiones del SSR (apps/core/throttling.py).
+        "apps.core.throttling.AnonThrottle",
+        "apps.core.throttling.UserThrottle",
     ],
     "NUM_PROXIES": 1 if env.bool("BEHIND_PROXY", default=False) else 0,
     # Límites por IP. Se pueden subir por entorno solo para pruebas de carga (THROTTLE_<NOMBRE>=1000/min).
@@ -215,12 +223,15 @@ REST_FRAMEWORK = {
         "user": env("THROTTLE_USER", default="240/min"),
         "login": env("THROTTLE_LOGIN", default="10/min"),
         "register": env("THROTTLE_REGISTER", default="5/min"),
+        "google_login": env("THROTTLE_GOOGLE_LOGIN", default="10/min"),
         "password_reset": env("THROTTLE_PASSWORD_RESET", default="5/hour"),
         "email_verification": env("THROTTLE_EMAIL_VERIFICATION", default="5/hour"),
         "checkout": env("THROTTLE_CHECKOUT", default="10/min"),
         "complaint": env("THROTTLE_COMPLAINT", default="5/hour"),
         "places": env("THROTTLE_PLACES", default="40/min"),
         "shipping_quote": env("THROTTLE_SHIPPING_QUOTE", default="30/min"),
+        # Servidor de Next sin visitante (compilación, ISR, caché de datos): cupo propio, aparte del de las visitantes.
+        "ssr": env("THROTTLE_SSR", default="1200/min"),
     },
 }
 
@@ -254,6 +265,10 @@ GOOGLE_PLACES_KEY = env("GOOGLE_PLACES_KEY", default="")
 GOOGLE_PLACES_DAILY_LIMIT = env.int("GOOGLE_PLACES_DAILY_LIMIT", default=300)
 # Solo cambia en pruebas locales con un Google simulado; en producción no se toca.
 GOOGLE_PLACES_BASE = env("GOOGLE_PLACES_BASE", default="https://places.googleapis.com/v1")
+
+# «Continuar con Google» (opcional; ver docs/acceso-con-google.md). ID de cliente web de Google Cloud: es público
+# (el secreto del cliente no se usa en ninguna parte). Vacío = sin botón y sus endpoints responden 404.
+GOOGLE_OAUTH_CLIENT_ID = env("GOOGLE_OAUTH_CLIENT_ID", default="").strip()
 
 # Correo (recuperar contraseña). En desarrollo se imprime en consola.
 EMAIL_HOST = env("EMAIL_HOST", default="")

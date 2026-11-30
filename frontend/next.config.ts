@@ -43,6 +43,19 @@ const cspWithTurnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
   ? allowOrigin(csp, ["script-src", "frame-src"], "https://challenges.cloudflare.com")
   : csp;
 
+// «Continuar con Google» (opcional, ver docs/acceso-con-google.md): Google Identity Services trae su script, su hoja
+// de estilos y el botón (iframe) desde accounts.google.com/gsi, como indica su guía de CSP. Solo si existe
+// NEXT_PUBLIC_GOOGLE_CLIENT_ID al compilar; sin la variable la CSP no cambia.
+const GOOGLE_SIGN_IN_CSP: [string, string][] = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
+  ? [
+      ["script-src", "https://accounts.google.com/gsi/client"],
+      ["style-src", "https://accounts.google.com/gsi/style"],
+      ["frame-src", "https://accounts.google.com/gsi/"],
+      ["connect-src", "https://accounts.google.com/gsi/"],
+    ]
+  : [];
+const withGoogleSignIn = (policy: string) => GOOGLE_SIGN_IN_CSP.reduce((p, [directive, source]) => allowOrigin(p, [directive], source), policy);
+
 // Google Analytics 4 (opcional, ver docs/analitica.md): sus dominios entran a la CSP solo si NEXT_PUBLIC_GA_ID
 // existe al compilar. Se agregan a las directivas de arriba sin reescribirlas.
 const GA_CSP: Record<string, string> = process.env.NEXT_PUBLIC_GA_ID
@@ -82,7 +95,7 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" },
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
-  ...(isProd ? [{ key: "Content-Security-Policy", value: withStorageImages(withGa(cspWithTurnstile)) }] : []),
+  ...(isProd ? [{ key: "Content-Security-Policy", value: withStorageImages(withGa(withGoogleSignIn(cspWithTurnstile))) }] : []),
 ];
 
 const nextConfig: NextConfig = {

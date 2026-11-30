@@ -14,6 +14,27 @@ from .verification import crear_token
 
 logger = logging.getLogger(__name__)
 
+SMTP_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+# No entrega nada a nadie: con este backend ningún enlace llegaría.
+DUMMY_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
+
+
+def correo_configurado() -> bool:
+    """¿Hay cómo hacer llegar un correo? SMTP necesita EMAIL_HOST; la consola (desarrollo) y la memoria (tests) cuentan."""
+    backend = settings.EMAIL_BACKEND
+    if backend == SMTP_BACKEND:
+        return bool(str(settings.EMAIL_HOST or "").strip())
+    return backend != DUMMY_BACKEND
+
+
+def registro_con_correo_disponible() -> bool:
+    """¿Se puede crear una cuenta con correo y contraseña?
+
+    Con ACCOUNT_EMAIL_VERIFICATION la cuenta solo sirve después de abrir el enlace del correo: sin correo
+    configurado nadie podría terminar el registro, así que no se ofrece (la compra como invitada sigue igual).
+    """
+    return not settings.ACCOUNT_EMAIL_VERIFICATION or correo_configurado()
+
 
 def duracion(segundos) -> str:
     """Texto para el correo: 3600 → «1 hora», 172800 → «48 horas», 5400 → «1 hora y 30 minutos»."""

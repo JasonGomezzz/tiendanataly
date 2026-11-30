@@ -1,5 +1,7 @@
 version: 2
 updates:
+  # Backend con pip-compile: Dependabot sube la versión en requirements*.in solo si el rango no la admite y
+  # vuelve a compilar requirements.txt y requirements-dev.txt (versiones exactas y hashes) en el mismo PR.
   - package-ecosystem: pip
     directory: /backend
     schedule:

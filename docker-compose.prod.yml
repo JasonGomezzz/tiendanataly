@@ -1,8 +1,13 @@
 name: tiendanataly-prod
 
-# Producción en un VPS: docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# Producción en un VPS (docs/despliegue.md), de dos formas:
+#   - con las imágenes que publica la CI en GHCR (recomendado): scripts/deploy.sh <sha-del-commit>
+#   - compilando en el servidor: IMAGE_TAG=local docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 x-backend: &backend
-  build: ./backend
+  image: ${IMAGE_REGISTRY:-ghcr.io/jasongomezzz}/tiendanataly-backend:${IMAGE_TAG:-latest}
+  build:
+    context: ./backend
+    target: prod
   env_file: .env.prod
   environment:
     DJANGO_SETTINGS_MODULE: config.settings.prod
@@ -10,6 +15,9 @@ x-backend: &backend
     SERVE_MEDIA: "true"
     SEED_DIR: /seed
   restart: unless-stopped
+  # La imagen corre como "app" (UID 10001): sin capacidades de root ni forma de ganarlas.
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
   volumes:
     - media:/app/media
     # Comprobantes de pago en disco (MEDIA_STORAGE=local): carpeta privada que Caddy no monta.
@@ -56,7 +64,7 @@ services:
              python manage.py setup_roles &&
              python manage.py load_ubigeo &&
              python manage.py collectstatic --noinput &&
-             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60 --access-logfile -"
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60 --access-logfile - --worker-tmp-dir /dev/shm"
     healthcheck:
       # El header evita la redirección a HTTPS que Django haría a una petición interna sin proxy.
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen(u.Request('http://localhost:8000/health/', headers={'X-Forwarded-Proto': 'https'}))"]
@@ -67,14 +75,26 @@ services:
   worker:
     <<: *backend
     command: celery -A config worker -l info --concurrency 2
+    # La imagen trae el chequeo HTTP del backend; el worker responde, en cambio, al ping de Celery (por Redis).
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping --destination celery@$$HOSTNAME --timeout 10 > /dev/null"]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 30s
 
   # UNA sola instancia de beat. Con dos, cada tarea programada se ejecuta dos veces.
   # Si alguna vez escalas el worker (--scale worker=N), deja beat en 1.
   beat:
     <<: *backend
     command: celery -A config beat -l info --schedule /tmp/celerybeat-schedule
+    # beat no atiende HTTP ni pings: sin chequeo. Si el proceso muere, restart: unless-stopped lo levanta.
+    healthcheck:
+      disable: true
 
   frontend:
+    image: ${IMAGE_REGISTRY:-ghcr.io/jasongomezzz}/tiendanataly-frontend:${IMAGE_TAG:-latest}
+    # Solo se usa al compilar en el servidor: la imagen de GHCR trae las NEXT_PUBLIC_* de las variables de GitHub.
     build:
       context: ./frontend
       dockerfile: Dockerfile.prod
@@ -85,13 +105,19 @@ services:
         # Antispam (opcional): llave pública de Cloudflare Turnstile; vacía, los formularios no la piden.
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
         NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
+        # «Continuar con Google» (opcional): mismo ID de cliente que GOOGLE_OAUTH_CLIENT_ID del backend.
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
         # Supabase Storage (opcional): dominios permitidos para fotos y comprobantes firmados.
         MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-}
         MEDIA_S3_ENDPOINT_URL: ${MEDIA_S3_ENDPOINT_URL:-}
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
     environment:
       API_INTERNAL_URL: http://backend:8000
       REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+      # IP real de la visitante en las peticiones del SSR a Django; el backend lo lee de .env.prod (docs/despliegue.md).
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:-}
       # production | staging (staging: robots.txt con "Disallow: /").
       SITE_ENV: ${SITE_ENV:-production}
     depends_on:
@@ -152,8 +178,10 @@ services:
     volumes:
       - ./scripts:/scripts:ro
       - backups:/backups
-      - media:/media:ro
-      - private_media:/media-privado:ro
+      # nocopy: la imagen (Alpine) trae /media/cdrom, /floppy y /usb. Sin esto Docker los copia al volumen de fotos
+      # recién creado y lo deja de root, y el backend (usuario app) ya no puede guardar fotos.
+      - media:/media:ro,nocopy
+      - private_media:/media-privado:ro,nocopy
     depends_on:
       db:
         condition: service_healthy

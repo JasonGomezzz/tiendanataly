@@ -35,6 +35,7 @@ export default async function Privacy() {
           <li>Nombre, teléfono y, opcionalmente, correo electrónico.</li>
           <li>Dirección de entrega (solo si tu pedido se envía).</li>
           <li>Comprobantes de pago que tú subes (capturas de Yape o Plin, o constancias de transferencia).</li>
+          <li>Si entras con Google: el nombre y el correo de tu cuenta de Google (ver «Servicios de terceros»).</li>
         </ul>
         <p>No recogemos más datos de los necesarios. No aceptamos pagos con tarjeta, así que nunca te pedimos ni recibimos datos de tu tarjeta.</p>
       </section>
@@ -50,6 +51,7 @@ export default async function Privacy() {
       <section>
         <h2>Servicios de terceros</h2>
         <p>El mapa del punto de recojo y las sugerencias de dirección las ofrece Google. Si usas las sugerencias, lo que escribes en el campo de dirección se envía a Google para completarlo; si prefieres no hacerlo, puedes escribir tu dirección completa a mano sin elegir ninguna sugerencia. No compartimos tus datos con Google para publicidad.</p>
+        <p><strong>Continuar con Google</strong> (si la tienda lo ofrece y tú lo eliges): Google nos envía tu nombre, tu correo, si Google ya lo confirmó y un código que identifica tu cuenta de Google. Los usamos solo para crear tu cuenta o dejarte entrar a ella, y para reconocerte la próxima vez. No recibimos tu contraseña de Google, tus contactos ni nada más de tu cuenta, y no le enviamos a Google datos de tus pedidos. Si es tu primera vez, antes de crear la cuenta te pedimos aceptar esta política y los términos. El botón de Google se carga desde los servidores de Google solo en «Mi cuenta»: al mostrarlo, Google recibe tu dirección IP y datos técnicos de tu navegador, y usa sus propias cookies para tu sesión de Google. Si eliminas tu cuenta, también borramos ese código de Google.</p>
       </section>
       <section id="cookies" className="scroll-mt-6">
         <h2>Cookies y analítica</h2>

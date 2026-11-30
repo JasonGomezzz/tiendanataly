@@ -4,10 +4,10 @@ from django.views.decorators.csrf import csrf_protect
 from rest_framework import serializers
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
 
 from .models import StoreSettings
+from .throttling import AnonThrottle, ScopedThrottle, UserThrottle
 
 
 class CsrfProtectedMixin:
@@ -20,7 +20,7 @@ class CsrfProtectedMixin:
 
 
 class ScopedThrottleMixin:
-    throttle_classes = [AnonRateThrottle, UserRateThrottle, ScopedRateThrottle]
+    throttle_classes = [AnonThrottle, UserThrottle, ScopedThrottle]
 
 
 class PublicStoreSettingsSerializer(serializers.ModelSerializer):
@@ -30,6 +30,18 @@ class PublicStoreSettingsSerializer(serializers.ModelSerializer):
     mapa_embed_key = serializers.SerializerMethodField()
     direcciones_google = serializers.SerializerMethodField()
     retencion = serializers.SerializerMethodField()
+    registro_con_correo = serializers.SerializerMethodField()
+    acceso_google = serializers.SerializerMethodField()
+
+    def get_acceso_google(self, obj):
+        # «Continuar con Google»: la tienda muestra el botón solo si esto es true y además tiene su client id.
+        return bool(settings.GOOGLE_OAUTH_CLIENT_ID)
+
+    def get_registro_con_correo(self, obj):
+        # false con la verificación de correo activa y sin correo configurado: la tienda oculta el formulario de registro.
+        from apps.accounts.emails import registro_con_correo_disponible
+
+        return registro_con_correo_disponible()
 
     def get_retencion(self, obj):
         # Plazos de conservación (días) para la página de privacidad: así nunca dice otra cosa que la limpieza.
@@ -63,6 +75,7 @@ class PublicStoreSettingsSerializer(serializers.ModelSerializer):
             "nombre_tienda", "whatsapp", "aviso_legal", "costo_envio_default", "pct_adelanto",
             "minutos_reserva", "yape_numero", "yape_titular", "plin_numero", "plin_titular", "payments_provider", "culqi_public_key", "cuentas",
             "punto_recojo_nombre", "punto_recojo_direccion", "mapa_embed_key", "direcciones_google", "retencion",
+            "registro_con_correo", "acceso_google",
         )
 
 
