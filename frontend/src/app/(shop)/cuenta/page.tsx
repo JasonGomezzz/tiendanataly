@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Honeypot, useAntispam } from "@/components/Antispam";
 import { useCart } from "@/components/CartProvider";
+import { GOOGLE_CLIENT_ID, GoogleSignIn } from "@/components/GoogleSignIn";
 import { btnOutline, btnPrimary, inputClass, labelClass } from "@/components/ui";
 import { api, ApiError, messageFrom, resetCsrf, sessionInfo } from "@/lib/client";
 import { STATE_LABEL, money } from "@/lib/format";
@@ -14,6 +15,8 @@ type Me = { nombre: string; telefono: string; email: string };
 type Pending = { email: string; message: string };
 type RegisterResult = { verificacion_pendiente?: boolean; email?: string; detail?: string };
 type Consents = { privacy: boolean; terms: boolean; marketing: boolean };
+/** Cuenta nueva con Google: falta que acepte las casillas. El token queda solo en memoria, para reenviarlo una vez. */
+type GooglePending = { credential: string; email: string; nombre: string };
 
 const SIN_CUENTA = "No necesitas una cuenta para comprar: al terminar tu pedido te damos un enlace para seguirlo.";
 
@@ -24,7 +27,7 @@ function friendly(err: unknown, fallback: string): string {
   return messageFrom(err.data) || fallback;
 }
 
-/** Casillas de privacidad y términos (obligatorias) y novedades (opcional): las usa el registro. */
+/** Casillas de privacidad y términos (obligatorias) y novedades (opcional): las usan el registro y Google. */
 function ConsentBoxes({ value, onChange }: { value: Consents; onChange: (v: Consents) => void }) {
   return (
     <div className="space-y-2 text-sm">
@@ -86,9 +89,13 @@ export default function AccountPage() {
   const [store, setStore] = useState<StoreInfo | null>(null);
   // Django respondió que el registro con correo no está disponible (aunque la página aún no lo supiera): su mensaje.
   const [registroCerrado, setRegistroCerrado] = useState<string | null>(null);
+  const [googlePending, setGooglePending] = useState<GooglePending | null>(null);
+  const [googleError, setGoogleError] = useState<string | null>(null);
+  const [gc, setGc] = useState<Consents>({ privacy: false, terms: false, marketing: false });
   const antispam = useAntispam();
   // Sin correo configurado Django no ofrece el registro con contraseña; mientras no se sepa, se ofrece como siempre.
   const registroDisponible = !registroCerrado && store?.registro_con_correo !== false;
+  const googleActivo = GOOGLE_CLIENT_ID !== "" && store?.acceso_google === true;
   const modo = registroDisponible ? mode : "login";
 
   const load = useCallback(async () => {
@@ -116,11 +123,35 @@ export default function AccountPage() {
     await load();
   }
 
+  /** Manda el ID token de Google a Django, que lo verifica. Si la cuenta es nueva, primero se piden las casillas. */
+  async function continueWithGoogle(credential: string, consents?: Consents) {
+    setBusy(true);
+    setError(null);
+    setGoogleError(null);
+    setPending(null);
+    try {
+      const extra = consents ? { acepta_privacidad: consents.privacy, acepta_terminos: consents.terms, acepta_marketing: consents.marketing } : {};
+      await api("/auth/google/", { json: { credential, ...extra } });
+      setGooglePending(null);
+      await afterLogin();
+    } catch (err) {
+      if (!consents && err instanceof ApiError && err.data.requiere_consentimiento) {
+        setGooglePending({ credential, email: String(err.data.email ?? ""), nombre: String(err.data.nombre ?? "") });
+        return;
+      }
+      setGooglePending(null);
+      setGoogleError(friendly(err, "No pudimos ingresar con tu cuenta de Google. Inténtalo de nuevo."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const spam = antispam.fields(e.currentTarget);
     setBusy(true);
     setError(null);
+    setGoogleError(null);
     setPending(null);
     try {
       if (modo === "login") {
@@ -142,7 +173,7 @@ export default function AccountPage() {
         return;
       }
       if (err instanceof ApiError && err.data.registro_no_disponible) {
-        // No se creó nada: se ofrece comprar sin cuenta.
+        // No se creó nada: se ofrece comprar sin cuenta (y Google, si está activo).
         setRegistroCerrado(messageFrom(err.data) || SIN_CUENTA);
         setMode("login");
         setF((s) => ({ ...s, password: "" }));
@@ -207,13 +238,49 @@ export default function AccountPage() {
     );
   }
 
+  if (googlePending) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-12">
+        <h1 className="font-serif text-4xl sm:text-5xl">Crea tu cuenta</h1>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void continueWithGoogle(googlePending.credential, gc);
+          }}
+          className="mt-8 space-y-4"
+        >
+          <p className="text-sm">
+            Usaremos {googlePending.nombre ? <>el nombre <span className="font-medium text-ink">{googlePending.nombre}</span> y </> : null}el correo{" "}
+            <span className="break-words font-medium text-ink">{googlePending.email}</span> de tu cuenta de Google. Tu celular te lo pedimos al comprar.
+          </p>
+          <ConsentBoxes value={gc} onChange={setGc} />
+          {googleError && <p role="alert" className="text-sm text-rose-text">{googleError}</p>}
+          <button disabled={busy} className={btnPrimary}>{busy ? "Un momento…" : "Crear mi cuenta"}</button>
+        </form>
+        <button onClick={() => { setGooglePending(null); setGoogleError(null); }} className="mt-6 w-full text-center text-xs uppercase tracking-[0.18em] text-umber underline underline-offset-4">
+          Cancelar
+        </button>
+      </div>
+    );
+  }
+
   const set = (k: "email" | "password" | "nombre" | "telefono") => (e: React.ChangeEvent<HTMLInputElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
       <h1 className="font-serif text-4xl sm:text-5xl">{modo === "login" ? "Ingresar" : "Crear cuenta"}</h1>
       {pending && <VerifyNotice key={pending.email} pending={pending} canResend={registroDisponible} />}
-      <form onSubmit={submit} className="mt-8 space-y-4">
+      {googleActivo && (
+        <div className="mt-8">
+          <GoogleSignIn onCredential={(credential) => void continueWithGoogle(credential)} />
+          {googleError && <p role="alert" className="mt-3 text-center text-sm text-rose-text">{googleError}</p>}
+          <p className="mt-2 text-center text-xs text-umber">Si es tu primera vez, creamos tu cuenta con tu nombre y tu correo de Google.</p>
+          <div className="mt-6 flex items-center gap-3 text-[11px] uppercase tracking-[0.16em] text-umber">
+            <span className="h-px flex-1 bg-stone/50" />o con tu correo<span className="h-px flex-1 bg-stone/50" />
+          </div>
+        </div>
+      )}
+      <form onSubmit={submit} className={`${googleActivo ? "mt-6" : "mt-8"} space-y-4`}>
         {modo === "register" && (
           <>
             <div><label htmlFor="n" className={labelClass}>Nombre y apellido</label><input id="n" required autoComplete="name" value={f.nombre} onChange={set("nombre")} className={inputClass} /></div>
@@ -231,7 +298,7 @@ export default function AccountPage() {
       {modo === "login" && <Link href="/restablecer" className="mt-4 block text-center text-xs uppercase tracking-[0.18em] text-umber underline underline-offset-4">¿Olvidaste tu contraseña?</Link>}
       {registroDisponible ? (
         <>
-          <button onClick={() => { setMode(modo === "login" ? "register" : "login"); setError(null); setPending(null); }} className="mt-6 w-full text-center text-xs uppercase tracking-[0.18em] text-umber underline underline-offset-4">
+          <button onClick={() => { setMode(modo === "login" ? "register" : "login"); setError(null); setGoogleError(null); setPending(null); }} className="mt-6 w-full text-center text-xs uppercase tracking-[0.18em] text-umber underline underline-offset-4">
             {modo === "login" ? "¿Primera vez? Crear cuenta" : "Ya tengo cuenta"}
           </button>
           <p className="mt-6 text-center text-xs text-umber">También puedes comprar sin cuenta: te damos un enlace para seguir tu pedido.</p>
@@ -239,7 +306,7 @@ export default function AccountPage() {
       ) : (
         <div role="status" className="mt-8 border border-stone/50 bg-blush p-4 text-sm">
           <p className="font-medium text-ink">¿Primera vez?</p>
-          <p className="mt-1">{registroCerrado ?? SIN_CUENTA}</p>
+          <p className="mt-1">{googleActivo ? "Crea tu cuenta con el botón de Google, o compra sin cuenta: al terminar tu pedido te damos un enlace para seguirlo." : (registroCerrado ?? SIN_CUENTA)}</p>
           <Link href="/tienda" className={`${btnOutline} mt-4`}>Ir a la tienda</Link>
         </div>
       )}

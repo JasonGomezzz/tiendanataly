@@ -63,6 +63,8 @@ export type StoreInfo = {
   retencion?: Retencion;
   /** false si Django no puede mandar el correo de confirmación: /cuenta no ofrece el registro con contraseña. */
   registro_con_correo?: boolean;
+  /** «Continuar con Google» activo en Django (GOOGLE_OAUTH_CLIENT_ID). El botón además necesita NEXT_PUBLIC_GOOGLE_CLIENT_ID. */
+  acceso_google?: boolean;
 };
 
 /** Días que se guarda cada dato antes de la limpieza diaria (RETENCION_* del backend). */
