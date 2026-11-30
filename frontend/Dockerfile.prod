@@ -1,14 +1,18 @@
+# syntax=docker/dockerfile:1
+# Tienda (Next.js standalone) para producción: docker-compose.prod.yml y la CI que publica en GHCR.
+# Las NEXT_PUBLIC_* y las de Supabase Storage se fijan AL COMPILAR (bundle y CSP): cambiarlas exige otra imagen.
+# Todas tienen valor vacío por defecto para que el build no falle sin ellas (ver docs/despliegue.md).
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ARG NEXT_PUBLIC_SITE_URL
-ARG NEXT_PUBLIC_STORE_NAME
+ARG NEXT_PUBLIC_SITE_URL=
+ARG NEXT_PUBLIC_STORE_NAME=
 # Antispam opcional (Cloudflare Turnstile): sin llave, los formularios no muestran el widget ni lo exige la CSP.
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 # Google Analytics 4 (opcional): vacío = no se carga nada y la CSP no lo permite.
@@ -31,6 +35,9 @@ ARG NEXT_PUBLIC_CARD_PAYMENTS=false
 ENV NEXT_PUBLIC_CARD_PAYMENTS=$NEXT_PUBLIC_CARD_PAYMENTS
 RUN npm run build
 
+# Imagen final: solo la salida standalone (server.js y los node_modules que usa), los estáticos y public/.
+# Sin código fuente, sin devDependencies y sin caché de npm. Corre como "node" (UID 1000), nunca como root.
+# Los archivos son de "node" porque Next escribe en .next la caché de imágenes y las páginas regeneradas (ISR).
 FROM node:22-alpine AS run
 WORKDIR /app
 ENV NODE_ENV=production \
@@ -42,4 +49,7 @@ COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
 USER node
 EXPOSE 3000
+# Mismo chequeo que docker-compose.prod.yml.
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=6 \
+    CMD ["node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
 CMD ["node", "server.js"]
