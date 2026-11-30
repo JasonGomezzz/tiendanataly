@@ -1,0 +1,155 @@
+#!/usr/bin/env node
+// Verifica que la IP real de la visitante y el secreto interno (INTERNAL_API_SECRET) solo los agrega el servidor de
+// Next, solo en las peticiones sin caché, y que nunca llegan al navegador. Ver src/lib/api.ts y docs/despliegue.md.
+//
+//   cd frontend && node scripts/verificar-ip-ssr.mjs
+//
+// Compila la tienda (next build) contra un Django simulado que anota las cabeceras que recibe, levanta el servidor
+// standalone (como en producción) y revisa lo que llega. No usa la base ni el backend real. Puertos: 8120 (Django
+// simulado) y 3120 (Next); se cambian con FAKE_API_PORT y NEXT_PORT. Deja .next compilado contra el simulado:
+// vuelve a correr `npm run build` antes de usarlo para otra cosa.
+import { spawn } from "node:child_process";
+import { randomBytes, randomUUID } from "node:crypto";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const FAKE_PORT = Number(process.env.FAKE_API_PORT ?? 8120);
+const NEXT_PORT = Number(process.env.NEXT_PORT ?? 3120);
+const SECRET = `ssr-${randomBytes(24).toString("hex")}`;
+const API = `http://127.0.0.1:${FAKE_PORT}`;
+const SITE = `http://127.0.0.1:${NEXT_PORT}`;
+
+const received = []; // { phase, url, headers }
+let phase = "build";
+const failures = [];
+const check = (ok, message) => {
+  console.log(`${ok ? "OK   " : "FALLA"} ${message}`);
+  if (!ok) failures.push(message);
+};
+
+// --- Django simulado: responde lo mínimo para que las páginas se muestren y anota cada petición. -------------
+const fake = http.createServer((req, res) => {
+  received.push({ phase, url: req.url, headers: req.headers });
+  const pathname = new URL(req.url, API).pathname;
+  const json = (status, body) => {
+    res.writeHead(status, { "Content-Type": "application/json" });
+    res.end(JSON.stringify(body));
+  };
+  if (pathname === "/api/v1/products/") return json(200, { count: 0, next: null, previous: null, results: [] });
+  if (["/api/v1/categories/", "/api/v1/brands/", "/api/v1/shipping/zones/"].includes(pathname)) return json(200, []);
+  return json(404, { detail: "No encontrado." });
+});
+
+function run(cmd, args, env, opts = {}) {
+  return spawn(cmd, args, { cwd: ROOT, env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", ...env }, ...opts });
+}
+
+function waitExit(child) {
+  return new Promise((resolve) => child.on("exit", (code) => resolve(code)));
+}
+
+async function waitForServer(url, ms = 30000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    try {
+      const r = await fetch(url);
+      if (r.status < 500) return;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  throw new Error(`El servidor de Next no respondió en ${url}`);
+}
+
+function filesUnder(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const full = path.join(dir, name);
+    return statSync(full).isDirectory() ? filesUnder(full) : [full];
+  });
+}
+
+const contains = (dir, needle) =>
+  filesUnder(dir).filter((f) => readFileSync(f, "latin1").toLowerCase().includes(needle.toLowerCase()));
+
+const visit = (pathname, headers = {}) => fetch(`${SITE}${pathname}`, { headers, redirect: "manual" });
+const requestsTo = (prefix, from = "run") => received.filter((r) => r.phase === from && r.url.startsWith(prefix));
+
+let server;
+try {
+  await new Promise((resolve) => fake.listen(FAKE_PORT, "127.0.0.1", resolve));
+
+  // 1. Compilar con el secreto en el entorno (como en desarrollo, donde el contenedor lee todo el .env).
+  console.log(`Compilando la tienda contra el Django simulado (${API})…`);
+  const build = run("node", ["node_modules/next/dist/bin/next", "build"], { API_INTERNAL_URL: API, INTERNAL_API_SECRET: SECRET }, { stdio: ["ignore", "pipe", "pipe"] });
+  let buildLog = "";
+  build.stdout.on("data", (d) => (buildLog += d));
+  build.stderr.on("data", (d) => (buildLog += d));
+  if ((await waitExit(build)) !== 0) {
+    console.error(buildLog);
+    throw new Error("next build falló");
+  }
+
+  const staticDir = path.join(ROOT, ".next", "static");
+  check(contains(staticDir, SECRET).length === 0, "el secreto no aparece en el JavaScript del navegador (.next/static)");
+  for (const needle of ["x-internal-api-secret", "x-visitor-ip", "INTERNAL_API_SECRET"]) {
+    check(contains(staticDir, needle).length === 0, `«${needle}» no aparece en el JavaScript del navegador`);
+  }
+  check(contains(path.join(ROOT, ".next", "server"), "x-visitor-ip").length > 0, "la cabecera sí está en el código del servidor (la búsqueda anterior no es vacía)");
+  check(received.filter((r) => r.phase === "build").every((r) => !r.headers["x-visitor-ip"]), "al compilar no se manda IP de visitante (no hay visita)");
+
+  // 2. Servidor standalone, como en la imagen de producción.
+  phase = "run";
+  server = run("node", ["server.js"], { PORT: String(NEXT_PORT), HOSTNAME: "127.0.0.1", NODE_ENV: "production", API_INTERNAL_URL: API, INTERNAL_API_SECRET: SECRET }, {
+    cwd: path.join(ROOT, ".next", "standalone"),
+    stdio: "ignore",
+  });
+  await waitForServer(`${SITE}/robots.txt`);
+
+  // Seguimiento de pedido: sin caché y por visitante → secreto + IP (la última de X-Forwarded-For, la que puso Caddy).
+  const token = randomUUID();
+  await visit(`/pedido/${token}`, { "X-Forwarded-For": "198.51.100.23" });
+  const track = requestsTo(`/api/v1/orders/track/${token}/`);
+  check(track.length === 1, "la página del pedido consulta a Django en cada visita");
+  check(track[0]?.headers["x-internal-api-secret"] === SECRET, "esa consulta lleva el secreto interno");
+  check(track[0]?.headers["x-visitor-ip"] === "198.51.100.23", "y la IP real de la visitante");
+
+  const token2 = randomUUID();
+  await visit(`/pedido/${token2}`, { "X-Forwarded-For": "1.2.3.4, 198.51.100.24" });
+  check(requestsTo(`/api/v1/orders/track/${token2}/`)[0]?.headers["x-visitor-ip"] === "198.51.100.24", "con varias IP se usa la última (lo de la izquierda lo puede inventar el cliente)");
+
+  // Catálogo: caché de datos compartida → solo el secreto, una sola entrada para todas las visitantes.
+  const q = `zz${randomBytes(4).toString("hex")}`;
+  const first = await visit(`/tienda?q=${q}`, { "X-Forwarded-For": "203.0.113.1" });
+  await visit(`/tienda?q=${q}`, { "X-Forwarded-For": "203.0.113.2" });
+  const search = requestsTo(`/api/v1/products/?search=${q}`);
+  check(first.status === 200, "la tienda responde");
+  check(search.length === 1, "dos visitantes con distinta IP comparten la misma entrada del caché (una sola consulta a Django)");
+  check(search[0]?.headers["x-internal-api-secret"] === SECRET && !search[0]?.headers["x-visitor-ip"], "la consulta con caché lleva el secreto pero no la IP");
+
+  // Lo que manda el navegador por el rewrite /api/v1 (desarrollo) pasa tal cual: Next nunca le agrega el secreto real.
+  await visit("/api/v1/categories/", { "X-Internal-Api-Secret": "inventado", "X-Visitor-Ip": "6.6.6.6" });
+  await visit("/api/v1/brands/");
+  const rewritten = requestsTo("/api/v1/categories/").concat(requestsTo("/api/v1/brands/")).filter((r) => r.headers["x-forwarded-proto"] !== "https");
+  check(rewritten.length === 2, "el navegador llega a Django por el rewrite /api/v1");
+  check(rewritten.every((r) => r.headers["x-internal-api-secret"] !== SECRET), "el rewrite nunca agrega el secreto real (Django ignora el inventado; Caddy además lo borra)");
+
+  check(received.filter((r) => r.headers["x-visitor-ip"] && !r.url.startsWith("/api/v1/orders/track/") && r.headers["x-internal-api-secret"] === SECRET).length === 0, "ninguna otra consulta del servidor lleva la IP de la visitante");
+
+  const html = await (await visit("/")).text();
+  check(!html.includes(SECRET), "el secreto no aparece en el HTML");
+} catch (error) {
+  failures.push(String(error));
+  console.error(error);
+} finally {
+  server?.kill();
+  fake.close();
+}
+
+if (failures.length) {
+  console.error(`\n${failures.length} comprobación(es) fallaron.`);
+  process.exit(1);
+}
+console.log("\nTodo bien: la IP y el secreto solo viajan del servidor de Next a Django.");
+process.exit(0);
