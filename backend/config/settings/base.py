@@ -111,6 +111,10 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Permisos explícitos de lo que se sube: sin depender del umask del contenedor (en algunos hosts es 0000 y
+# quedarían carpetas 777). Archivos 644 y carpetas 755: el usuario de la app escribe, los demás solo leen.
+FILE_UPLOAD_PERMISSIONS = 0o644
+FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o755
 # Comprobantes de pago en disco local: carpeta que ni Caddy ni Django publican (ver apps/core/storage.py).
 PRIVATE_MEDIA_ROOT = Path(env("PRIVATE_MEDIA_ROOT", default=str(BASE_DIR / "private_media")))
 # Vida de la URL firmada de un comprobante cuando están en un bucket privado (Supabase Storage).
