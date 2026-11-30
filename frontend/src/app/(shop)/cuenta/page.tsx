@@ -295,7 +295,7 @@ export default function AccountPage() {
         {error && <p role="alert" className="text-sm text-rose-text">{error}</p>}
         <button disabled={busy || (modo === "register" && !antispam.ready)} className={btnPrimary}>{busy ? "Un momento…" : modo === "login" ? "Ingresar" : "Crear cuenta"}</button>
       </form>
-      {modo === "login" && <Link href="/restablecer" className="mt-4 block text-center text-xs uppercase tracking-[0.18em] text-umber underline underline-offset-4">¿Olvidaste tu contraseña?</Link>}
+      {modo === "login" && store?.registro_con_correo !== false && <Link href="/restablecer" className="mt-4 block text-center text-xs uppercase tracking-[0.18em] text-umber underline underline-offset-4">¿Olvidaste tu contraseña?</Link>}
       {registroDisponible ? (
         <>
           <button onClick={() => { setMode(modo === "login" ? "register" : "login"); setError(null); setGoogleError(null); setPending(null); }} className="mt-6 w-full text-center text-xs uppercase tracking-[0.18em] text-umber underline underline-offset-4">
