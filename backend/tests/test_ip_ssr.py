@@ -4,6 +4,7 @@ Next llama a Django directo (sin Caddy): todas sus peticiones llegan con la IP d
 INTERNAL_API_SECRET manda la IP de la visitante en X-Visitor-Ip; sin el secreto correcto, esa cabecera no vale nada.
 """
 
+import secrets
 import uuid
 
 import pytest
@@ -17,7 +18,8 @@ from tests.factories import PASSWORD
 
 pytestmark = pytest.mark.django_db
 
-SECRETO = "secreto-interno-de-prueba-0123456789abcdef"
+# Se genera al correr los tests: un secreto escrito en el código lo marca gitleaks (y no debe parecer real).
+SECRETO = secrets.token_urlsafe(32)
 CONTENEDOR_NEXT = "172.18.0.5"
 
 
