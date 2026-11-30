@@ -91,6 +91,11 @@ try {
     throw new Error("next build falló");
   }
 
+  // Ninguna página estática o ISR pasa a dinámica por leer la visita.
+  const routes = Object.fromEntries([...buildLog.matchAll(/^[┌├└]\s+(\S)\s+(\/\S*)/gm)].map((m) => [m[2], m[1]]));
+  const expected = { "/": "○", "/privacidad": "○", "/sitemap.xml": "○", "/producto/[slug]": "●", "/tienda": "ƒ", "/tienda/[publico]": "ƒ", "/pedido/[token]": "ƒ" };
+  for (const [route, kind] of Object.entries(expected)) check(routes[route] === kind, `al compilar, ${route} queda como ${kind} (antes de este cambio también)`);
+
   const staticDir = path.join(ROOT, ".next", "static");
   check(contains(staticDir, SECRET).length === 0, "el secreto no aparece en el JavaScript del navegador (.next/static)");
   for (const needle of ["x-internal-api-secret", "x-visitor-ip", "INTERNAL_API_SECRET"]) {
@@ -119,14 +124,28 @@ try {
   await visit(`/pedido/${token2}`, { "X-Forwarded-For": "1.2.3.4, 198.51.100.24" });
   check(requestsTo(`/api/v1/orders/track/${token2}/`)[0]?.headers["x-visitor-ip"] === "198.51.100.24", "con varias IP se usa la última (lo de la izquierda lo puede inventar el cliente)");
 
-  // Catálogo: caché de datos compartida → solo el secreto, una sola entrada para todas las visitantes.
+  // Catálogo base (sin búsqueda ni filtros): caché compartida → solo el secreto, una entrada para todas las visitantes.
+  for (const [page, api] of [["/tienda", "/api/v1/products/"], ["/tienda/mujer", "/api/v1/products/?publico=mujer"]]) {
+    const first = await visit(page, { "X-Forwarded-For": "203.0.113.1" });
+    await visit(page, { "X-Forwarded-For": "203.0.113.2" });
+    const base = received.filter((r) => r.phase === "run" && r.url === api);
+    check(first.status === 200, `${page} responde`);
+    check(base.length === 1, `${page}: dos visitantes con distinta IP comparten la misma entrada del caché (una sola consulta a Django)`);
+    check(base.every((r) => r.headers["x-internal-api-secret"] === SECRET && !r.headers["x-visitor-ip"]), `${page}: la consulta con caché lleva el secreto pero no la IP`);
+  }
+
+  // Búsqueda y filtros de la visitante: sin caché y con su IP, para que cada una gaste su propio cupo en Django.
   const q = `zz${randomBytes(4).toString("hex")}`;
-  const first = await visit(`/tienda?q=${q}`, { "X-Forwarded-For": "203.0.113.1" });
+  await visit(`/tienda?q=${q}`, { "X-Forwarded-For": "203.0.113.1" });
   await visit(`/tienda?q=${q}`, { "X-Forwarded-For": "203.0.113.2" });
   const search = requestsTo(`/api/v1/products/?search=${q}`);
-  check(first.status === 200, "la tienda responde");
-  check(search.length === 1, "dos visitantes con distinta IP comparten la misma entrada del caché (una sola consulta a Django)");
-  check(search[0]?.headers["x-internal-api-secret"] === SECRET && !search[0]?.headers["x-visitor-ip"], "la consulta con caché lleva el secreto pero no la IP");
+  check(search.length === 2, "la búsqueda no usa el caché: cada visita consulta a Django");
+  check(search.every((r) => r.headers["x-internal-api-secret"] === SECRET), "la búsqueda lleva el secreto");
+  check(search.map((r) => r.headers["x-visitor-ip"]).join(" ") === "203.0.113.1 203.0.113.2", "y la IP de cada visitante");
+  const marca = `m${randomBytes(4).toString("hex")}`;
+  await visit(`/tienda/hombre?marca=${marca}&ordering=precio_venta_pen`, { "X-Forwarded-For": "203.0.113.3" });
+  const filtered = received.filter((r) => r.phase === "run" && r.url.startsWith("/api/v1/products/?") && r.url.includes(`marca=${marca}`));
+  check(filtered.length === 1 && filtered[0].headers["x-visitor-ip"] === "203.0.113.3", "los filtros de una sección también van con la IP de la visitante");
 
   // Lo que manda el navegador por el rewrite /api/v1 (desarrollo) pasa tal cual: Next nunca le agrega el secreto real.
   await visit("/api/v1/categories/", { "X-Internal-Api-Secret": "inventado", "X-Visitor-Ip": "6.6.6.6" });
@@ -135,7 +154,8 @@ try {
   check(rewritten.length === 2, "el navegador llega a Django por el rewrite /api/v1");
   check(rewritten.every((r) => r.headers["x-internal-api-secret"] !== SECRET), "el rewrite nunca agrega el secreto real (Django ignora el inventado; Caddy además lo borra)");
 
-  check(received.filter((r) => r.headers["x-visitor-ip"] && !r.url.startsWith("/api/v1/orders/track/") && r.headers["x-internal-api-secret"] === SECRET).length === 0, "ninguna otra consulta del servidor lleva la IP de la visitante");
+  const perVisitor = (r) => r.url.startsWith("/api/v1/orders/track/") || r.url.includes(`search=${q}`) || r.url.includes(`marca=${marca}`);
+  check(received.filter((r) => r.headers["x-visitor-ip"] && r.headers["x-internal-api-secret"] === SECRET && !perVisitor(r)).length === 0, "ninguna otra consulta del servidor lleva la IP de la visitante");
 
   const html = await (await visit("/")).text();
   check(!html.includes(SECRET), "el secreto no aparece en el HTML");

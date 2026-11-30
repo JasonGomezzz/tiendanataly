@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { TrackViewItemList } from "@/components/AnalyticsEvents";
 import { ProductCard } from "@/components/ui";
-import { getBrands, getCategories, getProducts } from "@/lib/api";
-import { one, PUBLICOS, shopHeading, shopHref, type PublicoFiltro, type ShopParams, type SP } from "@/lib/catalog";
+import { getBrands, getCategories, getProducts, getProductsForVisitor } from "@/lib/api";
+import { one, PUBLICOS, SHOP_PARAMS, shopHeading, shopHref, type PublicoFiltro, type ShopParams, type SP } from "@/lib/catalog";
 import type { ProductCard as Card } from "@/lib/types";
 
 const PRICE_RANGES: [string, string, string][] = [
@@ -22,8 +22,13 @@ export async function Catalog({ publico, sp }: { publico?: PublicoFiltro; sp: SP
   };
   const { q, categoria, marca, ultimas, disponible, precio_min, precio_max, ordering } = current;
 
+  const query = { search: q, publico, categoria, marca, ultimas, disponible, precio_min, precio_max, ordering };
+  // Con búsqueda o filtros de la visitante: sin caché y con su IP, en su propio cupo (ver getProductsForVisitor).
+  // Sin ellos (/tienda, /tienda/mujer, /tienda/hombre): el listado base, con caché.
+  const byVisitor = SHOP_PARAMS.some((k) => current[k]);
+
   const [data, catalog, categories, brands] = await Promise.all([
-    getProducts({ search: q, publico, categoria, marca, ultimas, disponible, precio_min, precio_max, ordering }),
+    byVisitor ? getProductsForVisitor(query) : getProducts(query),
     getProducts({ page_size: "200" }),
     getCategories(),
     getBrands(),

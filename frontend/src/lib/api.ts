@@ -10,9 +10,9 @@ type Opts = { tags?: string[]; revalidate?: number | false; noStore?: boolean };
  *
  * Next llama a Django directo, sin pasar por Caddy: Django vería a todas las visitantes con la IP de este
  * contenedor (un solo cupo de peticiones y un solo bloqueo por intentos). Con INTERNAL_API_SECRET:
- * - Sin caché (por visitante, p. ej. el seguimiento de un pedido): la IP real de la visitante en X-Visitor-Ip.
- *   Sale de X-Forwarded-For, que pone Caddy; se usa la última, como en Django.
- * - Con caché de datos (catálogo, ajustes): solo el secreto. La respuesta se comparte entre todas las visitantes:
+ * - Sin caché (por visitante: el seguimiento de un pedido, la búsqueda y los filtros de /tienda): la IP real de la
+ *   visitante en X-Visitor-Ip. Sale de X-Forwarded-For, que pone Caddy; se usa la última, como en Django.
+ * - Con caché de datos (catálogo base, fichas de producto, ajustes): solo el secreto. La respuesta se comparte entre todas las visitantes:
  *   Next incluye las cabeceras en la llave del caché, así que la IP crearía una entrada por IP, y leerla volvería
  *   dinámicas las páginas estáticas. Django cuenta estas peticiones aparte, con su propio cupo (THROTTLE_SSR).
  * El secreto no lleva NEXT_PUBLIC_: nunca llega al navegador. Sin él, todo queda como antes.
@@ -47,10 +47,24 @@ export const getZones = () => get<Zone[]>("/shipping/zones/", { tags: ["store"] 
 export const getCategories = () => get<Category[]>("/categories/", { tags: ["catalog"] });
 export const getBrands = () => get<Brand[]>("/brands/", { tags: ["catalog"] });
 
-export function getProducts(params: Record<string, string | undefined> = {}) {
+type ProductParams = Record<string, string | undefined>;
+
+function productsPath(params: ProductParams) {
   const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString();
-  return get<Paginated<ProductCard>>(`/products/${qs ? `?${qs}` : ""}`, { tags: ["catalog"], revalidate: 120 });
+  return `/products/${qs ? `?${qs}` : ""}`;
 }
+
+/** Listados que arma el código (home, sitemap, catálogo base): con caché, compartidos por todas las visitantes. */
+export const getProducts = (params: ProductParams = {}) =>
+  get<Paginated<ProductCard>>(productsPath(params), { tags: ["catalog"], revalidate: 120 });
+
+/**
+ * Listado con la búsqueda o los filtros que eligió la visitante (q, categoría, marca, precio, disponibilidad, orden).
+ * Sin caché y con su IP: cada combinación es casi única, así que el caché no ayuda, y por el cupo compartido del
+ * servidor (THROTTLE_SSR) cualquiera podría agotarlo con búsquedas al azar y dejar la tienda vacía para todas.
+ * Así cada visitante gasta su propio cupo. Solo en páginas dinámicas: lee las cabeceras de la visita.
+ */
+export const getProductsForVisitor = (params: ProductParams) => get<Paginated<ProductCard>>(productsPath(params), { noStore: true });
 
 export const getProduct = (slug: string) => get<ProductDetail>(`/products/${encodeURIComponent(slug)}/`, { tags: ["catalog"], revalidate: 120 });
 export const getRelated = (slug: string) => get<ProductCard[]>(`/products/${encodeURIComponent(slug)}/related/`, { tags: ["catalog"], revalidate: 120 });
