@@ -1,0 +1,6 @@
+# Falsos positivos revisados a mano. Cada línea es la huella exacta que reporta gitleaks (commit:archivo:regla:línea).
+# Nunca agregues aquí un secreto real: si uno se filtró, rótalo y bórralo de la historia.
+#
+# Cadena inventada para un test (no es una llave): en ese commit el test escribía el secreto interno de prueba.
+# Desde el commit siguiente se genera al correr los tests (backend/tests/test_ip_ssr.py).
+d6d48466908735cffc4d0d159d8683b087344a87:backend/tests/test_ip_ssr.py:generic-api-key:15
