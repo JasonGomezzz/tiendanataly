@@ -191,6 +191,9 @@ AXES_RESET_ON_SUCCESS = True
 # se usa la IP real (ver apps/core/ip.py).
 BEHIND_PROXY = env.bool("BEHIND_PROXY", default=False)
 AXES_CLIENT_IP_CALLABLE = "apps.core.ip.client_ip"
+# El servidor de Next (SSR) llama directo a Django, sin Caddy: con este secreto compartido manda la IP real de la
+# visitante y Django la usa para axes y los límites. Vacío: se ignora y todo sigue como antes (apps/core/ip.py).
+INTERNAL_API_SECRET = env("INTERNAL_API_SECRET", default="")
 
 # --- DRF --------------------------------------------------------------------
 REST_FRAMEWORK = {
