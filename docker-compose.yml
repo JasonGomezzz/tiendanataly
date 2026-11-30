@@ -54,6 +54,7 @@ services:
 
   frontend:
     build: ./frontend
+    # Del .env lee, entre otras, API_INTERNAL_URL e INTERNAL_API_SECRET (igual que el backend).
     env_file: .env
     environment:
       WATCHPACK_POLLING: "true"

@@ -116,6 +116,8 @@ services:
     environment:
       API_INTERNAL_URL: http://backend:8000
       REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+      # IP real de la visitante en las peticiones del SSR a Django; el backend lo lee de .env.prod (docs/despliegue.md).
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:-}
       # production | staging (staging: robots.txt con "Disallow: /").
       SITE_ENV: ${SITE_ENV:-production}
     depends_on:
