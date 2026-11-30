@@ -4,10 +4,10 @@ from django.views.decorators.csrf import csrf_protect
 from rest_framework import serializers
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
 
 from .models import StoreSettings
+from .throttling import AnonThrottle, ScopedThrottle, UserThrottle
 
 
 class CsrfProtectedMixin:
@@ -20,7 +20,7 @@ class CsrfProtectedMixin:
 
 
 class ScopedThrottleMixin:
-    throttle_classes = [AnonRateThrottle, UserRateThrottle, ScopedRateThrottle]
+    throttle_classes = [AnonThrottle, UserThrottle, ScopedThrottle]
 
 
 class PublicStoreSettingsSerializer(serializers.ModelSerializer):

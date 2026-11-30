@@ -1,13 +1,16 @@
-"""IP real de la visitante en las peticiones del SSR de Next (apps/core/ip.py).
+"""IP real de la visitante en las peticiones del SSR de Next (apps/core/ip.py y apps/core/throttling.py).
 
 Next llama a Django directo (sin Caddy): todas sus peticiones llegan con la IP de su contenedor. Con el secreto
 INTERNAL_API_SECRET manda la IP de la visitante en X-Visitor-Ip; sin el secreto correcto, esa cabecera no vale nada.
 """
 
+import uuid
+
 import pytest
 from axes.models import AccessAttempt
 
 from apps.core.ip import client_ip, es_servidor_next_sin_visitante, secreto_interno_check
+from apps.core.throttling import AnonThrottle, UserThrottle
 from tests.factories import PASSWORD
 
 pytestmark = pytest.mark.django_db
@@ -81,6 +84,54 @@ def test_ipv4_escrita_como_ipv6_es_la_misma_visitante(rf, settings):
     settings.INTERNAL_API_SECRET = SECRETO
     assert client_ip(rf.get("/", **_ssr(ip="::ffff:203.0.113.7"))) == "203.0.113.7"
     assert client_ip(rf.get("/", **_ssr(ip="2001:db8::1"))) == "2001:db8::1"
+
+
+# --- Límites de peticiones ----------------------------------------------------------
+
+@pytest.fixture
+def cupos(monkeypatch):
+    def poner(anon="3/min", ssr="5/min"):
+        rates = {"anon": anon, "ssr": ssr, "user": "1000/min"}
+        monkeypatch.setattr(AnonThrottle, "THROTTLE_RATES", rates)
+        monkeypatch.setattr(UserThrottle, "THROTTLE_RATES", rates)
+
+    return poner
+
+
+def _seguimiento(api, **headers):
+    # Seguimiento de pedido: lo pide el SSR de Next en cada visita a /pedido/<token> (sin caché).
+    return api.get(f"/api/v1/orders/track/{uuid.uuid4()}/", **headers).status_code
+
+
+def test_el_limite_por_ip_separa_a_dos_visitantes_que_llegan_del_mismo_contenedor(api, settings, cupos):
+    settings.INTERNAL_API_SECRET = SECRETO
+    settings.BEHIND_PROXY = True
+    cupos(anon="3/min")
+    ana = [_seguimiento(api, **_ssr(ip="203.0.113.1")) for _ in range(4)]
+    assert ana == [404, 404, 404, 429]  # se le acaba su cupo
+    assert _seguimiento(api, **_ssr(ip="203.0.113.2")) == 404  # otra visitante tiene el suyo
+    # Por Caddy (navegador) la misma visitante comparte el cupo que gastó por el SSR.
+    assert _seguimiento(api, HTTP_X_FORWARDED_FOR="203.0.113.1", REMOTE_ADDR="10.0.0.2") == 429
+
+
+def test_sin_el_secreto_todas_las_visitas_del_ssr_comparten_un_cupo(api, settings, cupos):
+    """Así era antes (y sigue siendo sin INTERNAL_API_SECRET): por eso hace falta el secreto en producción."""
+    settings.INTERNAL_API_SECRET = ""
+    settings.BEHIND_PROXY = True
+    cupos(anon="3/min")
+    codes = [_seguimiento(api, **_ssr(secreto=None, ip=f"203.0.113.{i}")) for i in range(1, 5)]
+    assert codes == [404, 404, 404, 429]
+
+
+def test_el_servidor_sin_visitante_tiene_su_propio_cupo_y_no_es_ilimitado(api, settings, cupos):
+    settings.INTERNAL_API_SECRET = SECRETO
+    settings.BEHIND_PROXY = True
+    cupos(anon="2/min", ssr="5/min")
+    servidor = [api.get("/api/v1/categories/", **_ssr()).status_code for _ in range(6)]
+    assert servidor == [200] * 5 + [429]  # más que una visitante, pero con tope
+    # No le quitó cupo a las visitantes (ni a una con la IP de su contenedor).
+    assert api.get("/api/v1/categories/", **_ssr(ip="203.0.113.1")).status_code == 200
+    assert api.get("/api/v1/categories/", REMOTE_ADDR=CONTENEDOR_NEXT).status_code == 200
 
 
 # --- Bloqueo por intentos fallidos (axes) -------------------------------------------

@@ -212,8 +212,9 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 24,
     "DEFAULT_THROTTLE_CLASSES": [
-        "rest_framework.throttling.AnonRateThrottle",
-        "rest_framework.throttling.UserRateThrottle",
+        # Las de DRF, pero por la IP real también en las peticiones del SSR (apps/core/throttling.py).
+        "apps.core.throttling.AnonThrottle",
+        "apps.core.throttling.UserThrottle",
     ],
     "NUM_PROXIES": 1 if env.bool("BEHIND_PROXY", default=False) else 0,
     # Límites por IP. Se pueden subir por entorno solo para pruebas de carga (THROTTLE_<NOMBRE>=1000/min).
@@ -229,6 +230,8 @@ REST_FRAMEWORK = {
         "complaint": env("THROTTLE_COMPLAINT", default="5/hour"),
         "places": env("THROTTLE_PLACES", default="40/min"),
         "shipping_quote": env("THROTTLE_SHIPPING_QUOTE", default="30/min"),
+        # Servidor de Next sin visitante (compilación, ISR, caché de datos): cupo propio, aparte del de las visitantes.
+        "ssr": env("THROTTLE_SSR", default="1200/min"),
     },
 }
 
