@@ -96,7 +96,7 @@ def test_el_seed_asigna_publico_variantes_y_fotos_segun_la_lista():
     assert variantes("gorra-new-balance-negra") == [("Única", "unico")]
     stock = dict(ProductVariant.objects.filter(producto__slug="set-reloj-aeropostale-plateado").values_list("nombre", "stock_disponible"))
     assert stock == {"Única": 2}  # la lista trae dos sets iguales
-    assert Product.objects.get(slug="toallas-nanette-lepore-bordo").marca.slug == "nanette-lepore"
+    assert Product.objects.get(slug="toalla-nanette-lepore-bordo").marca.slug == "nanette-lepore"
 
     def fotos(slug):
         return ProductImage.objects.filter(producto__slug=slug).count()

@@ -723,7 +723,7 @@ productos:
     descripcion: Set de reloj plateado con esfera negra y dos pulseras, en su estuche.
     orden: 54
     precio_venta_pen: 160
-    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). La lista trae dos sets plateados con pulseras (uno «dama» y otro «hombre») a S/ 160 y solo hay dos fotos iguales: se cargan como un producto con 2 unidades; confirmar si conviene separarlos."
+    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). La lista trae dos sets plateados con pulseras (uno «dama» y otro «hombre») a S/ 160; es el mismo reloj fotografiado desde dos ángulos y se carga como un producto con 2 unidades."
     estado: publicado
     variantes:
       - {sku: AE-SRP-01, nombre: Única, atributo: unico, stock: 2}
@@ -896,14 +896,14 @@ productos:
     variantes:
       - {sku: TR-AAS-01, nombre: Única, atributo: unico, stock: 1}
 
-  - slug: toallas-nanette-lepore-bordo
-    nombre: Toallas de baño Nanette Lepore bordó
+  - slug: toalla-nanette-lepore-bordo
+    nombre: Toalla de baño Nanette Lepore bordó
     marca: nanette-lepore
     categoria: hogar
     publico: mujer
     descripcion: Toalla de baño bordó con motivos florales en dorado y etiqueta de la marca.
     precio_venta_pen: 90
-    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). La lista dice «bath towels»: confirmar si es una toalla o un juego."
+    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). Es una sola toalla."
     estado: publicado
     orden: 68
     variantes:
