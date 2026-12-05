@@ -18,7 +18,7 @@ from tests.factories import make_product
 pytestmark = pytest.mark.django_db
 
 SEED = Path(settings.BASE_DIR).parent / "seed"
-TOTAL_SEED = 68  # 20 del catálogo inicial + 48 del catálogo de noviembre (en borrador)
+TOTAL_SEED = 68  # 20 del catálogo inicial + 48 del catálogo de noviembre (menos 1 fusionado, más las toallas)
 
 EXPECTED_STOCK = {
     "bolso-corazon-rojo": 4,
@@ -35,7 +35,7 @@ EXPECTED_STOCK = {
     "splash-pink-pineapple": 0,  # cantidad pendiente
     "set-4-splash": 0,  # cantidad pendiente
     "splash-peach": 0,  # cantidad pendiente
-    "panalero-rosado-juicy": 0,  # cantidad pendiente
+    "panalero-rosado-juicy": 1,
     "reloj-bebe-plateado": 0,  # cantidad pendiente
     "set-reloj-aeropostale-rosado": 0,  # cantidad pendiente
     "set-guess-red": 0,  # cantidad pendiente
@@ -56,7 +56,7 @@ PRECIOS_CONFIRMADOS = {
     "bolso-corazon-rojo": 120,
     "bolso-corazon-negro-brillos": 130,
     "bolso-corazon-plateado-monograma": 120,
-    "panalero-rosado-juicy": 130,
+    "panalero-rosado-juicy": 189,  # precio actualizado por la tía el 5 dic 2026
     "reloj-bebe-plateado": 80,
     "set-reloj-aeropostale-rosado": 100,
     "mochila-negra-acolchada": 150,
@@ -75,6 +75,10 @@ PRECIOS_CONFIRMADOS = {
 }
 
 
+# Confirmados por la tía el 5 dic 2026 (precio, talla y stock del documento): salen publicados.
+CONFIRMADOS_DIC = {"aceite-after-shave-truly", "billetera-guess-negra", "billetera-steve-madden-blanca", "bolso-juicy-monograma-hebilla", "bolso-juicy-negro-corazon", "bolso-marron-monograma", "bolso-tommy-baguette-gamuza", "bolso-tommy-camara-marron", "bolso-tommy-media-luna-marron", "conjunto-calvin-klein-negro-gris", "conjunto-juicy-top-short-negro", "cooler-bag-juicy-negro", "gorra-guess-cuadros", "gorra-new-balance-azul-marino", "gorra-new-balance-gris", "pack-4-polos-us-polo-blanco-gris", "pack-6-medias-us-polo", "pack-panties-encaje-juicy", "pack-polos-tommy-cotton-essentials", "pack-tangas-steve-madden", "panalero-rosado-juicy", "pantuflas-juicy-animal-print", "polo-armani-exchange-blanco-brillos", "polo-bugs-bunny-rojo", "polo-calvin-klein-negro-estampado", "polo-calvin-klein-negro-logo-azul", "polo-calvin-klein-rojo-brillos", "polo-camisero-tommy-rayas-azul", "polo-guess-beige-acanalado", "polo-guess-henley-negro", "polo-michael-kors-negro", "polo-tommy-hilfiger-negro-letras", "polo-tommy-hilfiger-rosado", "reloj-steve-madden-dorado", "sandalias-calvin-klein-negras", "set-reloj-aeropostale-plateado", "set-reloj-us-polo-dorado", "toallas-nanette-lepore-bordo", "vestido-guess-tejido-rayas"}
+
+
 def test_seed_carga_los_precios_confirmados_y_publica_solo_lo_completo():
     call_command("seed_inventory", dir=str(SEED), verbosity=0)
     assert Product.objects.count() == TOTAL_SEED
@@ -83,7 +87,8 @@ def test_seed_carga_los_precios_confirmados_y_publica_solo_lo_completo():
     # Sin costos cargados: la administradora los completa con la calculadora.
     assert not Product.objects.exclude(precio_compra_usd=None, margen=None).exists()
     publicados = set(Product.objects.filter(estado="publicado").values_list("slug", flat=True))
-    assert publicados == {"bolso-corazon-rojo", "bolso-corazon-negro-brillos", "bolso-corazon-plateado-monograma", "mochila-negra-acolchada", "mochila-pink-deportiva", "bandolero-cuadrado-negro", "bandolero-cuadrado-blanco", "set-mini-eau-de-parfum-bombshell"}
+    assert publicados == {"bolso-corazon-rojo", "bolso-corazon-negro-brillos", "bolso-corazon-plateado-monograma", "mochila-negra-acolchada", "mochila-pink-deportiva", "bandolero-cuadrado-negro", "bandolero-cuadrado-blanco", "set-mini-eau-de-parfum-bombshell"} | CONFIRMADOS_DIC
+
     # Todo lo demás sigue en borrador hasta tener stock y precio.
     assert not Product.objects.exclude(slug__in=publicados).exclude(estado="borrador").exists()
     assert not Product.objects.filter(precio_venta_pen=None, estado="publicado").exists()
