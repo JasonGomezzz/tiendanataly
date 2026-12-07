@@ -53,8 +53,8 @@ def png_bytes(fmt="PNG"):
 # --- Seed --------------------------------------------------------------------
 
 PRECIOS_CONFIRMADOS = {
-    "bolso-corazon-rojo": 120,
-    "bolso-corazon-negro-brillos": 130,
+    "bolso-corazon-rojo": 149,
+    "bolso-corazon-negro-brillos": 149,
     "bolso-corazon-plateado-monograma": 120,
     "panalero-rosado-juicy": 189,  # precio actualizado por la tía el 5 dic 2026
     "reloj-bebe-plateado": 80,

@@ -53,7 +53,7 @@ productos:
     marca: victorias-secret
     categoria: bolsos
     descripcion: Bolso crossbody en forma de corazón con cadena dorada y correa larga ajustable.
-    precio_venta_pen: 120
+    precio_venta_pen: 149
     estado: publicado
     orden: 1
     variantes:
@@ -64,7 +64,7 @@ productos:
     marca: victorias-secret
     categoria: bolsos
     descripcion: Bolso en forma de corazón con cristales (strass) y herrajes plateados.
-    precio_venta_pen: 130
+    precio_venta_pen: 149
     estado: publicado
     orden: 2
     variantes:
