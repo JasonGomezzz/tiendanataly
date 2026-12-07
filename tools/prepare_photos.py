@@ -21,13 +21,14 @@ MAX_W = 1200
 
 # archivo (parte del nombre) -> (slug destino, n.º de foto, caja del producto en fracciones x0,y0,x1,y1)
 # Las cajas se ajustaron mirando cada foto; "region" delimita el área válida (sin barras negras).
+# Las 3 primeras son fotos de estudio (7 dic 2026): se recortan a 4:5 pero NO se realzan, porque el autocontraste vuelve verdosa la manta crema.
+SIN_REALCE = {"crossbodyfront", "crossbodyrosaback", "alerovictoriasecret"}
 PHOTOS = [
-    ("2.48.02 PM", "bandolero-cuadrado-blanco", 1, (0.12, 0.19, 0.97, 0.66), None),
-    ("9.00.41 PM", "bandolero-cuadrado-negro", 1, (0.03, 0.38, 0.97, 0.66), (0, 0.19, 1, 0.81)),
+    ("crossbodyfront", "bolso-corazon-rosado", 1, (0.02, 0.25, 0.98, 0.85), None),
+    ("crossbodyrosaback", "bolso-corazon-rosado", 2, (0.05, 0.2, 0.95, 0.8), None),
+    ("alerovictoriasecret", "panalero-rosado-juicy", 1, (0.05, 0.15, 0.98, 0.88), None),
     ("pink-pineapple", "splash-pink-pineapple", 1, (0.18, 0.345, 0.66, 0.72), (0, 0.345, 1, 0.82)),
-    ("5.35.24 PM", "bolso-corazon-rojo", 1, (0.03, 0.36, 0.97, 0.68), (0, 0.225, 1, 0.78)),
     ("8.16.05 PM (4)", "bolso-corazon-negro-brillos", 1, (0.12, 0.12, 0.95, 0.72), None),
-    ("8.16.05 PM (5)", "bolso-corazon-plateado-monograma", 1, (0.28, 0.0, 0.92, 0.66), None),
     ("9.01.28 PM", "mochila-negra-acolchada", 1, (0.25, 0.05, 0.82, 0.78), None),
     ("2.48.43 PM", "mochila-pink-deportiva", 1, (0.15, 0.20, 0.95, 0.72), None),
     ("8.16.05 PM (2)", "set-mini-eau-de-parfum-bombshell", 1, (0.20, 0.06, 0.94, 0.74), None),
@@ -37,7 +38,6 @@ PHOTOS = [
     ("perfumenatalydorado", "splash-pina-tropicale", 1, (0.28, 0.15, 0.88, 0.78), None),
     ("9.02.59 PM", "set-reloj-aeropostale-rosado", 1, (0.05, 0.06, 0.98, 0.78), None),
     ("9.03.10 PM", "reloj-bebe-plateado", 1, (0.02, 0.2, 0.98, 0.8), (0, 0.14, 1, 0.86)),
-    ("9.03.16 PM", "panalero-rosado-juicy", 1, (0.02, 0.08, 0.98, 0.78), None),
     # foto horizontal: se centra sobre un fondo desenfocado para llegar a 4:5 sin cortar la caja
     ("9.02.48 PM", "set-guess-red", 1, (0.03, 0.14, 0.99, 0.88), None, True),
     # Catálogo de noviembre 2026 (carpeta "Productos nataly", fotos sobre manta blanca).
@@ -164,7 +164,7 @@ def main(src):
         if img.width > MAX_W:
             img = img.resize((MAX_W, int(MAX_W / RATIO)), Image.LANCZOS)
         name = f"{slug}.jpg" if n == 1 else f"{slug}-{n}.jpg"
-        out = enhance(img)
+        out = img.copy() if token in SIN_REALCE else enhance(img)
         # El EXIF no se copia si no se pide, pero Pillow sí vuelve a escribir el comentario JPEG de la original.
         out.info.clear()
         out.save(OUT / name, "JPEG", quality=86, optimize=True, progressive=True)

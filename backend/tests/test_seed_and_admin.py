@@ -18,20 +18,17 @@ from tests.factories import make_product
 pytestmark = pytest.mark.django_db
 
 SEED = Path(settings.BASE_DIR).parent / "seed"
-TOTAL_SEED = 68  # 20 del catálogo inicial + 48 del catálogo de noviembre (menos 1 fusionado, más las toallas)
+TOTAL_SEED = 65  # 20 iniciales + 48 de noviembre, menos 1 fusionado, 4 descartados por la tía y más las toallas y el corazón rosado
 
 EXPECTED_STOCK = {
-    "bolso-corazon-rojo": 4,
+    "bolso-corazon-rosado": 1,
     "bolso-corazon-negro-brillos": 2,
-    "bolso-corazon-plateado-monograma": 2,
     "mochila-negra-acolchada": 1,
     "mochila-pink-deportiva": 1,
     "set-mini-eau-de-parfum-bombshell": 1,
     "splash-clasica": 0,  # 5 unidades pendientes de repartir por fragancia
     "splash-bare-vanilla": 2,
     "crema-corporal-cucumber": 2,
-    "bandolero-cuadrado-negro": 1,
-    "bandolero-cuadrado-blanco": 1,
     "splash-pink-pineapple": 0,  # cantidad pendiente
     "set-4-splash": 0,  # cantidad pendiente
     "splash-peach": 0,  # cantidad pendiente
@@ -53,15 +50,12 @@ def png_bytes(fmt="PNG"):
 # --- Seed --------------------------------------------------------------------
 
 PRECIOS_CONFIRMADOS = {
-    "bolso-corazon-rojo": 149,
+    "bolso-corazon-rosado": 149,
     "bolso-corazon-negro-brillos": 149,
-    "bolso-corazon-plateado-monograma": 120,
     "panalero-rosado-juicy": 189,  # precio actualizado por la tía el 5 dic 2026
     "reloj-bebe-plateado": 80,
     "set-reloj-aeropostale-rosado": 100,
     "mochila-negra-acolchada": 150,
-    "bandolero-cuadrado-negro": 130,
-    "bandolero-cuadrado-blanco": 120,
     "mochila-pink-deportiva": 85,
     "splash-bare-vanilla": 50,
     "splash-midnight-marshmallow": 50,
@@ -87,7 +81,7 @@ def test_seed_carga_los_precios_confirmados_y_publica_solo_lo_completo():
     # Sin costos cargados: la administradora los completa con la calculadora.
     assert not Product.objects.exclude(precio_compra_usd=None, margen=None).exists()
     publicados = set(Product.objects.filter(estado="publicado").values_list("slug", flat=True))
-    assert publicados == {"bolso-corazon-rojo", "bolso-corazon-negro-brillos", "bolso-corazon-plateado-monograma", "mochila-negra-acolchada", "mochila-pink-deportiva", "bandolero-cuadrado-negro", "bandolero-cuadrado-blanco", "set-mini-eau-de-parfum-bombshell"} | CONFIRMADOS_DIC
+    assert publicados == {"bolso-corazon-rosado", "bolso-corazon-negro-brillos", "mochila-negra-acolchada", "mochila-pink-deportiva", "set-mini-eau-de-parfum-bombshell"} | CONFIRMADOS_DIC
 
     # Todo lo demás sigue en borrador hasta tener stock y precio.
     assert not Product.objects.exclude(slug__in=publicados).exclude(estado="borrador").exists()
@@ -118,8 +112,11 @@ def test_seed_es_idempotente_y_el_stock_audita_limpio():
 
 def test_seed_carga_las_fotos_disponibles_y_marca_las_que_faltan():
     call_command("seed_inventory", dir=str(SEED), verbosity=0)
-    assert not Product.objects.get(slug="bolso-corazon-rojo").sin_imagen
-    for slug in ("bandolero-cuadrado-negro", "bandolero-cuadrado-blanco", "splash-pink-pineapple", "mochila-pink-deportiva"):
+    assert not Product.objects.get(slug="bolso-corazon-rosado").sin_imagen
+    assert Product.objects.get(slug="bolso-corazon-rosado").imagenes.count() == 2  # frente y espalda
+    # Los que la tía descartó el 7 dic 2026 ya no se cargan.
+    assert not Product.objects.filter(slug__in=["bolso-corazon-rojo", "bolso-corazon-plateado-monograma", "bandolero-cuadrado-negro", "bandolero-cuadrado-blanco"]).exists()
+    for slug in ("splash-pink-pineapple", "mochila-pink-deportiva"):
         assert Product.objects.get(slug=slug).imagenes.count() == 1, slug
     assert Product.objects.get(slug="splash-bare-vanilla").sin_imagen
     for slug in ("splash-clasica", "splash-midnight-marshmallow", "splash-pina-tropicale"):

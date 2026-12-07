@@ -48,16 +48,17 @@ zonas_envio:
   - {nombre: Envío a provincias, metodo: courier_provincia, costo: 20, courier: "Por confirmar", cobertura: "Todo el Perú", orden: 3}
 
 productos:
-  - slug: bolso-corazon-rojo
-    nombre: Bolso corazón rojo
+  - slug: bolso-corazon-rosado
+    nombre: Bolso corazón rosado crossbody
     marca: victorias-secret
     categoria: bolsos
-    descripcion: Bolso crossbody en forma de corazón con cadena dorada y correa larga ajustable.
+    descripcion: Bolso crossbody en forma de corazón, en rosa intenso con el logo dorado, cadena y correa ajustable.
     precio_venta_pen: 149
+    notas_internas: "Confirmado por la tía (7 dic 2026): es el bolso que ella va a promocionar. Fotos nuevas de frente y de espalda."
     estado: publicado
     orden: 1
     variantes:
-      - {sku: VS-BCR-01, nombre: Rojo, atributo: color, stock: 4}
+      - {sku: VS-BCF-01, nombre: Fucsia, atributo: color, stock: 1}
 
   - slug: bolso-corazon-negro-brillos
     nombre: Bolso corazón negro con brillos
@@ -69,17 +70,6 @@ productos:
     orden: 2
     variantes:
       - {sku: VS-BCN-01, nombre: Negro con brillos, atributo: color, stock: 2}
-
-  - slug: bolso-corazon-plateado-monograma
-    nombre: Bolso corazón plateado con monograma
-    marca: victorias-secret
-    categoria: bolsos
-    descripcion: Bolso en forma de corazón con strass en patrón de monograma y herrajes plateados.
-    precio_venta_pen: 120
-    estado: publicado
-    orden: 3
-    variantes:
-      - {sku: VS-BCP-01, nombre: Plateado, atributo: color, stock: 2}
 
   - slug: mochila-negra-acolchada
     nombre: Mochila negra acolchada con cadena dorada
@@ -160,30 +150,6 @@ productos:
     variantes:
       - {sku: CRC-CU-01, nombre: Única, atributo: unico, stock: 2}
 
-  - slug: bandolero-cuadrado-negro
-    nombre: Bandolero cuadrado negro
-    marca: victorias-secret
-    categoria: bolsos
-    descripcion: Bandolero cuadrado negro acolchado en V, con cadena dorada y correa ajustable.
-    notas_internas: "PENDIENTE: confirmar nombre comercial, materiales y medidas."
-    precio_venta_pen: 130
-    estado: publicado
-    orden: 10
-    variantes:
-      - {sku: VS-BCU-NG, nombre: Negro, atributo: color, stock: 1}
-
-  - slug: bandolero-cuadrado-blanco
-    nombre: Bandolero cuadrado blanco
-    marca: victorias-secret
-    categoria: bolsos
-    descripcion: Bandolero cuadrado blanco perforado con el monograma VS, con cadena dorada y correa ajustable.
-    notas_internas: "PENDIENTE: confirmar nombre comercial, materiales y medidas."
-    precio_venta_pen: 120
-    estado: publicado
-    orden: 11
-    variantes:
-      - {sku: VS-BCU-BL, nombre: Blanco, atributo: color, stock: 1}
-
   - slug: set-4-splash
     nombre: Set de 4 splash
     marca: victorias-secret
@@ -214,7 +180,7 @@ productos:
     descripcion: Bolso pañalero rosado con logo en relieve, asas y bolsillos laterales.
     orden: 13
     precio_venta_pen: 189
-    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). Precio actualizado por la tía: S/ 189 (antes 130)."
+    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). Precio actualizado por la tía: S/ 189 (antes 130). Foto nueva del 7 dic (la que dice «Victoria's Secret» en el archivo es este mismo pañalero Juicy)."
     estado: publicado
     variantes:
       - {sku: JC-PAN-01, nombre: Rosado, atributo: color, stock: 1}

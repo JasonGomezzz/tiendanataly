@@ -84,7 +84,7 @@ def test_el_seed_asigna_publico_variantes_y_fotos_segun_la_lista():
     assert publico["gorra-nike-club-blanca"] == "unisex"
     assert publico["vestido-guess-tejido-rayas"] == "mujer"
     assert publico["polo-tommy-hilfiger-negro-letras"] == "mujer"  # la tía lo indicó «dama»
-    assert publico["bolso-corazon-rojo"] == "mujer"  # los productos anteriores quedan como "mujer"
+    assert publico["bolso-corazon-rosado"] == "mujer"  # los productos anteriores quedan como "mujer"
 
     def variantes(slug):
         return list(ProductVariant.objects.filter(producto__slug=slug).order_by("id").values_list("nombre", "atributo"))
