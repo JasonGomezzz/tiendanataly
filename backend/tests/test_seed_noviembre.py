@@ -11,7 +11,7 @@ pytestmark = pytest.mark.django_db
 
 SEED = Path(settings.BASE_DIR).parent / "seed"
 CATEGORIAS_EN_ORDEN = [
-    "Bolsos", "Mochilas", "Polos", "Conjuntos y polerones", "Vestidos", "Ropa interior",
+    "Bolsos", "Polos", "Conjuntos y polerones", "Vestidos", "Ropa interior",
     "Gorras", "Calzado", "Relojes y accesorios", "Fragancias", "Cuidado personal", "Hogar",
 ]
 

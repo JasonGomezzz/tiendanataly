@@ -7,7 +7,7 @@
 
 categorias:
   - {nombre: Bolsos, slug: bolsos, orden: 1}
-  - {nombre: Mochilas, slug: mochilas, orden: 2}
+  # «Mochilas» se quitó el 8 dic 2026 (las dos mochilas se cancelaron); se vuelve a agregar cuando lleguen nuevas.
   - {nombre: Polos, slug: polos, orden: 3}
   - {nombre: Conjuntos y polerones, slug: conjuntos-polerones, orden: 4}
   - {nombre: Vestidos, slug: vestidos, orden: 5}
