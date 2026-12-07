@@ -71,40 +71,6 @@ productos:
     variantes:
       - {sku: VS-BCN-01, nombre: Negro con brillos, atributo: color, stock: 2}
 
-  - slug: mochila-negra-acolchada
-    nombre: Mochila negra acolchada con cadena dorada
-    marca: victorias-secret
-    categoria: mochilas
-    descripcion: Mochila negra con acolchado en V y cadena dorada.
-    precio_venta_pen: 150
-    estado: publicado
-    orden: 4
-    variantes:
-      - {sku: VS-MNA-01, nombre: Negro, atributo: color, stock: 1}
-
-  - slug: mochila-pink-deportiva
-    nombre: Mochila rosa deportiva
-    marca: pink
-    categoria: mochilas
-    descripcion: Mochila de nylon con solapa con hebilla y 2 bolsillos frontales.
-    precio_venta_pen: 85
-    estado: publicado
-    orden: 5
-    variantes:
-      - {sku: PK-MRD-01, nombre: Rosa, atributo: color, stock: 1}
-
-  - slug: set-mini-eau-de-parfum-bombshell
-    nombre: Set de 3 mini eau de parfum Bombshell
-    marca: victorias-secret
-    categoria: fragancias
-    linea: Bombshell · Coffret "Picked with Love"
-    descripcion: Coffret con 3 mini eau de parfum de la línea Bombshell.
-    precio_venta_pen: 90
-    estado: publicado
-    orden: 6
-    variantes:
-      - {sku: VS-SMB-01, nombre: Set de 3, atributo: unico, stock: 1}
-
   - slug: splash-clasica
     nombre: Splash línea clásica
     marca: victorias-secret
