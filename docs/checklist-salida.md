@@ -59,7 +59,9 @@
 - [ ] Probar un pedido completo real: Yape/Plin con comprobante → aprobación en el panel → entrega.
 - [ ] Alta en Google Search Console con el `sitemap.xml`; revisar la vista previa al compartir un producto en WhatsApp/Instagram.
 
-## Supabase: base y archivos en producción (fase 6; guía en `docs/supabase.md`)
+## Supabase: base y archivos (opcional; no se usa al lanzar, decisión del 8 dic 2026; guía en `docs/supabase.md`)
+
+Se lanza con PostgreSQL y archivos dentro del servidor. Los puntos sin marcar de esta sección solo aplican si más adelante se decide mudar la tienda a Supabase.
 
 - [x] Código listo y opcional por variables: `DATABASE_URL` (SSL obligatorio en producción, pooler en modo sesión), `MEDIA_STORAGE=s3` (fotos en bucket público, comprobantes en bucket privado con URL firmada de 120 s), `docker-compose.supabase.yml`, `migrar-a-supabase.sh`, `migrar_medios`, `supabase-rls.sql` y respaldo por `DATABASE_URL`.
 - [x] Comprobantes de pago privados también con disco local (volumen `private_media` + vista protegida del panel). Al actualizar el servidor: `migrar_medios --origen /app/media --borrar-comprobantes-publicos` (ver `docs/despliegue.md`, sección 4).

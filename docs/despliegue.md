@@ -11,7 +11,9 @@ backend ─► PostgreSQL 17, Redis (cache, rate limit, Celery) · worker y beat
 backup  ─► pg_dump + fotos y comprobantes cada 24 h, retención configurable
 ```
 
-Con la base y los archivos en **Supabase** (decidido para producción) se suma `docker-compose.supabase.yml` y el Postgres local deja de arrancar: guía completa, costos y mudanza paso a paso en [supabase.md](supabase.md).
+**Decisión del 8 dic 2026: se lanza sin Supabase.** PostgreSQL corre dentro del servidor y las fotos y comprobantes en su disco, con respaldo diario cifrado fuera del servidor ([respaldos.md](respaldos.md)). Supabase Pro costaría más que el propio servidor. El código para mudarse a Supabase sigue listo y es opcional por variables (`docker-compose.supabase.yml`): guía y costos en [supabase.md](supabase.md), para cuando la tienda crezca.
+
+**Servidor elegido:** AWS Lightsail São Paulo de 2 GB ([sección 8](#8-lightsail-são-paulo-2-gb-paso-a-paso)), con el DNS del dominio en Cloudflare ([Cloudflare delante](#cloudflare-delante-dns-gratis-y-proxy-opcional)). Comparación de alternativas en [hosting-opciones.md](hosting-opciones.md).
 
 Probado localmente con este mismo compose: HTTPS, CSP, HSTS, enrutamiento, optimizador de imágenes, respaldo y restauración,
 bloqueo por IP real detrás del proxy y prueba de carga (ver `docs/checklist-salida.md`).
@@ -239,7 +241,7 @@ Con las imágenes de GHCR, `scripts/deploy.sh` hace el respaldo, las migraciones
 | Avisos de errores (Sentry) | Hecho en el backend, apagado hasta poner `SENTRY_DSN`; falta el frontend |
 | IP real de las visitantes en el SSR | Hecho en el código; falta generar `INTERNAL_API_SECRET` en `.env.prod` (sección 2) |
 | Comprobantes de pago privados | Hecho: carpeta `private_media` (o bucket privado) y vista protegida del panel; Caddy da 404 en `/media/comprobantes/` |
-| Base y archivos en Supabase | Hecho en el código y probado en local; falta crear el proyecto (ver `docs/supabase.md`) |
+| Base y archivos en Supabase | Opcional: no se usa al lanzar (decisión del 8 dic 2026). El código sigue listo y probado en local (ver `docs/supabase.md`) |
 | IP real detrás de Cloudflare | Hecho: `PROXY_DELANTE=cloudflare` con la nube naranja (sección 2, «Cloudflare delante») |
 | Correo del dominio con SPF, DKIM y DMARC | Documentado (sección 2); falta el dominio y el proveedor SMTP |
 | «Continuar con Google» | Hecho en el código, apagado hasta poner el ID de cliente (ver `docs/acceso-con-google.md`) |
@@ -293,7 +295,9 @@ cd ~/tiendanataly && git pull --ff-only          # compose, Caddyfile, scripts y
 
 ## 8. Lightsail São Paulo (2 GB) paso a paso
 
-Antes de crear nada, revisa el precio mensual del plan en la consola: la IP estática es gratis solo mientras está adjunta a una instancia, y las instantáneas automáticas se cobran aparte.
+Precios vistos en la consola el 8 dic 2026 para São Paulo (sin IGV): **2 GB, US$ 12 al mes** (2 vCPU, 60 GB SSD, 1.5 TB de transferencia) y 4 GB, US$ 24 (2 vCPU, 80 GB SSD, 2 TB). Los dos planes tienen los mismos 2 vCPU: el de 4 GB solo agrega RAM, disco y transferencia. Con las imágenes de GHCR el servidor no compila, así que 2 GB alcanza para la tienda entera (base, Redis, backend, worker, beat, tienda y Caddy) con el swap del paso 5. Si algún día queda chico: instantánea → nueva instancia más grande desde la instantánea → mover la IP estática.
+
+Revisa el precio en la consola antes de crear nada. Lightsail cobra por hora hasta el tope del mes, también con la instancia **detenida**: para dejar de pagar hay que **eliminarla**. La IP estática es gratis solo mientras está adjunta a una instancia, y las instantáneas automáticas se cobran aparte (déjalas apagadas: el respaldo diario va fuera del servidor).
 
 1. **Llave SSH** (en tu computadora; la privada nunca sale de ahí):
    ```bash

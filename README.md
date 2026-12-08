@@ -22,7 +22,7 @@ Todo el trabajo está unido en `main`. Lo que falta para abrir al público (domi
 | Producción | Respaldos con copia externa cifrada y aviso, healthchecks, un solo `beat`, Sentry opcional | Hecha; falta crear las cuentas externas |
 | Mujer y hombre | Público por producto (mujer, hombre o unisex), secciones `/tienda/mujer` y `/tienda/hombre`, 48 productos de noviembre con fotos propias | Hecha; los nuevos quedan en borrador hasta tener precio, stock y talla |
 
-Documentación: [despliegue](docs/despliegue.md) · [VPS o Vercel](docs/hosting-opciones.md) · [envíos por ubigeo y Google Maps](docs/direcciones-y-envio.md) · [respaldos](docs/respaldos.md) · [checklist de salida](docs/checklist-salida.md) · [cuentas sin correo y acceso con Google](docs/acceso-con-google.md) · [Culqi y n8n](docs/pagos-culqi.md) · [marca](docs/marca.md) · [guía de fotos](docs/guia-fotos.md).
+Documentación: [despliegue](docs/despliegue.md) · [dónde alojar (Lightsail + Cloudflare)](docs/hosting-opciones.md) · [envíos por ubigeo y Google Maps](docs/direcciones-y-envio.md) · [respaldos](docs/respaldos.md) · [checklist de salida](docs/checklist-salida.md) · [cuentas sin correo y acceso con Google](docs/acceso-con-google.md) · [Culqi y n8n](docs/pagos-culqi.md) · [marca](docs/marca.md) · [guía de fotos](docs/guia-fotos.md).
 
 Analítica: [GA4 con aviso de cookies y página «Ventas» del panel](docs/analitica.md) (opcional con `NEXT_PUBLIC_GA_ID`; la página Ventas funciona siempre).
 
@@ -126,9 +126,11 @@ Todas están documentadas en [`.env.example`](.env.example). Los secretos solo v
 
 ## Pendientes de negocio
 
-Precios de compra y venta, reparto de los 5 splash clásicos por fragancia, línea exacta de la crema (`crema-corporal-cucumber`), nombre/logo/colores/WhatsApp definitivos, RUC y pasarela, zonas y costos de envío, dominio y hosting. Todo se edita desde el admin; nada está fijo en código.
+Precios de compra y venta, reparto de los 5 splash clásicos por fragancia, línea exacta de la crema (`crema-corporal-cucumber`), nombre/logo/colores/WhatsApp definitivos, RUC y pasarela, zonas y costos de envío, y comprar el dominio a nombre de la dueña. El hosting ya está decidido: AWS Lightsail São Paulo de 2 GB con el DNS en Cloudflare (ver [docs/hosting-opciones.md](docs/hosting-opciones.md)). Todo lo del negocio se edita desde el admin; nada está fijo en código.
 
-## Backups (resumen; se completa en la fase 5)
+## Backups
+
+En producción el servicio `backup` respalda cada 24 h la base, las fotos y los comprobantes, con copia cifrada fuera del servidor y aviso si falla: ver [docs/respaldos.md](docs/respaldos.md). En desarrollo, a mano:
 
 ```bash
 docker compose exec db pg_dump -U $POSTGRES_USER -Fc $POSTGRES_DB > backups/tienda.dump
