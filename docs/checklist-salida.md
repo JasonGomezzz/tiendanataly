@@ -17,7 +17,8 @@
 
 ## Antes de abrir al público (bloqueantes)
 
-- [ ] Dominio comprado y DNS apuntando al VPS.
+- [ ] Dominio comprado **a nombre de la dueña** (`.pe` en punto.pe o `.com` en Cloudflare; ver `docs/hosting-opciones.md`) y DNS en Cloudflare apuntando a la IP estática del servidor, con la nube gris para el primer despliegue.
+- [ ] Si se activa la nube naranja de Cloudflare: SSL/TLS en **Full (strict)**, `PROXY_DELANTE=cloudflare` en `.env.prod` y comprobar en la Auditoría que llega la IP real (ver `docs/despliegue.md`, «Cloudflare delante»).
 - [ ] `.env.prod` completo; `DJANGO_SECRET_KEY`, contraseñas y `ADMIN_URL_PATH` generados al azar; `DJANGO_DEBUG=false`.
 - [ ] `INTERNAL_API_SECRET` generado en `.env.prod` (lo leen backend y tienda): sin él, todas las visitas que pasan por el servidor de Next comparten un solo cupo de peticiones y la tienda puede responder 429 con tráfico. Ver `docs/despliegue.md`, «IP real de las visitantes en el SSR».
 - [ ] Superusuario técnico creado; administradora y staff **sin** superusuario; 2FA activado con `enroll_2fa` y códigos de respaldo entregados.

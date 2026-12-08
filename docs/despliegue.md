@@ -30,7 +30,7 @@ o compilando en el servidor como en las secciones 2 y 3.
   sudo ufw default deny incoming && sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw enable
   ```
 - Instala Docker Engine y el plugin Compose (guía oficial de Docker para Ubuntu). Activa actualizaciones automáticas de seguridad (`unattended-upgrades`).
-- DNS: registro `A` del dominio (y `www` si quieres) apuntando a la IP del VPS **antes** del primer arranque, para que Caddy obtenga el certificado.
+- DNS: registro `A` del dominio (y `www` si quieres) apuntando a la IP del VPS **antes** del primer arranque, para que Caddy obtenga el certificado. Con Cloudflare, ese primer arranque va con la **nube gris** (ver [Cloudflare delante](#cloudflare-delante-dns-gratis-y-proxy-opcional)).
 
 ## 2. Primer despliegue
 
@@ -86,6 +86,30 @@ En `/admin` → Ajustes: WhatsApp, Yape/Plin, tipo de cambio, margen y comisión
   ```bash
   docker run --rm -v "$PWD/infra:/etc/caddy" -e SITE_ADDRESS=tu-dominio.pe -e SITE_WWW_ADDRESS=www.tu-dominio.pe caddy:2 caddy validate --config /etc/caddy/Caddyfile
   ```
+  Prueba completa (sintaxis en production y staging, IP real con y sin Cloudflare, cabeceras internas borradas), la misma que corre la CI en el job `caddy`:
+  ```bash
+  sh scripts/probar-caddy.sh
+  ```
+
+### Cloudflare delante: DNS gratis y proxy opcional
+
+El DNS del dominio vive en Cloudflare (plan gratuito). Hay dos modos por registro, y Caddy necesita saber cuál usas (`PROXY_DELANTE` en `.env.prod`):
+
+| Modo en Cloudflare | Qué hace | `PROXY_DELANTE` |
+|---|---|---|
+| **Nube gris** (*DNS only*) | Solo resuelve el nombre: las visitantes llegan directo al servidor | `ninguno` (por defecto) |
+| **Nube naranja** (*Proxied*) | Cloudflare se pone en medio: oculta la IP del servidor, frena bots y guarda en caché las fotos | `cloudflare` |
+
+Con la nube naranja **todas** las conexiones llegan desde IPs de Cloudflare. Sin `PROXY_DELANTE=cloudflare`, los límites por IP, el bloqueo por intentos fallidos (axes) y la auditoría verían a todas las clientas como unas pocas IPs y podrían bloquearlas juntas. Con `cloudflare`, Caddy toma la IP real de `CF-Connecting-IP`, pero **solo** si la conexión viene de un rango oficial de Cloudflare (lista en `infra/Caddyfile`, de <https://www.cloudflare.com/ips/>): quien entre directo a la IP del servidor no puede inventarse otra IP con esa cabecera.
+
+Orden recomendado:
+
+1. Crea los registros `A` (dominio y `www`) con la **nube gris** y haz el primer despliegue: Caddy saca el certificado de Let's Encrypt.
+2. Si quieres el proxy: en Cloudflare → *SSL/TLS* → modo **Full (strict)** (nunca *Flexible*: dejaría el tramo Cloudflare → servidor sin cifrar y Caddy respondería con redirecciones en bucle). Pon `PROXY_DELANTE=cloudflare` en `.env.prod`, aplica con `$P up -d caddy` y recién entonces cambia los registros a la **nube naranja**.
+3. Comprueba que la IP real llega: desde tu celular con datos móviles (sin wifi) entra al panel e inicia sesión; en el admin de Django → *Auditoría*, ese ingreso debe mostrar la IP de tu celular (la que da `curl -4 ifconfig.me` desde ese mismo celular o una web de «cuál es mi IP»), no una de Cloudflare.
+4. Para volver atrás: primero la nube gris, después `PROXY_DELANTE=ninguno` y `$P up -d caddy`.
+
+Cloudflare publica cambios de sus rangos en <https://www.cloudflare.com/ips/>: revísalos una vez al año y actualiza `infra/Caddyfile` si cambiaron (rangos revisados el 8 dic 2026).
 
 ### IP real de las visitantes en el SSR (`INTERNAL_API_SECRET`)
 
@@ -216,6 +240,7 @@ Con las imágenes de GHCR, `scripts/deploy.sh` hace el respaldo, las migraciones
 | IP real de las visitantes en el SSR | Hecho en el código; falta generar `INTERNAL_API_SECRET` en `.env.prod` (sección 2) |
 | Comprobantes de pago privados | Hecho: carpeta `private_media` (o bucket privado) y vista protegida del panel; Caddy da 404 en `/media/comprobantes/` |
 | Base y archivos en Supabase | Hecho en el código y probado en local; falta crear el proyecto (ver `docs/supabase.md`) |
+| IP real detrás de Cloudflare | Hecho: `PROXY_DELANTE=cloudflare` con la nube naranja (sección 2, «Cloudflare delante») |
 | Correo del dominio con SPF, DKIM y DMARC | Documentado (sección 2); falta el dominio y el proveedor SMTP |
 | «Continuar con Google» | Hecho en el código, apagado hasta poner el ID de cliente (ver `docs/acceso-con-google.md`) |
 
@@ -276,7 +301,7 @@ Antes de crear nada, revisa el precio mensual del plan en la consola: la IP est�
    ```
    Lightsail → *Account* → *SSH keys* → región **São Paulo** → *Upload new* → `~/.ssh/marle_lightsail.pub`.
 2. **Instancia:** *Create instance* → región **São Paulo (sa-east-1)**, zona A → *Linux/Unix* → *OS Only* → **Ubuntu 24.04 LTS** → llave `marle_lightsail` → plan de **2 GB de RAM** (2 vCPU) → nombre `marle-prod`.
-3. **IP estática:** *Networking* → *Create static IP* → misma región → adjúntala a `marle-prod`. Esa IP va en el registro `A` del dominio (y de `www`).
+3. **IP estática:** *Networking* → *Create static IP* → misma región → adjúntala a `marle-prod`. Esa IP va en el registro `A` del dominio (y de `www`), en Cloudflare con la **nube gris** para el primer despliegue.
 4. **Firewall de Lightsail** (instancia → *Networking*), en IPv4 y en IPv6:
    - SSH (22): *Restrict to IP address* con tu IP pública (`curl -4 ifconfig.me`). En IPv6, borra la regla de SSH si no la usas.
    - HTTP (80) y HTTPS (443): abiertos. Borra cualquier otra regla.
