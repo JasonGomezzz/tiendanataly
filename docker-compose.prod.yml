@@ -144,6 +144,8 @@ services:
       SITE_ENV: ${SITE_ENV:-production}
       STAGING_AUTH_USER: ${STAGING_AUTH_USER:-}
       STAGING_AUTH_HASH: ${STAGING_AUTH_HASH:-}
+      # ninguno | cloudflare. Con la nube naranja de Cloudflare, "cloudflare": la IP real sale de CF-Connecting-IP.
+      PROXY_DELANTE: ${PROXY_DELANTE:-ninguno}
     volumes:
       - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

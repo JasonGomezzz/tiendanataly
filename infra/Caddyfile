@@ -2,6 +2,27 @@
 # SITE_ADDRESS = tu dominio (p. ej. marlefashion.pe). Para pruebas locales sin HTTPS usa ":80".
 # SITE_ENV = production (por defecto) | staging. En staging: noindex en todo y contraseña (ver docs/despliegue.md).
 # SITE_WWW_ADDRESS = www.tu-dominio.pe para redirigir www al dominio principal con 301 (sin definir: no se usa).
+# PROXY_DELANTE = ninguno (por defecto) | cloudflare. Ver el bloque de opciones globales más abajo.
+
+# IP real de la visitante según lo que haya delante de Caddy (PROXY_DELANTE).
+# - ninguno: la visitante se conecta directo a Caddy y su IP es la de la conexión.
+# - cloudflare: con la nube naranja de Cloudflare TODAS las conexiones llegan desde IPs de Cloudflare. Sin esto,
+#   los límites por IP, el bloqueo por intentos fallidos y la auditoría verían a todas las clientas como unas pocas
+#   IPs y podrían bloquearlas juntas. Se confía en CF-Connecting-IP SOLO si la conexión viene de un rango oficial de
+#   Cloudflare (https://www.cloudflare.com/ips/, revisado el 8 dic 2026): quien entre directo a la IP del servidor no
+#   puede inventarse otra IP con esa cabecera.
+(proxy_ninguno) {
+}
+(proxy_cloudflare) {
+	trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+	client_ip_headers CF-Connecting-IP
+}
+
+{
+	servers {
+		import proxy_{$PROXY_DELANTE:ninguno}
+	}
+}
 
 # HSTS en TODAS las respuestas (tienda, API y archivos), solo por HTTPS y nunca en localhost:
 # en local un HSTS de un año dejaría al navegador forzando HTTPS también en localhost:3000.
@@ -82,8 +103,9 @@
 	@backend path /api/* /health/ /{$ADMIN_URL_PATH}*
 	handle @backend {
 		reverse_proxy backend:8000 {
-			# El proxy es la única fuente de X-Forwarded-For: se descarta lo que envíe el cliente.
-			header_up X-Forwarded-For {remote_host}
+			# El proxy es la única fuente de X-Forwarded-For: se descarta lo que envíe el cliente. {client_ip} es la IP de
+			# la conexión, o la de CF-Connecting-IP si la conexión viene de Cloudflare (PROXY_DELANTE=cloudflare).
+			header_up X-Forwarded-For {client_ip}
 			header_up X-Forwarded-Proto {scheme}
 			import sin_cabeceras_internas
 		}
@@ -93,7 +115,7 @@
 	# a Django en sus peticiones internas: también aquí la pone solo Caddy.
 	handle {
 		reverse_proxy frontend:3000 {
-			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-For {client_ip}
 			import sin_cabeceras_internas
 		}
 	}
