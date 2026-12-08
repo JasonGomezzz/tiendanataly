@@ -84,3 +84,10 @@ jobs:
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  caddy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Caddyfile válido, IP real con y sin Cloudflare y cabeceras internas borradas
+        run: sh scripts/probar-caddy.sh
