@@ -22,13 +22,13 @@ MAX_W = 1200
 # archivo (parte del nombre) -> (slug destino, n.º de foto, caja del producto en fracciones x0,y0,x1,y1)
 # Las cajas se ajustaron mirando cada foto; "region" delimita el área válida (sin barras negras).
 # Las 3 primeras son fotos de estudio (7 dic 2026): se recortan a 4:5 pero NO se realzan, porque el autocontraste vuelve verdosa la manta crema.
-SIN_REALCE = {"crossbodyfront", "crossbodyrosaback", "alerovictoriasecret"}
+SIN_REALCE = {"crossbodyfront.jpg", "crossbodyfrontblack", "crossbodyrosaback", "alerovictoriasecret"}
 PHOTOS = [
-    ("crossbodyfront", "bolso-corazon-rosado", 1, (0.02, 0.25, 0.98, 0.85), None),
+    ("crossbodyfront.jpg", "bolso-corazon-rosado", 1, (0.02, 0.25, 0.98, 0.85), None),
+    ("crossbodyfrontblack", "bolso-corazon-negro-brillos", 1, (0.02, 0.12, 0.98, 0.96), None),
     ("crossbodyrosaback", "bolso-corazon-rosado", 2, (0.05, 0.2, 0.95, 0.8), None),
     ("alerovictoriasecret", "panalero-rosado-juicy", 1, (0.05, 0.15, 0.98, 0.88), None),
     ("pink-pineapple", "splash-pink-pineapple", 1, (0.18, 0.345, 0.66, 0.72), (0, 0.345, 1, 0.82)),
-    ("8.16.05 PM (4)", "bolso-corazon-negro-brillos", 1, (0.12, 0.12, 0.95, 0.72), None),
     ("df62745e", "set-4-splash", 1, (0.02, 0.2, 0.96, 0.7), None),
     ("perfumenataly", "splash-clasica", 1, (0.0, 0.1, 1.0, 0.85), None),
     ("victoriasecretmorado", "splash-midnight-marshmallow", 1, (0.30, 0.20, 0.75, 0.68), None),
@@ -61,8 +61,8 @@ PHOTOS = [
     ("10-48-19 2.jpg", "pack-4-polos-us-polo-oscuros", 1, (0.05, 0.07, 0.97, 1.0), None),
     ("10-48-19.jpg", "pack-4-polos-us-polo-blanco-gris", 1, (0.13, 0.06, 0.92, 0.98), None),
     ("10-48-19 5.jpg", "pack-polos-tommy-cotton-essentials", 1, (0.05, 0.20, 1.0, 0.93), None),
-    ("10-48-19 4.jpg", "conjunto-calvin-klein-negro-gris", 1, (0.03, 0.02, 0.73, 1.0), None),
-    ("10-48-20 3.jpg", "conjunto-calvin-klein-gris-claro", 1, (0.15, 0.0, 0.92, 1.0), None),
+    ("jogger gris de 160 soles", "conjunto-calvin-klein-negro-gris", 1, (0.0, 0.02, 1.0, 0.98), None),
+    ("Conjunto plomo claro", "conjunto-calvin-klein-gris-claro", 1, (0.0, 0.0, 1.0, 1.0), None),
     ("10-48-22 3.jpg", "conjunto-juicy-top-short-negro", 1, (0.15, 0.0, 0.92, 1.0), None),
     ("10-48-27 4.jpg", "polera-armani-exchange-crema", 1, (0.0, 0.08, 1.0, 0.92), None),
     ("10-48-27.jpg", "polera-armani-exchange-crema", 2, (0.0, 0.20, 1.0, 0.92), None),
