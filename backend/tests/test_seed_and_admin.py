@@ -64,7 +64,7 @@ PRECIOS_CONFIRMADOS = {
 
 
 # Confirmados por la tía el 5 dic 2026 (precio, talla y stock del documento): salen publicados.
-CONFIRMADOS_DIC = {"aceite-after-shave-truly", "billetera-guess-negra", "billetera-steve-madden-blanca", "bolso-juicy-monograma-hebilla", "bolso-juicy-negro-corazon", "bolso-marron-monograma", "bolso-tommy-baguette-gamuza", "bolso-tommy-camara-marron", "bolso-tommy-media-luna-marron", "conjunto-calvin-klein-negro-gris", "conjunto-juicy-top-short-negro", "cooler-bag-juicy-negro", "gorra-guess-cuadros", "gorra-new-balance-azul-marino", "gorra-new-balance-gris", "pack-4-polos-us-polo-blanco-gris", "pack-6-medias-us-polo", "pack-panties-encaje-juicy", "pack-polos-tommy-cotton-essentials", "pack-tangas-steve-madden", "panalero-rosado-juicy", "pantuflas-juicy-animal-print", "polo-armani-exchange-blanco-brillos", "polo-bugs-bunny-rojo", "polo-calvin-klein-negro-estampado", "polo-calvin-klein-negro-logo-azul", "polo-calvin-klein-rojo-brillos", "polo-camisero-tommy-rayas-azul", "polo-guess-beige-acanalado", "polo-guess-henley-negro", "polo-michael-kors-negro", "polo-tommy-hilfiger-negro-letras", "polo-tommy-hilfiger-rosado", "reloj-steve-madden-dorado", "sandalias-calvin-klein-negras", "set-reloj-aeropostale-plateado", "set-reloj-us-polo-dorado", "toalla-nanette-lepore-bordo", "vestido-guess-tejido-rayas"}
+CONFIRMADOS_DIC = {"aceite-after-shave-truly", "billetera-guess-negra", "billetera-steve-madden-blanca", "bolso-juicy-monograma-hebilla", "bolso-juicy-negro-corazon", "bolso-marron-monograma", "bolso-tommy-baguette-gamuza", "bolso-tommy-camara-marron", "bolso-tommy-media-luna-marron", "conjunto-calvin-klein-gris-claro", "conjunto-calvin-klein-negro-gris", "conjunto-juicy-top-short-negro", "cooler-bag-juicy-negro", "gorra-guess-cuadros", "gorra-new-balance-azul-marino", "gorra-new-balance-gris", "pack-4-polos-us-polo-blanco-gris", "pack-6-medias-us-polo", "pack-panties-encaje-juicy", "pack-polos-tommy-cotton-essentials", "pack-tangas-steve-madden", "panalero-rosado-juicy", "pantuflas-juicy-animal-print", "polo-armani-exchange-blanco-brillos", "polo-bugs-bunny-rojo", "polo-calvin-klein-negro-estampado", "polo-calvin-klein-negro-logo-azul", "polo-calvin-klein-rojo-brillos", "polo-camisero-tommy-rayas-azul", "polo-guess-beige-acanalado", "polo-guess-henley-negro", "polo-tommy-hilfiger-negro-letras", "polo-tommy-hilfiger-rosado", "reloj-steve-madden-dorado", "sandalias-calvin-klein-negras", "set-reloj-aeropostale-plateado", "set-reloj-us-polo-dorado", "toalla-nanette-lepore-bordo", "vestido-guess-tejido-rayas"}
 
 
 def test_seed_carga_los_precios_confirmados_y_publica_solo_lo_completo():
@@ -77,8 +77,13 @@ def test_seed_carga_los_precios_confirmados_y_publica_solo_lo_completo():
     publicados = set(Product.objects.filter(estado="publicado").values_list("slug", flat=True))
     assert publicados == {"bolso-corazon-rosado", "bolso-corazon-negro-brillos"} | CONFIRMADOS_DIC
 
+    # El polo Michael Kors ya se vendió: sigue visible, marcado como agotado y con su precio.
+    polo = Product.objects.get(slug="polo-michael-kors-negro")
+    assert polo.estado == "agotado" and polo.precio_venta_pen == 120
+    assert polo.stock_total_disponible == 0
+
     # Todo lo demás sigue en borrador hasta tener stock y precio.
-    assert not Product.objects.exclude(slug__in=publicados).exclude(estado="borrador").exists()
+    assert not Product.objects.exclude(slug__in=publicados | {"polo-michael-kors-negro"}).exclude(estado="borrador").exists()
     assert not Product.objects.filter(precio_venta_pen=None, estado="publicado").exists()
 
 

@@ -42,7 +42,7 @@ def test_el_seed_carga_las_marcas_nuevas():
 
 PENDIENTES = {
     "gorra-new-balance-verde-olivo", "gorra-new-balance-negra", "gorra-nike-club-blanca", "polo-guess-negro-marmoleado",
-    "pack-4-polos-us-polo-oscuros", "conjunto-calvin-klein-gris-claro", "pack-3-boxers-nautica", "serum-facial-24k-niacinamida",
+    "pack-4-polos-us-polo-oscuros", "pack-3-boxers-nautica", "serum-facial-24k-niacinamida",
 }
 
 
@@ -65,7 +65,9 @@ def test_lo_confirmado_por_la_tia_sale_publicado_con_precio_stock_y_foto(api):
     # Dos quedan en borrador porque la lista no trae un dato: el polo camel no tiene precio y la polera Armani no tiene talla.
     incompletos = {"polo-calvin-klein-camel", "polera-armani-exchange-crema"}
     assert incompletos <= set(confirmados.values_list("slug", flat=True))
-    publicables = confirmados.exclude(slug__in=incompletos)
+    # El polo Michael Kors ya se vendió: sigue en la tienda pero marcado como agotado.
+    vendidos = {"polo-michael-kors-negro"}
+    publicables = confirmados.exclude(slug__in=incompletos | vendidos)
     assert not publicables.exclude(estado=Product.Estado.PUBLICADO).exists()
     assert not publicables.filter(precio_venta_pen=None).exists()
     assert not confirmados.filter(slug__in=incompletos).exclude(estado=Product.Estado.BORRADOR).exists()
@@ -75,6 +77,8 @@ def test_lo_confirmado_por_la_tia_sale_publicado_con_precio_stock_y_foto(api):
     vitrina = {p["slug"] for p in api.get("/api/v1/products/?page_size=200").json()["results"]}
     assert set(publicables.values_list("slug", flat=True)) <= vitrina
     assert not vitrina & incompletos
+    agotado = next(p for p in api.get("/api/v1/products/?page_size=200").json()["results"] if p["slug"] == "polo-michael-kors-negro")
+    assert agotado["agotado"] is True
 
 
 def test_el_seed_asigna_publico_variantes_y_fotos_segun_la_lista():
@@ -91,7 +95,8 @@ def test_el_seed_asigna_publico_variantes_y_fotos_segun_la_lista():
 
     assert variantes("polo-camisero-tommy-rayas-azul") == [("XL", "talla")]
     assert variantes("polo-michael-kors-negro") == [("L", "talla")]
-    assert variantes("conjunto-calvin-klein-negro-gris") == [("M (10-12 años)", "talla"), ("L (14-16 años)", "talla")]
+    assert variantes("conjunto-calvin-klein-negro-gris") == [("L (14-16 años)", "talla")]
+    assert variantes("conjunto-calvin-klein-gris-claro") == [("M (10-12 años)", "talla")]
     assert variantes("sandalias-calvin-klein-negras") == [("38 (8)", "talla")]
     assert variantes("gorra-new-balance-negra") == [("Única", "unico")]
     stock = dict(ProductVariant.objects.filter(producto__slug="set-reloj-aeropostale-plateado").values_list("nombre", "stock_disponible"))
@@ -102,7 +107,7 @@ def test_el_seed_asigna_publico_variantes_y_fotos_segun_la_lista():
         return ProductImage.objects.filter(producto__slug=slug).count()
 
     assert fotos("bolso-tommy-baguette-gamuza") == 3
-    assert fotos("polo-michael-kors-negro") == 3  # delante, atrás y con etiqueta
+    assert fotos("polo-michael-kors-negro") == 2  # delante y atrás (vendido: se ve como agotado)
     assert fotos("conjunto-calvin-klein-negro-gris") == 2  # conjunto y buzo de frente
     assert fotos("conjunto-juicy-top-short-negro") == 2  # top y short + bata
     assert list(ProductImage.objects.filter(producto__slug="polera-armani-exchange-crema").values_list("orden", flat=True)) == [0, 1]

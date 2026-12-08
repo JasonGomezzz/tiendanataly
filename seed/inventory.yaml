@@ -305,13 +305,13 @@ productos:
     marca: michael-kors
     categoria: polos
     publico: hombre
-    descripcion: Polo negro de manga corta con el nombre de la marca en el cuello, ribete blanco y logo MK pequeño en el pecho.
+    descripcion: Polo negro de manga corta con el nombre de la marca en el cuello, ribete blanco y logo MK pequeño en el pecho. Talla L. Ya fue vendido.
     orden: 26
     precio_venta_pen: 120
-    notas_internas: "Confirmado por la tía (documento del 5 dic 2026)."
-    estado: publicado
+    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). Vendido el 7 dic 2026: queda visible como agotado."
+    estado: agotado
     variantes:
-      - {sku: MK-PNE-01, nombre: L, atributo: talla, stock: 1}
+      - {sku: MK-PNE-01, nombre: L, atributo: talla, stock: 0}
 
   - slug: polo-calvin-klein-negro-logo-azul
     nombre: Polo Calvin Klein negro con logo azul
@@ -506,30 +506,30 @@ productos:
       - {sku: TH-PCE-01, nombre: M, atributo: talla, stock: 1}
 
   - slug: conjunto-calvin-klein-negro-gris
-    nombre: "Conjunto Calvin Klein Jeans para niños, buzo con capucha y jogger negro y gris"
+    nombre: "Conjunto Calvin Klein Jeans para niños plomo oscuro, buzo con capucha y jogger"
     marca: calvin-klein
     categoria: conjuntos-polerones
     publico: unisex
-    descripcion: "Conjunto para niños: buzo con capucha y cierre en negro y gris, y jogger gris con el nombre de la marca en la pierna. Tallas M (10-12 años) y L (14-16 años)."
+    descripcion: "Conjunto para niños: buzo con capucha y cierre en negro y plomo oscuro, y jogger plomo con el nombre de la marca en la pierna. Talla L (14-16 años)."
     orden: 42
     precio_venta_pen: 160
     notas_internas: "Confirmado por la tía (documento del 5 dic 2026)."
     estado: publicado
     variantes:
-      - {sku: CK-CNG-01, nombre: M (10-12 años), atributo: talla, stock: 1}
       - {sku: CK-CNG-02, nombre: L (14-16 años), atributo: talla, stock: 1}
 
   - slug: conjunto-calvin-klein-gris-claro
-    nombre: Conjunto Calvin Klein Jeans polera y jogger gris claro
+    nombre: "Conjunto Calvin Klein Jeans para niños plomo claro, polera con capucha y jogger"
     marca: calvin-klein
     categoria: conjuntos-polerones
     publico: unisex
-    descripcion: Conjunto de polera con capucha y jogger en gris claro, con el nombre de la marca en la manga y en la pierna.
-    notas_internas: "Planilla n.º 24. PENDIENTE: precio de venta, stock y talla. Confirmar si es de adulto o de niño."
-    estado: borrador
+    descripcion: "Conjunto para niños: polera con capucha y jogger en plomo claro, con el nombre de la marca en la manga y en la pierna. Talla M (10-12 años)."
     orden: 43
+    precio_venta_pen: 160
+    notas_internas: "Confirmado por la tía (7 dic 2026): plomo claro, talla M (10-12 años), S/ 160."
+    estado: publicado
     variantes:
-      - {sku: CK-CGC-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
+      - {sku: CK-CGC-01, nombre: M (10-12 años), atributo: talla, stock: 1}
 
   - slug: conjunto-juicy-top-short-negro
     nombre: "Pack pijama Juicy Couture: bata animal print, top y short negro"
