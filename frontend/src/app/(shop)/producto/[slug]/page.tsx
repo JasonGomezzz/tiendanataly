@@ -6,7 +6,7 @@ import { Gallery } from "@/components/Gallery";
 import { ProductBuy } from "@/components/ProductBuy";
 import { WhatsAppTopic } from "@/components/WhatsAppFloat";
 import { Accordion, PayBadges, ProductCard, StockBadge, offerText } from "@/components/ui";
-import { getProduct, getProducts, getRelated, getStore } from "@/lib/api";
+import { getProduct, getProducts, getRelated, getStore, isPublishedProduct } from "@/lib/api";
 import { absolute, money } from "@/lib/format";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -24,7 +24,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const p = await getProduct(slug);
+  const p = (await isPublishedProduct(slug)) ? await getProduct(slug) : null;
   if (!p) return { title: "Producto no encontrado", robots: { index: false } };
   const description = (p.descripcion || `${p.nombre} de ${p.marca.nombre}.`).slice(0, 160);
   const image = p.imagenes[0]?.url;
@@ -40,6 +40,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Params) {
   const { slug } = await params;
+  // Un slug que no está en el listado publicado (en caché) es 404 sin preguntarle a Django.
+  if (!(await isPublishedProduct(slug))) notFound();
   const [product, related, store] = await Promise.all([getProduct(slug), getRelated(slug), getStore()]);
   if (!product) notFound();
 

@@ -14,6 +14,15 @@ class User(AbstractUser):
         "correo verificado", default=False,
         help_text="La clienta abrió el enlace de confirmación (o restableció su contraseña desde su correo).",
     )
+    # «Continuar con Google» (apps/accounts/google.py): identificador fijo de la cuenta de Google (claim `sub`).
+    # No es un secreto ni sirve para entrar por sí solo; con él la clienta vuelve a entrar aunque cambie su correo
+    # en Google. Vacío en las cuentas que nunca usaron Google y en las del staff, que no pueden usarlo.
+    google_sub = models.CharField("cuenta de Google", max_length=255, blank=True, default="", editable=False)
+
+    class Meta(AbstractUser.Meta):
+        constraints = [
+            models.UniqueConstraint(fields=["google_sub"], condition=~models.Q(google_sub=""), name="accounts_user_google_sub_unico"),
+        ]
 
     @property
     def is_staff_role(self):
@@ -56,6 +65,7 @@ class Customer(models.Model):
             user.email = f"eliminado-{user.pk}@invalid.local"
             user.username = f"eliminado-{user.pk}"
             user.first_name = user.last_name = user.telefono = ""
+            user.google_sub = ""  # su cuenta de Google ya no abre esta cuenta (y puede crear una nueva)
             user.set_unusable_password()
             user.save()
 

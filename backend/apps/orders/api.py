@@ -6,13 +6,13 @@ from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.generics import RetrieveAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
 from apps.cart.api import get_cart
 from apps.core import antispam
 from apps.core.api import CsrfProtectedMixin, ScopedThrottleMixin
 from apps.core.ip import client_ip
+from apps.core.throttling import AnonThrottle
 from apps.payments.models import Payment
 
 from .attribution import analytics_id, clean_origin
@@ -97,7 +97,7 @@ class TrackOrderView(RetrieveAPIView):
     serializer_class = OrderSerializer
     permission_classes = [AllowAny]
     authentication_classes = []
-    throttle_classes = [AnonRateThrottle]
+    throttle_classes = [AnonThrottle]
     lookup_field = "public_token"
     queryset = Order.objects.prefetch_related(order_items_prefetch(), "historial", "pagos")
 
@@ -105,7 +105,7 @@ class TrackOrderView(RetrieveAPIView):
 class OrderWhatsappView(RetrieveAPIView):
     permission_classes = [AllowAny]
     authentication_classes = []
-    throttle_classes = [AnonRateThrottle]
+    throttle_classes = [AnonThrottle]
 
     def get(self, request, public_token):
         order = get_object_or_404(Order.objects.prefetch_related("items").select_related("cliente"), public_token=public_token)

@@ -11,10 +11,17 @@ backend ─► PostgreSQL 17, Redis (cache, rate limit, Celery) · worker y beat
 backup  ─► pg_dump + fotos y comprobantes cada 24 h, retención configurable
 ```
 
-Con la base y los archivos en **Supabase** (decidido para producción) se suma `docker-compose.supabase.yml` y el Postgres local deja de arrancar: guía completa, costos y mudanza paso a paso en [supabase.md](supabase.md).
+**Decisión del 8 dic 2026: se lanza sin Supabase.** PostgreSQL corre dentro del servidor y las fotos y comprobantes en su disco, con respaldo diario cifrado fuera del servidor ([respaldos.md](respaldos.md)). Supabase Pro costaría más que el propio servidor. El código para mudarse a Supabase sigue listo y es opcional por variables (`docker-compose.supabase.yml`): guía y costos en [supabase.md](supabase.md), para cuando la tienda crezca.
+
+**Servidor elegido:** AWS Lightsail São Paulo de 2 GB ([sección 8](#8-lightsail-são-paulo-2-gb-paso-a-paso)), con el DNS del dominio en Cloudflare ([Cloudflare delante](#cloudflare-delante-dns-gratis-y-proxy-opcional)). Comparación de alternativas en [hosting-opciones.md](hosting-opciones.md).
 
 Probado localmente con este mismo compose: HTTPS, CSP, HSTS, enrutamiento, optimizador de imágenes, respaldo y restauración,
 bloqueo por IP real detrás del proxy y prueba de carga (ver `docs/checklist-salida.md`).
+
+**Dos formas de desplegar**, con este mismo `docker-compose.prod.yml`: con las imágenes que la CI publica en GHCR y
+`scripts/deploy.sh` (recomendado: el servidor no compila y vuelve solo a la versión anterior si algo falla; ver
+[sección 7](#7-imágenes-de-ghcr-y-scriptsdeploysh) y, en AWS, [Lightsail São Paulo](#8-lightsail-são-paulo-2-gb-paso-a-paso)),
+o compilando en el servidor como en las secciones 2 y 3.
 
 ## 1. Servidor
 
@@ -25,14 +32,14 @@ bloqueo por IP real detrás del proxy y prueba de carga (ver `docs/checklist-sal
   sudo ufw default deny incoming && sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw enable
   ```
 - Instala Docker Engine y el plugin Compose (guía oficial de Docker para Ubuntu). Activa actualizaciones automáticas de seguridad (`unattended-upgrades`).
-- DNS: registro `A` del dominio (y `www` si quieres) apuntando a la IP del VPS **antes** del primer arranque, para que Caddy obtenga el certificado.
+- DNS: registro `A` del dominio (y `www` si quieres) apuntando a la IP del VPS **antes** del primer arranque, para que Caddy obtenga el certificado. Con Cloudflare, ese primer arranque va con la **nube gris** (ver [Cloudflare delante](#cloudflare-delante-dns-gratis-y-proxy-opcional)).
 
 ## 2. Primer despliegue
 
 ```bash
 git clone https://github.com/JasonGomezzz/tiendanataly.git && cd tiendanataly
 cp .env.prod.example .env.prod      # completa TODOS los valores marcados GENERA/tu-dominio
-docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+IMAGE_TAG=local docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build   # o scripts/deploy.sh (sección 7)
 docker compose -f docker-compose.prod.yml --env-file .env.prod ps     # todo "Up (healthy)"
 ```
 
@@ -81,6 +88,56 @@ En `/admin` → Ajustes: WhatsApp, Yape/Plin, tipo de cambio, margen y comisión
   ```bash
   docker run --rm -v "$PWD/infra:/etc/caddy" -e SITE_ADDRESS=tu-dominio.pe -e SITE_WWW_ADDRESS=www.tu-dominio.pe caddy:2 caddy validate --config /etc/caddy/Caddyfile
   ```
+  Prueba completa (sintaxis en production y staging, IP real con y sin Cloudflare, cabeceras internas borradas), la misma que corre la CI en el job `caddy`:
+  ```bash
+  sh scripts/probar-caddy.sh
+  ```
+
+### Cloudflare delante: DNS gratis y proxy opcional
+
+El DNS del dominio vive en Cloudflare (plan gratuito). Hay dos modos por registro, y Caddy necesita saber cuál usas (`PROXY_DELANTE` en `.env.prod`):
+
+| Modo en Cloudflare | Qué hace | `PROXY_DELANTE` |
+|---|---|---|
+| **Nube gris** (*DNS only*) | Solo resuelve el nombre: las visitantes llegan directo al servidor | `ninguno` (por defecto) |
+| **Nube naranja** (*Proxied*) | Cloudflare se pone en medio: oculta la IP del servidor, frena bots y guarda en caché las fotos | `cloudflare` |
+
+Con la nube naranja **todas** las conexiones llegan desde IPs de Cloudflare. Sin `PROXY_DELANTE=cloudflare`, los límites por IP, el bloqueo por intentos fallidos (axes) y la auditoría verían a todas las clientas como unas pocas IPs y podrían bloquearlas juntas. Con `cloudflare`, Caddy toma la IP real de `CF-Connecting-IP`, pero **solo** si la conexión viene de un rango oficial de Cloudflare (lista en `infra/Caddyfile`, de <https://www.cloudflare.com/ips/>): quien entre directo a la IP del servidor no puede inventarse otra IP con esa cabecera.
+
+Orden recomendado:
+
+1. Crea los registros `A` (dominio y `www`) con la **nube gris** y haz el primer despliegue: Caddy saca el certificado de Let's Encrypt.
+2. Si quieres el proxy: en Cloudflare → *SSL/TLS* → modo **Full (strict)** (nunca *Flexible*: dejaría el tramo Cloudflare → servidor sin cifrar y Caddy respondería con redirecciones en bucle). Pon `PROXY_DELANTE=cloudflare` en `.env.prod`, aplica con `$P up -d caddy` y recién entonces cambia los registros a la **nube naranja**.
+3. Comprueba que la IP real llega: desde tu celular con datos móviles (sin wifi) entra al panel e inicia sesión; en el admin de Django → *Auditoría*, ese ingreso debe mostrar la IP de tu celular (la que da `curl -4 ifconfig.me` desde ese mismo celular o una web de «cuál es mi IP»), no una de Cloudflare.
+4. Para volver atrás: primero la nube gris, después `PROXY_DELANTE=ninguno` y `$P up -d caddy`.
+
+Cloudflare publica cambios de sus rangos en <https://www.cloudflare.com/ips/>: revísalos una vez al año y actualiza `infra/Caddyfile` si cambiaron (rangos revisados el 8 dic 2026).
+
+### IP real de las visitantes en el SSR (`INTERNAL_API_SECRET`)
+
+El navegador llega a Django por Caddy, que pone la IP real en `X-Forwarded-For`. Pero el servidor de Next (páginas, metadatos, sitemap) llama a Django **directo** por la red interna (`API_INTERNAL_URL=http://backend:8000`): sin más, Django ve a todas esas visitas con la IP del contenedor de Next, comparten un solo cupo `anon` (120/min) y con algo de tráfico la tienda respondería 429; el bloqueo por intentos y los demás límites por IP también las verían como una sola persona.
+
+**Generarlo** (uno solo, que leen backend y tienda desde `.env.prod`):
+
+```bash
+python3 -c "import secrets; print(secrets.token_urlsafe(48))"     # o: openssl rand -base64 48
+```
+
+Pégalo en `INTERNAL_API_SECRET` de `.env.prod` y aplica con `$P up -d` (recrea backend, worker, beat y tienda; no hace falta volver a compilar: Next lo lee al arrancar, no al compilar). Con menos de 32 caracteres, `manage.py check` y el arranque avisan (`core.W001`). Para rotarlo es lo mismo; el caché de datos de Next se vuelve a llenar solo (una consulta por página).
+
+**Cómo funciona** (`frontend/src/lib/api.ts`, `backend/apps/core/ip.py` y `apps/core/throttling.py`):
+
+- Next manda el secreto en `X-Internal-Api-Secret` y Django lo compara en tiempo constante. Solo si coincide cree la IP de `X-Visitor-Ip`; si no, sigue como siempre (`REMOTE_ADDR`, o la última IP de `X-Forwarded-For` con `BEHIND_PROXY`). Sin el secreto configurado todo queda como antes.
+- **Peticiones por visitante** (sin caché): el seguimiento de un pedido y el listado de `/tienda`, `/tienda/mujer` o `/tienda/hombre` cuando la visitante pone búsqueda o filtros (`q`, categoría, marca, precio, disponibilidad, orden; `/buscar` manda a `/tienda?q=`). Llevan la IP de la visitante, que Next toma de la **última** IP de `X-Forwarded-For` (la pone Caddy). Cuentan en el cupo de esa visitante, el mismo que usa cuando su navegador llama a la API por Caddy: quien manda búsquedas al azar solo agota el suyo. Cada combinación de filtros casi no se repite, así que el caché no ayudaba.
+- **Peticiones con caché de datos** (home, catálogo base sin filtros, categorías, marcas, fichas de producto, ajustes, sitemap) y las de la compilación o del ISR: solo el secreto, **sin IP**. Su respuesta se comparte entre todas las visitantes; Next incluye las cabeceras en la llave de su caché, así que agregar la IP crearía una entrada por IP, y leer la visita volvería dinámicas las páginas estáticas (y en `generateStaticParams` hace fallar el build). Django las cuenta aparte, por la IP del contenedor, con su propio cupo `THROTTLE_SSR` (1200/min por defecto): no se saltan los límites ni le quitan cupo a las visitantes.
+- El secreto no lleva `NEXT_PUBLIC_`, así que nunca entra al JavaScript del navegador, y Next no lo agrega a lo que el navegador manda por el rewrite `/api/v1` (desarrollo). Caddy borra `X-Internal-Api-Secret` y `X-Visitor-Ip` si un cliente las manda desde afuera, hacia Django y hacia la tienda, y pone él mismo `X-Forwarded-For`. Next no debe recibir tráfico sin pasar por Caddy (en producción no publica puertos).
+- **Fichas inventadas** (`/producto/<cualquier-cosa>`): responden 404 sin consultar a Django si el slug no tiene el formato de Django o no está en el listado publicado, que ya está en caché (`isPublishedProduct`). Así nadie agota `THROTTLE_SSR` con slugs al azar (Django no guarda en caché sus 404). Un producto recién publicado abre al momento: al guardarlo, Django pide la revalidación (`REVALIDATE_SECRET`, con el worker de Celery) y el listado se renueva; si esa llamada falla, abre a más tardar a los 2 minutos (el `revalidate` del listado). Si el listado no llega o viene incompleto (más de 200 productos publicados), se pregunta a Django como antes.
+
+Comprobar del lado de Next (compila contra un Django simulado en los puertos 8120 y 3120, sin tocar la base):
+
+```bash
+cd frontend && node scripts/verificar-ip-ssr.mjs     # luego `npm run build` antes de usar .next para otra cosa
+```
 
 ### Antispam de formularios (honeypot y Cloudflare Turnstile)
 
@@ -91,6 +148,10 @@ Checkout, registro, recuperar contraseña, subir comprobante y Libro de Reclamac
 - Django valida cada token con Cloudflare (`siteverify`) enviando solo la llave secreta y el token: **ni la IP ni datos del formulario**. Espera como máximo `TURNSTILE_TIMEOUT` segundos (5 por defecto).
 - **Decisión: si Cloudflare no responde, falla abierto.** Ante una caída, un tiempo agotado o una llave secreta mal puesta, el formulario pasa y queda un aviso en el log (error si es la llave, visible en Sentry): una caída ajena no debe frenar las ventas, y el honeypot y los límites por IP siguen activos. Un token ausente, falso, vencido o ya usado siempre se rechaza con «No pudimos comprobar que eres una persona…».
 - Para probar en local sin cuenta, Cloudflare publica llaves de prueba que funcionan en `localhost`: pública `1x00000000000000000000AA` con secreta `1x0000000000000000000000000000000AA` (siempre pasa) o `2x0000000000000000000000000000000AA` (siempre falla).
+
+### Cuentas de clientas sin SMTP y «Continuar con Google» (opcional)
+
+Sin SMTP la tienda no ofrece crear cuenta con contraseña (aviso `accounts.W001` al arrancar) y se compra sin cuenta, sin errores. Para que las clientas creen su cuenta o entren con Google, crea un cliente OAuth web en Google Cloud con el dominio (y el de staging) como orígenes autorizados y pon su ID en `GOOGLE_OAUTH_CLIENT_ID` y `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (el secreto del cliente no se usa). Paso a paso y cómo comprobarlo en [acceso-con-google.md](acceso-con-google.md).
 
 ### Correo con el dominio propio (SPF, DKIM y DMARC)
 
@@ -138,9 +199,10 @@ La tienda manda correos (recuperar contraseña) por el SMTP de `EMAIL_HOST`. Par
 ## 3. Actualizar
 
 ```bash
-git pull && $P up -d --build          # migra solo; las reservas y pedidos no se pierden
+git pull && IMAGE_TAG=local $P up -d --build          # migra solo; las reservas y pedidos no se pierden
 ```
 Antes de actualizar, haz un respaldo manual (`$P exec backup sh /scripts/backup.sh`). Si algo sale mal: `git checkout <commit anterior>` y `up -d --build`; si hubo migraciones destructivas, restaura el respaldo (ver `docs/respaldos.md`).
+Con las imágenes de GHCR, `scripts/deploy.sh` hace el respaldo, las migraciones, el chequeo y la vuelta atrás (sección 7).
 
 ## 4. Fotos y comprobantes
 
@@ -174,8 +236,113 @@ Antes de actualizar, haz un respaldo manual (`$P exec backup sh /scripts/backup.
 | Secretos en variables de entorno | Hecho: `.env.prod` y `.env.offsite` fuera de git; en el servidor `chmod 600 .env.prod .env.offsite` |
 | `restart: unless-stopped` y healthchecks | Hecho en todos los servicios; healthcheck en base, Redis, backend y tienda |
 | gunicorn en vez de `runserver` | Hecho (3 workers) |
+| Imágenes sin root ni dependencias de test | Hecho: backend como `app` (UID 10001) solo con `requirements.txt` fijado con hashes; tienda como `node`; `no-new-privileges` y sin capacidades |
 | Una sola instancia de `beat` | Hecho; no escalar `beat` (el worker sí se puede escalar) |
 | Avisos de errores (Sentry) | Hecho en el backend, apagado hasta poner `SENTRY_DSN`; falta el frontend |
+| IP real de las visitantes en el SSR | Hecho en el código; falta generar `INTERNAL_API_SECRET` en `.env.prod` (sección 2) |
 | Comprobantes de pago privados | Hecho: carpeta `private_media` (o bucket privado) y vista protegida del panel; Caddy da 404 en `/media/comprobantes/` |
-| Base y archivos en Supabase | Hecho en el código y probado en local; falta crear el proyecto (ver `docs/supabase.md`) |
+| Base y archivos en Supabase | Opcional: no se usa al lanzar (decisión del 8 dic 2026). El código sigue listo y probado en local (ver `docs/supabase.md`) |
+| IP real detrás de Cloudflare | Hecho: `PROXY_DELANTE=cloudflare` con la nube naranja (sección 2, «Cloudflare delante») |
 | Correo del dominio con SPF, DKIM y DMARC | Documentado (sección 2); falta el dominio y el proveedor SMTP |
+| «Continuar con Google» | Hecho en el código, apagado hasta poner el ID de cliente (ver `docs/acceso-con-google.md`) |
+
+## 7. Imágenes de GHCR y `scripts/deploy.sh`
+
+### Qué publica la CI
+
+- `.github/workflows/imagenes.yml` construye en cada push a `main` (y a mano: Actions → *Imágenes de producción* → *Run workflow*) `ghcr.io/jasongomezzz/tiendanataly-backend` y `ghcr.io/jasongomezzz/tiendanataly-frontend` para `linux/amd64`, revisa que no corran como root ni traigan `.env`, tests o pytest, y las publica con dos tags: el **SHA completo del commit** (el que se despliega) y `latest`. En los PR solo las construye.
+- Usa el `GITHUB_TOKEN` del workflow (`contents: read`, `packages: write`): no hay secretos que crear.
+- Backend: target `prod` de `backend/Dockerfile` (solo `requirements.txt`, código de solo lectura, usuario `app` con UID 10001). Tienda: `frontend/Dockerfile.prod` (salida standalone, usuario `node`). worker y beat usan la imagen del backend.
+
+### Variables del repositorio (se fijan al compilar la tienda)
+
+GitHub → el repositorio → *Settings* → *Secrets and variables* → *Actions* → pestaña **Variables** → *New repository variable*. Van en el JavaScript que recibe el navegador: **nunca** pongas un secreto ahí. Si falta una, la imagen se compila igual con el valor vacío.
+
+| Variable | Ejemplo | Si queda vacía |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | `https://tu-dominio.pe` | enlaces canónicos, sitemap y Open Graph con `http://localhost:3000`: **obligatoria** para producción |
+| `NEXT_PUBLIC_STORE_NAME` | `Marle Fashion` | `Marle Fashion` |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | llave pública de Turnstile | sin antispam de Cloudflare |
+| `NEXT_PUBLIC_GA_ID` | `G-XXXXXXXXXX` | sin Google Analytics |
+| `NEXT_PUBLIC_CARD_PAYMENTS` | `false` | `false` (Culqi en pausa) |
+| `MEDIA_PUBLIC_BASE_URL` | `https://REF.supabase.co/storage/v1/object/public/fotos` | solo hace falta con `MEDIA_STORAGE=s3` |
+| `MEDIA_S3_ENDPOINT_URL` | `https://REF.storage.supabase.co/storage/v1/s3` | solo hace falta con `MEDIA_STORAGE=s3` |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | `123…apps.googleusercontent.com` | sin «Continuar con Google» (ver `docs/acceso-con-google.md`) |
+
+Deben coincidir con `.env.prod` (Django lee de ahí las suyas). Si cambias una: *Run workflow* sobre `main` y vuelve a desplegar ese SHA (el tag se reescribe con la imagen nueva).
+
+### Desplegar y volver atrás
+
+En el servidor, cuando el commit de `main` tenga el check verde de *Imágenes de producción*:
+
+```bash
+cd ~/tiendanataly && git pull --ff-only          # compose, Caddyfile, scripts y seed al día
+./scripts/deploy.sh "$(git rev-parse HEAD)"     # el SHA del commit cuya imagen se despliega
+```
+
+1. Descarga las dos imágenes (si el tag no existe todavía, se detiene sin tocar nada).
+2. Respaldo completo con `scripts/backup.sh` (base, fotos y comprobantes; también la copia externa si está configurada).
+3. Migra con la imagen nueva en un contenedor aparte: si una migración falla, la versión actual sigue atendiendo.
+4. `up -d --wait`: espera a que backend, worker y tienda queden *healthy* (`ESPERA_MAXIMA`, 300 s). Si falla, o si falla `URL_SALUD=https://tu-dominio.pe/health/` cuando la pasas, vuelve solo al tag anterior.
+5. Solo si todo salió bien guarda `IMAGE_TAG=<sha>` en `.env.prod`, así `$P ps`, `$P exec`, `$P up -d` usan la misma versión.
+
+- **Volver a mano** a una versión anterior: `./scripts/deploy.sh <sha-anterior>` (los tags SHA no se borran de GHCR).
+- La vuelta atrás cambia el código, no la base: si la versión nueva aplicó migraciones que la anterior no entiende, restaura el respaldo del paso 2 (`docs/respaldos.md`).
+- Con la base en Supabase: `COMPOSE_FILES="docker-compose.prod.yml docker-compose.supabase.yml" ./scripts/deploy.sh <sha>`.
+- **Compilar en el servidor** sigue funcionando (secciones 2 y 3) con `IMAGE_TAG=local ... up -d --build`, o compilando y luego `DESCARGAR=no ./scripts/deploy.sh local`. Compilar la tienda pide más de 1 GB de RAM: en un servidor de 2 GB, con swap.
+- **Permisos:** el backend corre como `app` (UID 10001) y solo escribe en `media`, `private_media` y `static`. `deploy.sh` les cambia el dueño si vienen de una versión anterior que corría como root (o de restaurar un respaldo viejo). A mano: `$P run --rm --no-deps --user root --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --entrypoint chown backend -R app:app /app/media /app/private_media /app/staticfiles`.
+- **Disco:** cada versión deja su imagen. Una vez al mes: `docker image prune -a --filter until=720h` (borra las que ningún contenedor usa y tienen más de 30 días).
+
+## 8. Lightsail São Paulo (2 GB) paso a paso
+
+Precios vistos en la consola el 8 dic 2026 para São Paulo (sin IGV): **2 GB, US$ 12 al mes** (2 vCPU, 60 GB SSD, 1.5 TB de transferencia) y 4 GB, US$ 24 (2 vCPU, 80 GB SSD, 2 TB). Los dos planes tienen los mismos 2 vCPU: el de 4 GB solo agrega RAM, disco y transferencia. Con las imágenes de GHCR el servidor no compila, así que 2 GB alcanza para la tienda entera (base, Redis, backend, worker, beat, tienda y Caddy) con el swap del paso 5. Si algún día queda chico: instantánea → nueva instancia más grande desde la instantánea → mover la IP estática.
+
+Revisa el precio en la consola antes de crear nada. Lightsail cobra por hora hasta el tope del mes, también con la instancia **detenida**: para dejar de pagar hay que **eliminarla**. La IP estática es gratis solo mientras está adjunta a una instancia, y las instantáneas automáticas se cobran aparte (déjalas apagadas: el respaldo diario va fuera del servidor).
+
+1. **Llave SSH** (en tu computadora; la privada nunca sale de ahí):
+   ```bash
+   ssh-keygen -t ed25519 -C "marle-lightsail" -f ~/.ssh/marle_lightsail
+   ```
+   Lightsail → *Account* → *SSH keys* → región **São Paulo** → *Upload new* → `~/.ssh/marle_lightsail.pub`.
+2. **Instancia:** *Create instance* → región **São Paulo (sa-east-1)**, zona A → *Linux/Unix* → *OS Only* → **Ubuntu 24.04 LTS** → llave `marle_lightsail` → plan de **2 GB de RAM** (2 vCPU) → nombre `marle-prod`.
+3. **IP estática:** *Networking* → *Create static IP* → misma región → adjúntala a `marle-prod`. Esa IP va en el registro `A` del dominio (y de `www`), en Cloudflare con la **nube gris** para el primer despliegue.
+4. **Firewall de Lightsail** (instancia → *Networking*), en IPv4 y en IPv6:
+   - SSH (22): *Restrict to IP address* con tu IP pública (`curl -4 ifconfig.me`). En IPv6, borra la regla de SSH si no la usas.
+   - HTTP (80) y HTTPS (443): abiertos. Borra cualquier otra regla.
+   - Si tu IP cambia, actualiza la regla desde la consola. El botón de SSH del navegador deja de funcionar con el 22 limitado: es lo esperado.
+5. **Primer ingreso y base del servidor:**
+   ```bash
+   ssh -i ~/.ssh/marle_lightsail ubuntu@IP-ESTATICA
+   sudo apt-get update && sudo apt-get -y upgrade && sudo apt-get install -y unattended-upgrades
+   sudo sshd -T | grep -E '^(passwordauthentication|permitrootlogin) '   # debe decir "no" y "no" o "prohibit-password"
+   # 2 GB de swap: un pico de memoria no tumba la base
+   sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+   # ufw como segunda capa (la primera es el firewall de Lightsail)
+   sudo ufw default deny incoming && sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw enable
+   ```
+6. **Docker** (repositorio oficial de Docker para Ubuntu):
+   ```bash
+   sudo install -m 0755 -d /etc/apt/keyrings
+   sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+   echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list
+   sudo apt-get update && sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+   # Logs con tope (10 MB x 3 por contenedor) para que no llenen el disco
+   echo '{"log-driver": "local", "log-opts": {"max-size": "10m", "max-file": "3"}}' | sudo tee /etc/docker/daemon.json
+   sudo systemctl restart docker
+   sudo usermod -aG docker ubuntu && exit           # vuelve a entrar para que tome el grupo
+   ```
+   El grupo `docker` equivale a root: solo para `ubuntu`.
+7. **Login a GHCR con un token de solo lectura:** GitHub → tu perfil → *Settings* → *Developer settings* → *Personal access tokens* → *Tokens (classic)* → *Generate new token (classic)*: nombre `marle-prod-ghcr`, un vencimiento (anótalo para renovarlo) y **solo** el permiso `read:packages`. Según la documentación de GitHub Packages el registro de contenedores pide tokens *classic*; si ya acepta los *fine-grained*, usa uno con solo lectura de paquetes. En el servidor:
+   ```bash
+   read -rs GHCR_TOKEN && echo "$GHCR_TOKEN" | docker login ghcr.io -u JasonGomezzz --password-stdin; unset GHCR_TOKEN
+   chmod 600 ~/.docker/config.json
+   ```
+   Con solo `read:packages`, si alguien entra al servidor no puede publicar imágenes. (Alternativa: hacer públicos los dos paquetes en GHCR; no llevan secretos, pero se decide aparte.)
+8. **Tienda:**
+   ```bash
+   git clone https://github.com/JasonGomezzz/tiendanataly.git && cd tiendanataly
+   cp .env.prod.example .env.prod && chmod 600 .env.prod && nano .env.prod   # todo lo marcado GENERA/tu-dominio
+   ./scripts/deploy.sh "$(git rev-parse HEAD)"
+   ```
+   El DNS tiene que apuntar a la IP estática **antes** de este paso (Caddy saca el certificado al arrancar). El primer despliegue no tiene respaldo previo ni versión a la que volver. Luego sigue con el superusuario, la 2FA y los datos del negocio de la sección 2.
