@@ -5,9 +5,9 @@
 # Variables: PGHOST PGUSER PGPASSWORD PGDATABASE, BACKUP_DIR (def. /backups), BACKUP_KEEP_DAYS (def. 14),
 #            BACKUP_OFFSITE (destino de rclone, p. ej. offsite:marle-respaldos), BACKUP_OFFSITE_KEEP_DAYS (def. 30),
 #            BACKUP_PING_URL (se llama al terminar bien; con /fail al final si algo falla)
-#            DATABASE_URL: si existe (base en Supabase), se respalda esa base en vez de PG*; siempre con SSL.
-#            BACKUP_MEDIA_REMOTES: buckets de rclone a respaldar si las fotos/comprobantes están en Supabase Storage
-#            (p. ej. "supabase:fotos supabase:comprobantes"). Los respaldos de Supabase NO incluyen esos archivos.
+#            DATABASE_URL: si existe (base PostgreSQL externa), se respalda esa base en vez de PG*; siempre con SSL.
+#            BACKUP_MEDIA_REMOTES: buckets de rclone a respaldar si las fotos/comprobantes están en un almacenamiento
+#            S3 compatible (p. ej. "medios:fotos medios:comprobantes").
 set -eu
 
 DIR="${BACKUP_DIR:-/backups}"
@@ -46,8 +46,8 @@ if [ -n "${DATABASE_URL:-}" ]; then
   case "$DB_URL" in
     *sslmode=disable*|*sslmode=allow*|*sslmode=prefer*) echo "AVISO: DATABASE_URL no exige SSL (solo vale para pruebas locales)" ;;
   esac
-  # Solo el esquema public (las tablas de Django), sin dueños ni permisos de los roles propios de Supabase:
-  # así el volcado se restaura igual en Supabase que en cualquier PostgreSQL.
+  # Solo el esquema public (las tablas de Django), sin dueños ni permisos de los roles de la base gestionada:
+  # así el volcado se restaura en cualquier PostgreSQL.
   pg_dump -Fc --no-owner --no-privileges --schema=public --dbname="$DB_URL" > "$DIR/db-$STAMP.dump.tmp"
 else
   pg_dump -Fc --no-owner "$PGDATABASE" > "$DIR/db-$STAMP.dump.tmp"
@@ -65,7 +65,7 @@ pack() {
 pack media /media                   # fotos en disco
 pack media-privado /media-privado   # comprobantes de pago en disco (carpeta privada)
 
-# Fotos y comprobantes en Supabase Storage: espejo local con rclone (solo baja lo nuevo) y luego un .tar.gz por bucket.
+# Fotos y comprobantes en un almacenamiento S3: espejo local con rclone (solo baja lo nuevo) y luego un .tar.gz por bucket.
 for REMOTE in ${BACKUP_MEDIA_REMOTES:-}; do
   command -v rclone > /dev/null 2>&1 || { echo "ERROR: hay BACKUP_MEDIA_REMOTES pero rclone no está instalado"; exit 1; }
   NAME="$(printf '%s' "$REMOTE" | tr -c 'A-Za-z0-9_-' '-')"

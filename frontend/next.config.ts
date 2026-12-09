@@ -71,7 +71,7 @@ const withGa = (policy: string) =>
     .map((directive) => (GA_CSP[directive.split(" ")[0]] ? `${directive} ${GA_CSP[directive.split(" ")[0]]}` : directive))
     .join("; ");
 
-// Supabase Storage (opcional, ver docs/supabase.md): solo si existen las variables al compilar.
+// Almacenamiento S3 compatible (opcional, MEDIA_STORAGE=s3; hoy no se usa): solo si existen las variables al compilar.
 // Fotos: URL pública del bucket. Comprobantes: el panel recibe una redirección a una URL firmada del endpoint S3.
 const mediaPublic = process.env.MEDIA_PUBLIC_BASE_URL ? new URL(process.env.MEDIA_PUBLIC_BASE_URL) : null;
 const mediaSigned = process.env.MEDIA_S3_ENDPOINT_URL ? new URL(process.env.MEDIA_S3_ENDPOINT_URL) : null;
@@ -80,7 +80,7 @@ const storageImagePatterns = mediaPublic
   ? [{ protocol: "https" as const, hostname: mediaPublic.hostname, pathname: `${mediaPublic.pathname.replace(/\/$/, "")}/**` }]
   : [];
 
-/** Suma los orígenes de Supabase Storage a img-src (sin variables, la CSP queda igual). */
+/** Suma los orígenes del almacenamiento S3 a img-src (sin variables, la CSP queda igual). */
 function withStorageImages(policy: string): string {
   if (!storageOrigins.length) return policy;
   return policy
