@@ -9,11 +9,20 @@ tomada en tienda no se vuelve foto de estudio con un script; para el mejor resul
 docs/guia-fotos.md.
 
 Uso:  python tools/prepare_photos.py "C:\\ruta\\a\\productos nataly"
+
+Modo directo, para fotos ya editadas (por ejemplo con IA) y nombradas con el slug del producto:
+      python tools/prepare_photos.py --directo ~/Descargas/fotos-listas
+  Toma <slug>.jpg, <slug>-2.jpg… (JPG, PNG o WEBP; las HEIC del iPhone, pasarlas antes a JPG con Vista Previa o
+  `sips -s format jpeg`), las lleva a 4:5 recortando al centro (o completando los costados con el fondo si el
+  producto llega arriba y abajo), las pasa a sRGB, no las agranda (máximo 1600 × 2000, para el zoom), no les
+  aplica realce y las guarda sin metadatos en seed/images. Avisa si el slug no está en seed/inventory.yaml.
 """
+import io
+import re
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageCms, ImageEnhance, ImageFilter, ImageOps
 
 OUT = Path(__file__).resolve().parent.parent / "seed" / "images"
 RATIO = 4 / 5
@@ -168,7 +177,72 @@ def main(src):
         print(f"  {name}: {img.size[0]}x{img.size[1]}")
 
 
+# --- Modo directo ---------------------------------------------------------------------------------------
+MAX_W_DIRECTO, MAX_H_DIRECTO = 1600, 2000
+NOMBRE = re.compile(r"^(?P<slug>[a-z0-9]+(?:-[a-z0-9]+)*?)(?:-(?P<n>[2-9]))?\.(?:jpe?g|png|webp)$")
+
+
+def a_srgb(img):
+    """Convierte al perfil sRGB (las fotos del iPhone vienen en Display P3 y en Android se verían lavadas)."""
+    icc = img.info.get("icc_profile")
+    img = img.convert("RGB")
+    if icc:
+        perfil = ImageCms.ImageCmsProfile(io.BytesIO(icc))
+        if "srgb" not in (ImageCms.getProfileDescription(perfil) or "").lower():
+            img = ImageCms.profileToProfile(img, perfil, ImageCms.createProfile("sRGB"), outputMode="RGB")
+    return img
+
+
+def a_4x5(img):
+    """Recorta al centro lo que sobra; si la foto es mucho más angosta que 4:5 (el producto llega arriba y abajo),
+    completa los costados alargando el borde del fondo y desenfocándolo, sin tocar el producto."""
+    w, h = img.size
+    if abs(w / h - RATIO) < 0.003:
+        return img
+    if w / h > RATIO:
+        nw = round(h * RATIO)
+        return img.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+    if w / h >= 0.66:  # hasta 2:3 se recorta arriba y abajo
+        nh = round(w / RATIO)
+        return img.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
+    nw = round(h * RATIO)
+    izq = (nw - w) // 2
+    der = nw - w - izq
+    lienzo = Image.new("RGB", (nw, h))
+    lienzo.paste(img.crop((0, 0, 4, h)).resize((izq, h)).filter(ImageFilter.GaussianBlur(14)), (0, 0))
+    lienzo.paste(img.crop((w - 4, 0, w, h)).resize((der, h)).filter(ImageFilter.GaussianBlur(14)), (izq + w, 0))
+    lienzo.paste(img, (izq, 0))
+    return lienzo
+
+
+def directo(src):
+    raiz = Path(__file__).resolve().parent.parent
+    conocidos = set(re.findall(r"^  - slug: (\S+)$", (raiz / "seed" / "inventory.yaml").read_text(encoding="utf-8"), re.M))
+    OUT.mkdir(parents=True, exist_ok=True)
+    for f in sorted(Path(src).iterdir()):
+        if f.name.startswith("."):
+            continue
+        m = NOMBRE.match(f.name.lower())
+        if not m:
+            print(f"  se salta {f.name}: el nombre debe ser <slug>.jpg o <slug>-2.jpg … -9.jpg")
+            continue
+        slug = m["slug"]
+        if slug not in conocidos:
+            print(f"  ojo {f.name}: «{slug}» no está en seed/inventory.yaml")
+        img = a_4x5(a_srgb(ImageOps.exif_transpose(Image.open(f))))
+        if img.width > MAX_W_DIRECTO:
+            img = img.resize((MAX_W_DIRECTO, MAX_H_DIRECTO), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=0.8, percent=40, threshold=2))
+        img.info.clear()
+        nombre = f"{slug}.jpg" if not m["n"] else f"{slug}-{m['n']}.jpg"
+        img.save(OUT / nombre, "JPEG", quality=86, optimize=True, progressive=True)
+        aviso = "  (chica para el zoom: ideal 1600 × 2000)" if img.width < 1080 else ""
+        print(f"  {nombre}: {img.width}x{img.height}, {(OUT / nombre).stat().st_size // 1024} KB{aviso}")
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) == 3 and sys.argv[1] == "--directo":
+        directo(sys.argv[2])
+    elif len(sys.argv) == 2:
+        main(sys.argv[1])
+    else:
         sys.exit(__doc__)
-    main(sys.argv[1])
