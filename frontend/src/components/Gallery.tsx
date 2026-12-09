@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import type { ProductImage } from "@/lib/types";
 import { ImagePlaceholder } from "./ui";
 
@@ -12,16 +12,35 @@ function altText(img: ProductImage, name: string, i: number, total: number) {
 }
 
 /**
- * Galería de la página de producto.
- * Escritorio: 2 fotos grandes arriba + miniaturas en 3 columnas (como la referencia).
- * Móvil: carrusel horizontal con scroll-snap.
- * Es un solo bloque de fotos para los dos tamaños: así la foto principal se descarga una sola vez y con prioridad alta.
- * Al tocar una foto se abre el visor a pantalla completa; recién ahí se pide la versión grande.
+ * Galería de la página de producto: carrusel de una foto grande a la vez.
+ * Flechas a los lados (solo si hay más de una foto), puntos abajo, teclado (← →) y deslizar con el dedo
+ * (scroll-snap nativo). La primera foto se carga con prioridad alta; las demás, cuando se acercan.
+ * Al tocar una foto se abre el visor a pantalla completa con zoom; recién ahí se pide la versión grande.
  */
 export function Gallery({ images, name }: { images: ProductImage[]; name: string }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
+  const total = images.length;
 
-  if (images.length === 0) {
+  const goTo = useCallback((index: number) => {
+    const el = track.current;
+    if (!el) return;
+    const next = (index + total) % total;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: next * el.clientWidth, behavior: reduce ? "auto" : "smooth" });
+  }, [total]);
+
+  // Mantiene el punto activo al deslizar con el dedo o la rueda.
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const onScroll = () => setCurrent(Math.round(el.scrollLeft / el.clientWidth));
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, []);
+
+  if (total === 0) {
     return (
       <div className="aspect-4/5 bg-paper">
         <ImagePlaceholder label={name} />
@@ -29,37 +48,87 @@ export function Gallery({ images, name }: { images: ProductImage[]; name: string
     );
   }
 
-  const span = (i: number) => (i >= 2 ? "lg:col-span-2" : images.length === 1 ? "lg:col-span-6" : "lg:col-span-3");
+  const arrow = "absolute top-[calc(50%-1.25rem)] z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-ink/15 bg-white/90 text-ink shadow-sm backdrop-blur transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
   return (
-    <>
+    <div
+      role="group"
+      aria-roledescription="carrusel"
+      aria-label={`Fotos de ${name}`}
+      className="relative mx-auto w-full max-w-[640px]"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") { e.preventDefault(); goTo(current + 1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); goTo(current - 1); }
+      }}
+    >
       <div
-        role="group"
-        aria-label={`Fotos de ${name}`}
-        className="flex snap-x snap-mandatory gap-2 overflow-x-auto lg:grid lg:grid-cols-6 lg:snap-none lg:overflow-visible"
+        ref={track}
+        tabIndex={total > 1 ? 0 : undefined}
+        className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {images.map((img, i) => (
-          <button
-            type="button"
+          <div
             key={img.url}
-            onClick={() => setOpen(i)}
-            aria-label={`Ampliar: ${altText(img, name, i, images.length)}`}
-            className={`relative aspect-4/5 shrink-0 cursor-zoom-in snap-center bg-paper lg:w-auto lg:shrink ${images.length === 1 ? "w-full" : "w-[88%]"} ${span(i)}`}
+            role="group"
+            aria-roledescription="foto"
+            aria-label={`${i + 1} de ${total}`}
+            className="relative aspect-4/5 w-full shrink-0 snap-center bg-paper"
           >
-            <Image
-              src={img.url}
-              alt={altText(img, name, i, images.length)}
-              fill
-              priority={i === 0}
-              fetchPriority={i === 0 ? "high" : undefined}
-              sizes={i < 2 ? "(min-width: 1280px) 400px, (min-width: 1024px) 33vw, 88vw" : "(min-width: 1024px) 260px, 88vw"}
-              className="object-cover"
-            />
-          </button>
+            <button
+              type="button"
+              onClick={() => setOpen(i)}
+              aria-label={`Ampliar: ${altText(img, name, i, total)}`}
+              className="absolute inset-0 cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ink"
+            >
+              <Image
+                src={img.url}
+                alt={altText(img, name, i, total)}
+                fill
+                priority={i === 0}
+                fetchPriority={i === 0 ? "high" : undefined}
+                sizes="(min-width: 1024px) 640px, 100vw"
+                className="object-cover"
+              />
+            </button>
+          </div>
         ))}
       </div>
-      {open !== null && <Viewer images={images} name={name} start={open} onClose={() => setOpen(null)} />}
-    </>
+
+      {total > 1 && (
+        <>
+          <button type="button" aria-label="Foto anterior" onClick={() => goTo(current - 1)} className={`${arrow} left-3`}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m15 5-7 7 7 7" /></svg>
+          </button>
+          <button type="button" aria-label="Foto siguiente" onClick={() => goTo(current + 1)} className={`${arrow} right-3`}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 5 7 7-7 7" /></svg>
+          </button>
+          <div className="mt-3 flex items-center justify-center gap-2" role="tablist" aria-label="Elegir foto">
+            {images.map((img, i) => (
+              <button
+                key={img.url}
+                type="button"
+                role="tab"
+                aria-selected={i === current}
+                aria-label={`Ver foto ${i + 1}`}
+                onClick={() => goTo(i)}
+                className={`h-2 rounded-full transition-all ${i === current ? "w-6 bg-ink" : "w-2 bg-ink/25 hover:bg-ink/45"}`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+      {open !== null && (
+        <Viewer
+          images={images}
+          name={name}
+          start={open}
+          onClose={(last) => {
+            setOpen(null);
+            if (last !== current) goTo(last);
+          }}
+        />
+      )}
+    </div>
   );
 }
 
@@ -68,7 +137,7 @@ export function Gallery({ images, name }: { images: ProductImage[]; name: string
  * Un toque (o clic) amplía la foto en el punto tocado; con el mouse se recorre moviéndolo y con el dedo arrastrando.
  * En el celular también funciona el gesto de pellizcar del navegador.
  */
-function Viewer({ images, name, start, onClose }: { images: ProductImage[]; name: string; start: number; onClose: () => void }) {
+function Viewer({ images, name, start, onClose }: { images: ProductImage[]; name: string; start: number; onClose: (last: number) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null);
   const [i, setI] = useState(start);
@@ -139,8 +208,10 @@ function Viewer({ images, name, start, onClose }: { images: ProductImage[]; name
   return (
     <dialog
       ref={dialog}
-      onClose={onClose}
+      onClose={() => onClose(i)}
       onKeyDown={(e) => {
+        // El visor vive dentro del carrusel: sin esto, las flechas también moverían el carrusel de atrás.
+        e.stopPropagation();
         if (e.key === "ArrowRight" && total > 1) go(1);
         if (e.key === "ArrowLeft" && total > 1) go(-1);
       }}
