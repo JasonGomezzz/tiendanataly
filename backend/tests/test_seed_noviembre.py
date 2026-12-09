@@ -62,21 +62,21 @@ def test_lo_que_la_tia_no_confirmo_sigue_en_borrador_sin_precio_ni_stock(api):
 def test_lo_confirmado_por_la_tia_sale_publicado_con_precio_stock_y_foto(api):
     seed()
     confirmados = Product.objects.filter(notas_internas__startswith="Confirmado por la tía")
-    # Dos quedan en borrador porque la lista no trae un dato: el polo camel no tiene precio y la polera Armani no tiene talla.
-    incompletos = {"polo-calvin-klein-camel", "polera-armani-exchange-crema"}
-    assert incompletos <= set(confirmados.values_list("slug", flat=True))
+    # El polo camel y la polera Armani se completaron el 9 dic con el precio y la talla del nombre de su foto.
+    assert dict(confirmados.filter(slug__in=["polo-calvin-klein-camel", "polera-armani-exchange-crema"]).values_list("slug", "precio_venta_pen")) == {
+        "polo-calvin-klein-camel": 110, "polera-armani-exchange-crema": 150,
+    }
+    assert ProductVariant.objects.get(producto__slug="polera-armani-exchange-crema").nombre == "M"
     # El polo Michael Kors ya se vendió: sigue en la tienda pero marcado como agotado.
     vendidos = {"polo-michael-kors-negro"}
-    publicables = confirmados.exclude(slug__in=incompletos | vendidos)
+    publicables = confirmados.exclude(slug__in=vendidos)
     assert not publicables.exclude(estado=Product.Estado.PUBLICADO).exists()
     assert not publicables.filter(precio_venta_pen=None).exists()
-    assert not confirmados.filter(slug__in=incompletos).exclude(estado=Product.Estado.BORRADOR).exists()
     for p in publicables.prefetch_related("variantes", "imagenes"):
         assert p.imagenes.all(), p.slug
         assert all(v.stock_disponible >= 1 for v in p.variantes.all()), p.slug
     vitrina = {p["slug"] for p in api.get("/api/v1/products/?page_size=200").json()["results"]}
     assert set(publicables.values_list("slug", flat=True)) <= vitrina
-    assert not vitrina & incompletos
     agotado = next(p for p in api.get("/api/v1/products/?page_size=200").json()["results"] if p["slug"] == "polo-michael-kors-negro")
     assert agotado["agotado"] is True
 
@@ -125,3 +125,4 @@ def test_el_seed_es_idempotente_y_no_pisa_lo_editado_en_el_admin():
     assert (gorra.publico, gorra.nombre) == ("hombre", "Gorra blanca editada")
     assert ProductImage.objects.count() == imagenes
     assert Category.objects.count() == len(CATEGORIAS_EN_ORDEN)
+

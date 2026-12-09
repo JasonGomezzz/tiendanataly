@@ -333,8 +333,9 @@ productos:
     publico: hombre
     descripcion: Polo camel de manga corta con el logo CK en negro y blanco dentro de un recuadro.
     orden: 28
-    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). PENDIENTE: la lista no trae el precio de venta."
-    estado: borrador
+    precio_venta_pen: 110
+    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). Precio y talla del nombre de la foto que pasó Jason (9 dic 2026): confirmar en el ensayo."
+    estado: publicado
     variantes:
       - {sku: CK-PCA-01, nombre: S, atributo: talla, stock: 1}
 
@@ -552,10 +553,10 @@ productos:
     descripcion: Polera crema de cuello redondo con el logo A|X repetido en el borde inferior.
     orden: 45
     precio_venta_pen: 150
-    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). PENDIENTE: la lista no trae la talla."
-    estado: borrador
+    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). Talla M del nombre de la foto que pasó Jason (9 dic 2026): confirmar en el ensayo."
+    estado: publicado
     variantes:
-      - {sku: AX-PCR-01, nombre: Talla por confirmar, atributo: talla, stock: 1}
+      - {sku: AX-PCR-01, nombre: M, atributo: talla, stock: 1}
 
   - slug: vestido-guess-tejido-rayas
     nombre: Vestido tejido Guess a rayas
