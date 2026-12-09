@@ -32,7 +32,9 @@ Precios de referencia vistos en diciembre 2026; confírmalos en la página del p
 
 **Dentro del servidor** (PostgreSQL del compose, fotos y comprobantes en volúmenes de Docker), con respaldo diario cifrado **fuera** del servidor ([respaldos.md](respaldos.md)). 60 GB de disco sobran para el catálogo.
 
-Supabase (PostgreSQL administrado y almacenamiento de archivos) **queda como opción para más adelante**: el plan gratuito no sirve para una tienda (se pausa tras una semana con poca actividad y no trae respaldos automáticos) y el Pro (US$ 25 al mes) costaría más que el servidor. El código para mudarse ya está listo y es opcional por variables: [supabase.md](supabase.md).
+La copia externa de los respaldos va a **Cloudflare R2**, cifrada (10 GB al mes gratis; revisa el plan vigente).
+
+Supabase (PostgreSQL administrado y almacenamiento de archivos) **quedó descartado el 8 dic 2026**: el plan gratuito no sirve para una tienda (se pausa tras una semana con poca actividad y no trae respaldos automáticos) y el Pro (US$ 25 al mes) costaría más que el servidor. Si la tienda crece, el código acepta una base PostgreSQL gestionada (`DATABASE_URL`) y un almacenamiento S3 compatible (`MEDIA_STORAGE=s3`).
 
 ## Dominio
 
