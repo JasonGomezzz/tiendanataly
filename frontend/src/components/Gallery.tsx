@@ -149,10 +149,11 @@ function Viewer({ images, name, start, onClose }: { images: ProductImage[]; name
     const root = document.documentElement;
     const overflow = root.style.overflow;
     root.style.overflow = "hidden";
-    d?.showModal();
+    // Sin close() al desmontar: en desarrollo React monta dos veces y el evento close cerraría el visor recién abierto.
+    // Al quitar el <dialog> del documento, el navegador lo saca solo de la capa superior.
+    if (d && !d.open) d.showModal();
     return () => {
       root.style.overflow = overflow;
-      if (d?.open) d.close();
     };
   }, []);
 
