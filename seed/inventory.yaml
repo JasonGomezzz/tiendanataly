@@ -40,6 +40,8 @@ marcas:
   - {nombre: Truly, slug: truly}
   - {nombre: Clear Beauty, slug: clear-beauty}
   - {nombre: Nanette Lepore, slug: nanette-lepore}
+  - {nombre: GAP, slug: gap}
+  - {nombre: Jessica Simpson, slug: jessica-simpson}
 
 # PLACEHOLDER: costos y cobertura por confirmar con la administradora. Se editan en el admin.
 zonas_envio:
@@ -841,3 +843,296 @@ productos:
     orden: 68
     variantes:
       - {sku: NL-TOA-01, nombre: Única, atributo: unico, stock: 1}
+
+  # --- Fotos y productos nuevos del 9 dic 2026 (datos del nombre de cada foto) ---
+
+  - slug: bolso-gap-cuadros-blanco-negro
+    nombre: Bolso tote GAP a cuadros blanco y negro
+    marca: gap
+    categoria: bolsos
+    publico: mujer
+    descripcion: Bolso tote de lona a cuadros (vichy) blanco y negro, con asas largas y el logo GAP en blanco.
+    orden: 69
+    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
+    estado: borrador
+    variantes:
+      - {sku: GP-TCU-01, nombre: Blanco y negro, atributo: color, stock: 1}
+
+  - slug: bolso-gap-azul-marino-lunares
+    nombre: Bolso tote GAP azul marino con lunares
+    marca: gap
+    categoria: bolsos
+    publico: mujer
+    descripcion: Bolso tote de lona azul marino con lunares blancos, asas largas y el logo GAP en blanco.
+    orden: 70
+    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
+    estado: borrador
+    variantes:
+      - {sku: GP-TAL-01, nombre: Azul marino, atributo: color, stock: 1}
+
+  - slug: bolso-gap-crema-logo-negro
+    nombre: Bolso tote GAP crema
+    marca: gap
+    categoria: bolsos
+    publico: mujer
+    descripcion: Bolso tote de lona crema con asas largas y el logo GAP en negro.
+    orden: 71
+    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
+    estado: borrador
+    variantes:
+      - {sku: GP-TCR-01, nombre: Crema, atributo: color, stock: 1}
+
+  - slug: bolso-gap-rojo
+    nombre: Bolso tote GAP rojo
+    marca: gap
+    categoria: bolsos
+    publico: mujer
+    descripcion: Bolso tote de lona roja con asas largas y el logo GAP en blanco.
+    orden: 72
+    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
+    estado: borrador
+    variantes:
+      - {sku: GP-TRO-01, nombre: Rojo, atributo: color, stock: 1}
+
+  - slug: bolso-gap-rojo-lunares
+    nombre: Bolso tote GAP rojo con lunares
+    marca: gap
+    categoria: bolsos
+    publico: mujer
+    descripcion: Bolso tote de lona roja con lunares blancos, asas largas y el logo GAP en blanco.
+    orden: 73
+    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
+    estado: borrador
+    variantes:
+      - {sku: GP-TRL-01, nombre: Rojo, atributo: color, stock: 1}
+
+  - slug: bolso-gap-fucsia-logo-blanco
+    nombre: Bolso tote GAP fucsia
+    marca: gap
+    categoria: bolsos
+    publico: mujer
+    descripcion: Bolso tote de lona fucsia con asas y el logo GAP en blanco.
+    orden: 74
+    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
+    estado: borrador
+    variantes:
+      - {sku: GP-TFU-01, nombre: Fucsia, atributo: color, stock: 1}
+
+  - slug: gorra-tommy-hilfiger-blanca
+    nombre: Gorra Tommy Hilfiger blanca
+    marca: tommy-hilfiger
+    categoria: gorras
+    publico: unisex
+    descripcion: Gorra blanca con el nombre Tommy Hilfiger bordado al frente y visera curva.
+    orden: 75
+    precio_venta_pen: 110
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    estado: publicado
+    variantes:
+      - {sku: TH-GBL-01, nombre: Única, atributo: unico, stock: 1}
+
+  - slug: gorra-tommy-hilfiger-azul-marino
+    nombre: Gorra Tommy Hilfiger azul marino
+    marca: tommy-hilfiger
+    categoria: gorras
+    publico: unisex
+    descripcion: Gorra azul marino con el nombre Tommy Hilfiger bordado al frente y visera curva.
+    orden: 76
+    precio_venta_pen: 110
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    estado: publicado
+    variantes:
+      - {sku: TH-GAM-01, nombre: Única, atributo: unico, stock: 1}
+
+  - slug: gorra-tommy-hilfiger-camel
+    nombre: Gorra Tommy Hilfiger camel con logo TH
+    marca: tommy-hilfiger
+    categoria: gorras
+    publico: unisex
+    descripcion: Gorra camel con el monograma TH bordado al frente y visera curva.
+    orden: 77
+    precio_venta_pen: 110
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    estado: publicado
+    variantes:
+      - {sku: TH-GCA-01, nombre: Única, atributo: unico, stock: 1}
+
+  - slug: babydoll-jessica-simpson-rosado
+    nombre: Babydoll Jessica Simpson rosado
+    marca: jessica-simpson
+    categoria: ropa-interior
+    publico: mujer
+    descripcion: Babydoll rosado con copas de encaje y falda de tul.
+    orden: 78
+    precio_venta_pen: 120
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    estado: publicado
+    variantes:
+      - {sku: JS-BDR-01, nombre: M, atributo: talla, stock: 1}
+      - {sku: JS-BDR-02, nombre: L, atributo: talla, stock: 1}
+
+  - slug: conjunto-lenceria-juicy-rojo
+    nombre: Conjunto de lencería Juicy Couture rojo
+    marca: juicy-couture
+    categoria: ropa-interior
+    publico: mujer
+    descripcion: Conjunto de lencería rojo de encaje de Juicy Couture.
+    orden: 79
+    precio_venta_pen: 110
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    estado: publicado
+    variantes:
+      - {sku: JC-LRO-01, nombre: M, atributo: talla, stock: 1}
+
+  - slug: pack-3-brasieres-bebe-girls
+    nombre: Pack de 3 brasieres bebe girls
+    marca: bebe
+    categoria: ropa-interior
+    publico: mujer
+    descripcion: Pack de 3 brasieres sin costuras de la línea bebe girls, en beige, gris y celeste.
+    orden: 80
+    precio_venta_pen: 90
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    estado: publicado
+    variantes:
+      - {sku: BB-PB3-01, nombre: L, atributo: talla, stock: 1}
+
+  - slug: pijama-juicy-rosada-camisa-pantalon
+    nombre: Pijama Juicy Couture rosada, camisa y pantalón
+    marca: juicy-couture
+    categoria: conjuntos-polerones
+    publico: mujer
+    descripcion: Pijama rosada de camisa de manga corta con botones y pantalón largo, con el logo Juicy estampado.
+    orden: 81
+    precio_venta_pen: 140
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    estado: publicado
+    variantes:
+      - {sku: JC-PRC-01, nombre: M, atributo: talla, stock: 1}
+
+  - slug: bata-juicy-fucsia
+    nombre: Bata Juicy Couture fucsia
+    marca: juicy-couture
+    categoria: conjuntos-polerones
+    publico: mujer
+    descripcion: Bata fucsia de felpa con cinturón y el logo Juicy en la espalda.
+    orden: 82
+    precio_venta_pen: 140
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    estado: publicado
+    variantes:
+      - {sku: JC-BFU-01, nombre: S, atributo: talla, stock: 1}
+
+  - slug: bata-juicy-blanca-logos
+    nombre: Bata Juicy Couture blanca con logos
+    marca: juicy-couture
+    categoria: conjuntos-polerones
+    publico: mujer
+    descripcion: Bata blanca de felpa con el logo Juicy Couture estampado en rosado y cinturón.
+    orden: 83
+    precio_venta_pen: 140
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    estado: publicado
+    variantes:
+      - {sku: JC-BBL-01, nombre: L, atributo: talla, stock: 1}
+
+  - slug: pijama-juicy-rosada-caja
+    nombre: Pijama Juicy Couture rosada en empaque de regalo
+    marca: juicy-couture
+    categoria: conjuntos-polerones
+    publico: mujer
+    descripcion: Pijama rosada de Juicy Couture en su empaque de regalo con cinta.
+    orden: 84
+    precio_venta_pen: 140
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    estado: publicado
+    variantes:
+      - {sku: JC-PRE-01, nombre: S, atributo: talla, stock: 1}
+
+  - slug: pijama-juicy-animal-print-marron
+    nombre: Pijama Juicy Couture animal print marrón
+    marca: juicy-couture
+    categoria: conjuntos-polerones
+    publico: mujer
+    descripcion: Pijama animal print marrón de Juicy Couture en su empaque de regalo con cinta.
+    orden: 85
+    precio_venta_pen: 140
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    estado: publicado
+    variantes:
+      - {sku: JC-PAM-01, nombre: L, atributo: talla, stock: 1}
+
+  - slug: polo-tommy-rayas-azul-marino-blanco
+    nombre: Polo Tommy Hilfiger a rayas azul marino y blanco
+    marca: tommy-hilfiger
+    categoria: polos
+    publico: unisex
+    descripcion: Polo de manga corta a rayas anchas azul marino y blanco.
+    orden: 86
+    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
+    estado: borrador
+    variantes:
+      - {sku: TH-PRA-01, nombre: S, atributo: talla, stock: 1}
+      - {sku: TH-PRA-02, nombre: L, atributo: talla, stock: 1}
+
+  - slug: polo-tommy-blanco-franja-azul-roja
+    nombre: Polo Tommy Hilfiger blanco con franjas
+    marca: tommy-hilfiger
+    categoria: polos
+    publico: hombre
+    descripcion: Polo blanco de manga corta con franjas azul y roja en el pecho.
+    orden: 87
+    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
+    estado: borrador
+    variantes:
+      - {sku: TH-PBF-01, nombre: M, atributo: talla, stock: 1}
+
+  - slug: polo-tommy-azul-marino-franja-blanca-roja
+    nombre: Polo Tommy Hilfiger azul marino con franjas
+    marca: tommy-hilfiger
+    categoria: polos
+    publico: hombre
+    descripcion: Polo azul marino de manga corta con franjas blanca y roja en el pecho.
+    orden: 88
+    precio_venta_pen: 120
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    estado: publicado
+    variantes:
+      - {sku: TH-PAF-01, nombre: S, atributo: talla, stock: 1}
+
+  - slug: polo-tommy-guinda-franja-azul-blanca
+    nombre: Polo Tommy Hilfiger guinda con franjas
+    marca: tommy-hilfiger
+    categoria: polos
+    publico: hombre
+    descripcion: Polo guinda de manga corta con franjas blanca y azul en el pecho.
+    orden: 89
+    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
+    estado: borrador
+    variantes:
+      - {sku: TH-PGF-01, nombre: M, atributo: talla, stock: 1}
+
+  - slug: polo-guess-negro-triangulo
+    nombre: Polo Guess negro con logo de triángulo
+    marca: guess
+    categoria: polos
+    publico: mujer
+    descripcion: Polo negro de manga corta con el logo del triángulo Guess al frente.
+    orden: 90
+    precio_venta_pen: 80
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    estado: publicado
+    variantes:
+      - {sku: GU-PTR-01, nombre: S, atributo: talla, stock: 1}
+
+  - slug: sandalias-calvin-klein-jeans-negras
+    nombre: Sandalias Calvin Klein Jeans negras
+    marca: calvin-klein
+    categoria: calzado
+    publico: hombre
+    descripcion: Sandalias tipo slide negras con el logo CK en blanco en la tira.
+    orden: 91
+    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
+    estado: borrador
+    variantes:
+      - {sku: CK-SCJ-01, nombre: "38 (8)", atributo: talla, stock: 1}

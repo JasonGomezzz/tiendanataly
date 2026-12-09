@@ -18,7 +18,7 @@ from tests.factories import make_product
 pytestmark = pytest.mark.django_db
 
 SEED = Path(settings.BASE_DIR).parent / "seed"
-TOTAL_SEED = 62  # 20 iniciales + 48 de noviembre, menos 1 fusionado, 7 descartados por la tía (4 bolsos y 3 productos que nunca llegaron) y más las toallas y el corazón rosado
+TOTAL_SEED = 85  # 20 iniciales + 48 de noviembre, menos 1 fusionado, 7 descartados por la tía (4 bolsos y 3 productos que nunca llegaron), más las toallas, el corazón rosado y los 23 del 9 dic
 
 EXPECTED_STOCK = {
     "bolso-corazon-rosado": 1,
@@ -67,6 +67,10 @@ PRECIOS_CONFIRMADOS = {
 CONFIRMADOS_DIC = {"aceite-after-shave-truly", "billetera-guess-negra", "billetera-steve-madden-blanca", "bolso-juicy-monograma-hebilla", "bolso-juicy-negro-corazon", "bolso-marron-monograma", "bolso-tommy-baguette-gamuza", "bolso-tommy-camara-marron", "bolso-tommy-media-luna-marron", "conjunto-calvin-klein-gris-claro", "conjunto-calvin-klein-negro-gris", "conjunto-juicy-top-short-negro", "cooler-bag-juicy-negro", "gorra-guess-cuadros", "gorra-new-balance-azul-marino", "gorra-new-balance-gris", "pack-4-polos-us-polo-blanco-gris", "pack-6-medias-us-polo", "pack-panties-encaje-juicy", "pack-polos-tommy-cotton-essentials", "pack-tangas-steve-madden", "panalero-rosado-juicy", "pantuflas-juicy-animal-print", "polo-armani-exchange-blanco-brillos", "polo-bugs-bunny-rojo", "polera-armani-exchange-crema", "polo-calvin-klein-camel", "polo-calvin-klein-negro-estampado", "polo-calvin-klein-negro-logo-azul", "polo-calvin-klein-rojo-brillos", "polo-camisero-tommy-rayas-azul", "polo-guess-beige-acanalado", "polo-guess-henley-negro", "polo-tommy-hilfiger-negro-letras", "polo-tommy-hilfiger-rosado", "reloj-steve-madden-dorado", "sandalias-calvin-klein-negras", "set-reloj-aeropostale-plateado", "set-reloj-us-polo-dorado", "toalla-nanette-lepore-bordo", "vestido-guess-tejido-rayas"}
 
 
+# Productos nuevos del 9 dic 2026 con precio y talla en el nombre de la foto: salen publicados.
+# Los que no traen precio (bolsos GAP, tres polos Tommy y las sandalias CK Jeans) quedan en borrador.
+NUEVOS_DIC = {"babydoll-jessica-simpson-rosado", "bata-juicy-blanca-logos", "bata-juicy-fucsia", "conjunto-lenceria-juicy-rojo", "gorra-tommy-hilfiger-azul-marino", "gorra-tommy-hilfiger-blanca", "gorra-tommy-hilfiger-camel", "pack-3-brasieres-bebe-girls", "pijama-juicy-animal-print-marron", "pijama-juicy-rosada-caja", "pijama-juicy-rosada-camisa-pantalon", "polo-guess-negro-triangulo", "polo-tommy-azul-marino-franja-blanca-roja"}
+
 def test_seed_carga_los_precios_confirmados_y_publica_solo_lo_completo():
     call_command("seed_inventory", dir=str(SEED), verbosity=0)
     assert Product.objects.count() == TOTAL_SEED
@@ -75,7 +79,7 @@ def test_seed_carga_los_precios_confirmados_y_publica_solo_lo_completo():
     # Sin costos cargados: la administradora los completa con la calculadora.
     assert not Product.objects.exclude(precio_compra_usd=None, margen=None).exists()
     publicados = set(Product.objects.filter(estado="publicado").values_list("slug", flat=True))
-    assert publicados == {"bolso-corazon-rosado", "bolso-corazon-negro-brillos"} | CONFIRMADOS_DIC
+    assert publicados == {"bolso-corazon-rosado", "bolso-corazon-negro-brillos"} | CONFIRMADOS_DIC | NUEVOS_DIC
 
     # El polo Michael Kors ya se vendió: sigue visible, marcado como agotado y con su precio.
     polo = Product.objects.get(slug="polo-michael-kors-negro")

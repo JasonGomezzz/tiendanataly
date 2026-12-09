@@ -126,3 +126,19 @@ def test_el_seed_es_idempotente_y_no_pisa_lo_editado_en_el_admin():
     assert ProductImage.objects.count() == imagenes
     assert Category.objects.count() == len(CATEGORIAS_EN_ORDEN)
 
+
+def test_los_productos_nuevos_del_9_dic_traen_foto_y_sin_precio_quedan_en_borrador(api):
+    seed()
+    nuevos = Product.objects.filter(notas_internas__contains="9 dic 2026").exclude(
+        slug__in=["polo-calvin-klein-camel", "polera-armani-exchange-crema"]
+    )
+    assert nuevos.count() == 23
+    assert not [p.slug for p in nuevos.prefetch_related("imagenes") if not p.imagenes.all()]
+    sin_precio = nuevos.filter(precio_venta_pen=None)
+    assert sin_precio.count() == 10
+    assert not sin_precio.exclude(estado=Product.Estado.BORRADOR).exists()
+    assert not nuevos.exclude(precio_venta_pen=None).exclude(estado=Product.Estado.PUBLICADO).exists()
+    assert Product.objects.get(slug="bolso-gap-rojo").marca.nombre == "GAP"
+    assert list(ProductVariant.objects.filter(producto__slug="babydoll-jessica-simpson-rosado").order_by("id").values_list("nombre", flat=True)) == ["M", "L"]
+    vitrina = {p["slug"] for p in api.get("/api/v1/products/?page_size=200").json()["results"]}
+    assert "gorra-tommy-hilfiger-camel" in vitrina and "bolso-gap-rojo" not in vitrina
