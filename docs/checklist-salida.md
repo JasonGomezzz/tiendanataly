@@ -4,16 +4,16 @@
 
 | Prueba | Resultado |
 |---|---|
-| Tests automáticos (permisos, IDOR, stock, concurrencia, pagos, Culqi, webhooks, panel, seguridad, antispam, envíos, analítica, almacenamiento) | 454 en verde sobre PostgreSQL con las 7 ramas de noviembre juntas, incluida la concurrencia de la última unidad; `makemigrations --check` sin cambios |
+| Tests automáticos (permisos, IDOR, stock, concurrencia, pagos, Culqi, webhooks, panel, seguridad, antispam, envíos, analítica, almacenamiento) | 625 en verde en `main` (8 dic 2026); la CI los corre sobre PostgreSQL en cada PR, incluida la concurrencia de la última unidad y `makemigrations --check` |
 | Pedido de punta a punta en el navegador (local, 28 nov 2026) | bolso → checkout con distrito Miraflores (delivery S/ 10, total S/ 130) → Yape → comprobante guardado en almacenamiento privado → la administradora lo ve en el panel y aprueba → pedido **Pagado**, página «¡Gracias por tu compra!», Ventas con 1 pedido en Lima/Miraflores, `audit_stock` consistente; el comprobante sin sesión responde 403 |
 | Carga: 40 visitantes simultáneos 30 s (home, tienda, producto, API) | 4 895 peticiones, 0 errores, p95 ≈ 166 ms, ≈ 160 req/s en una sola máquina local |
 | Carga: 30 compradoras a la vez por la **última unidad** | exactamente **1** pedido creado, 29 "sin stock", `audit_stock` consistente |
 | Respaldo y restauración | restauración en base de prueba con los mismos conteos |
-| Supabase simulado en local (fase 6) | base copiada con `migrar-a-supabase.sh` (45 tablas, mismos conteos), RLS sin políticas: `anon` sin permisos y 0 filas aunque se le devuelva `SELECT`; respaldo por `DATABASE_URL` con TLS 1.3 y restauración por URL con los mismos conteos; comprobantes con 404 en `/media/comprobantes/` (Caddy) y 403 para Staff, clientas y visitantes |
 | Bloqueo por intentos fallidos detrás del proxy | bloquea por IP real aunque el atacante falsifique `X-Forwarded-For` |
 | `pip-audit` y `npm audit` | 0 vulnerabilidades conocidas |
 | Imágenes de producción (local, 30 nov 2026) | backend 552 → 419 MB, como `app` (UID 10001), sin pytest, moto, pip-audit, tests ni `.env`; tienda 334 MB como `node`, sin código fuente ni `.env`. Pila de `docker-compose.prod.yml` en el puerto 8180: `/health/` 200, tienda 200, worker y beat ejecutando tareas; `deploy.sh` probado con respaldo previo, cambio de dueño de volúmenes viejos y vuelta atrás automática ante una tienda que no arranca |
-| Lighthouse móvil (build de producción, local) | producto: rendimiento 98, LCP 2.3 s; accesibilidad 100, SEO 100, buenas prácticas 96. **Home: rendimiento 93–96, LCP 2.7–3.3 s (meta 2.5 s no alcanzada en laboratorio local)**: reevaluar ya desplegado con CDN/HTTP2 real |
+| Lighthouse móvil (build de producción, local) | producto: rendimiento 98, LCP 2.3 s; accesibilidad 100, SEO 100, buenas prácticas 96. **Home: rendimiento 93–96, LCP 2.7–3.3 s (meta 2.5 s no alcanzada en laboratorio local)**: reevaluar en el servidor de prueba (HTTP/2 de Caddy en Lightsail) |
+| Ensayo en Lightsail 2 GB, São Paulo (8 dic 2026, `SITE_ENV=staging`) | compilado en el servidor en 1,5 min; toda la pila usa 1,1 GB de RAM y quedan unos 700 MB libres; certificado emitido solo; 401 sin contraseña y `noindex`; `/media/comprobantes/` en 404; respaldo y restauración con los mismos conteos. Destapó el error 500 del ingreso al admin de Django con 2FA (corregido en el PR #58) |
 
 ## Antes de abrir al público (bloqueantes)
 
@@ -35,44 +35,33 @@
 - [ ] Variables del repositorio en GitHub para compilar la tienda (`NEXT_PUBLIC_SITE_URL` con el dominio real, nombre y las opcionales; ver `docs/despliegue.md`, sección 7) y check verde de *Imágenes de producción* en `main`.
 - [ ] Servidor creado (Lightsail São Paulo 2 GB: IP estática, firewall con 22 solo a tu IP, 80 y 443, llave SSH, Docker) y `docker login ghcr.io` con un token de solo `read:packages`; primer despliegue con `scripts/deploy.sh <sha>` (ver `docs/despliegue.md`, sección 8).
 - [x] WhatsApp del negocio y titular de Yape/Plin y de las cuentas (la dueña), cargados en la base local desde `seed/negocio.local.yaml`.
-- [ ] Datos reales que faltan: tipo de cambio, margen, reparto de los splash por fragancia y stock de pañalero, relojes, set de 4 splash y Peach.
+- [ ] Datos reales que faltan: tipo de cambio, margen, reparto de los splash por fragancia y Peach.
 - [ ] **Tarifas de envío reales** en `/admin` → Envíos: delivery en Lima por zona o distrito (¿y el Callao, `0701`?) y el tarifario del courier a provincias (Shalom, Olva u otro), cargado por CSV. Hoy quedan las tarifas de ejemplo migradas de las zonas anteriores (S/ 10 Lima Metropolitana, S/ 20 resto del Perú, recojo gratis). Ver `docs/direcciones-y-envio.md`, parte 1.
 - [ ] Peso y medidas de los productos empacados (`/admin` → Productos → *Medidas*) o, al menos, el peso por defecto y el divisor volumétrico del courier en Ajustes → *Envíos*.
 - [x] El DNI de la dueña **no hace falta** para la tienda: no se muestra en el sitio ni se guarda en el sistema. Solo lo pedirían Culqi, el banco o SUNAT si ella abre una cuenta o un RUC, y lo escribe ella misma en esos formularios oficiales (nunca en un chat).
-- [x] Precios de venta confirmados: corazón negro S/ 130, corazón rojo S/ 120, plateado S/ 120, pañalero rosado S/ 130, reloj plateado bebe S/ 80, set reloj Aéropostale rosado S/ 100 (cargados en `seed/inventory.yaml`; los 3 bolsos corazón quedan publicados, el resto en borrador hasta tener stock).
-- [x] Más precios confirmados: mochila negra acolchada S/ 150, bandolero cuadrado S/ 130 (el negro; se asumió igual para el blanco), crema Cucumber S/ 40, splash clásica S/ 50 con **oferta 2 por S/ 90** (las dos unidades pueden ser de fragancias distintas) y set Guess Red S/ 180.
-- [x] Set de 3 mini perfumes Bombshell S/ 90 y set de 4 splash S/ 75 (publicados / en borrador según stock).
-- [x] Más precios: mochila rosa PINK S/ 85, bandolero cuadrado negro S/ 130 y **blanco S/ 120** (ahora son dos productos), splash vainilla y Midnight Marshmallow S/ 50, Piña Tropicale y PINK Pineapple S/ 45. La crema Cucumber (S/ 40) **no se promociona**: queda en borrador sin foto.
-- [ ] Precio pendiente: Peach (marca/línea sin confirmar). Stock pendiente de todo lo que está en borrador.
+- [x] Precios, tallas y stock confirmados por la dueña en su planilla (5 y 7 dic 2026, PR #54): **41 productos publicados y 1 agotado** (el polo Michael Kors, vendido). Las mochilas y el set de mini perfumes que nunca llegaron se quitaron; la categoría Mochilas vuelve cuando lleguen nuevas.
+- [x] Quedan en borrador lo que no estaba en su lista (gorras, relojes, splash y sets de fragancia, polo Guess marmoleado, pack de polos U.S. Polo oscuros, bóxers Nautica, crema Cucumber y sérum), el polo CK camel (sin precio) y la polera Armani crema (sin talla).
+- [ ] Por confirmar con la dueña: talla del pack U.S. Polo, de las tangas Steve Madden y de los panties Juicy; si las toallas Nanette Lepore son una o un juego; si los dos sets Aéropostale se separan (dama y hombre). Precio y línea de Peach.
 - [x] Catálogo de mujer y hombre: cada producto tiene público (mujer, hombre o unisex; lo unisex sale en las dos secciones), menú con Mujer, Hombre y Todo, y `/tienda/mujer` y `/tienda/hombre` en el sitemap. Categorías nuevas: Polos, Conjuntos y polerones, Vestidos, Ropa interior, Gorras y Calzado; *Cuidado corporal* pasa a llamarse *Cuidado personal*.
-- [x] 48 productos del catálogo de noviembre cargados en `seed/inventory.yaml` con fotos propias, **en borrador, sin precio y con stock 0**. El número de la planilla está al inicio de sus notas internas.
-- [ ] Catálogo de noviembre: la dueña manda precios, stock y tallas en la planilla numerada (1 a 48). Por confirmar con ella: el producto bordó con bordado dorado, si el set de reloj Aéropostale rosado y el pañalero rosado de las fotos nuevas son los mismos que ya están en la tienda, la marca del serum (en la caja se lee Clear Beauty), si la prenda animal print de Juicy es bata o vestido, si los conjuntos Calvin Klein son de adulto o de niño, si el polo Armani Exchange con brillos es de mujer y el color de tres prendas que en la foto se ven distintas (ver notas internas).
+- [x] Planilla de la dueña (precios, stock y tallas del catálogo de noviembre) recibida y cargada en `seed/inventory.yaml` (PR #54). El número de la planilla sigue al inicio de las notas internas de cada producto.
 - [x] Aviso de marcas: dice que la tienda no está afiliada a ninguna de las marcas que vende (pie de página, ficha de producto y términos). La migración solo cambia el texto si nadie lo había editado.
 - [ ] Regla nueva de **ropa interior sin cambios ni devoluciones** por higiene (salvo falla de fábrica o producto equivocado, Ley 29571): incluirla en la revisión del asesor junto con los demás textos legales.
 - [x] Medios de pago cargados en la base local: Yape y Plin (mismo número), transferencia BCP e Interbank con su CCI. Los números **no están en el repositorio**: viven en `seed/negocio.local.yaml` (ignorado por git).
 - [ ] En producción: copiar `seed/negocio.local.yaml` al servidor y correr `python manage.py load_business_data`, o escribirlos en `/admin` → Ajustes (Yape/Plin y *Cuentas para transferencias*). El archivo ya incluye WhatsApp y titulares; al guardar desde `/admin` la tienda se actualiza al instante.
-- [ ] Fotos finales de producto (ver `docs/guia-fotos.md`) y logo oficial (`frontend/public/brand/logo.png`, ver `docs/marca.md`).
+- [x] Logo oficial (`frontend/public/brand/logo.png`, ver `docs/marca.md`).
+- [ ] Fotos finales de producto en 1200 × 1500 px, JPG sRGB (ver `docs/guia-fotos.md`).
 - [x] **Fotos sin metadatos**: toda foto de producto, reseña o comprobante se regraba al guardarse sin EXIF (GPS de donde se tomó, celular, fecha), XMP, IPTC ni comentarios, derecha y con el lado mayor hasta `MAX_IMAGE_SIDE_PX` (2560 px). Ver `docs/guia-fotos.md`.
-- [ ] Si el servidor ya tiene fotos o comprobantes subidos antes de ese cambio: `$P exec backend python manage.py limpiar_metadatos_fotos --dry-run`, revisar el conteo y correrlo sin `--dry-run` (si te mudas a Supabase, después de `migrar_medios`). Se puede repetir: lo limpio no se toca.
+- [ ] Si el servidor ya tiene fotos o comprobantes subidos antes de ese cambio: `$P exec backend python manage.py limpiar_metadatos_fotos --dry-run`, revisar el conteo y correrlo sin `--dry-run`. Se puede repetir: lo limpio no se toca.
 - [ ] **Textos legales** revisados con un asesor: términos, privacidad (Ley 29733), cambios y devoluciones, **Libro de Reclamaciones** (verificar los requisitos vigentes de Indecopi para venta online y completar razón social/RUC en Ajustes).
 - [x] Decidido: la dueña vende como **persona natural sin RUC**. Pendiente: poner su nombre completo como titular en términos y privacidad (textos marcados con corchetes; ahí no va el DNI) y que un contador o abogado confirme qué datos del titular debe mostrar una persona natural. Ojo: una actividad comercial habitual suele requerir inscribirse en SUNAT (RUC y régimen), y es probable que Culqi y otras pasarelas lo pidan para abrir la cuenta; confírmalo con un contador antes de depender de la pasarela. La facturación electrónica sigue fuera de alcance (los campos RUC/DNI ya existen).
 - [ ] Probar un pedido completo real: Yape/Plin con comprobante → aprobación en el panel → entrega.
 - [ ] Alta en Google Search Console con el `sitemap.xml`; revisar la vista previa al compartir un producto en WhatsApp/Instagram.
 
-## Supabase: base y archivos (opcional; no se usa al lanzar, decisión del 8 dic 2026; guía en `docs/supabase.md`)
+## Base y archivos (dentro del servidor)
 
-Se lanza con PostgreSQL y archivos dentro del servidor. Los puntos sin marcar de esta sección solo aplican si más adelante se decide mudar la tienda a Supabase.
+Supabase quedó **descartado** el 8 dic 2026: costaba más que el servidor. La base (PostgreSQL), las fotos (volumen `media`) y los comprobantes (volumen `private_media`) viven en el servidor, con respaldo diario y copia externa cifrada en Cloudflare R2. El código genérico sigue por si la tienda crece: `DATABASE_URL` para una base PostgreSQL gestionada y `MEDIA_STORAGE=s3` para un almacenamiento S3 compatible (por ejemplo R2).
 
-- [x] Código listo y opcional por variables: `DATABASE_URL` (SSL obligatorio en producción, pooler en modo sesión), `MEDIA_STORAGE=s3` (fotos en bucket público, comprobantes en bucket privado con URL firmada de 120 s), `docker-compose.supabase.yml`, `migrar-a-supabase.sh`, `migrar_medios`, `supabase-rls.sql` y respaldo por `DATABASE_URL`.
 - [x] Comprobantes de pago privados también con disco local (volumen `private_media` + vista protegida del panel). Al actualizar el servidor: `migrar_medios --origen /app/media --borrar-comprobantes-publicos` (ver `docs/despliegue.md`, sección 4).
-- [ ] Proyecto de Supabase a nombre de la dueña, **plan Pro** (el gratuito se pausa por inactividad), región **São Paulo (sa-east-1)**, *Enforce SSL* activo. Verificar precio y límites vigentes.
-- [ ] VPS en la misma región o lo más cerca posible; medir la latencia a la base (`docs/supabase.md`, sección 8).
-- [ ] Buckets `fotos` (público) y `comprobantes` (privado), conexión S3 activa y llaves S3 solo en `.env.prod`.
-- [ ] Mudanza hecha con `migrar-a-supabase.sh` (todas las tablas en `ok`) y `migrar_medios`; tienda arrancada con `docker-compose.supabase.yml`.
-- [ ] RLS verificado desde afuera con la llave publishable (`curl` de `docs/supabase.md`, sección 5): ninguna tabla devuelve datos. Repetir el script de RLS después de cada despliegue con migraciones.
-- [ ] Con una cuenta real: subir una foto y un comprobante, abrir el comprobante desde el panel (URL firmada) y comprobar que deja de abrir a los 120 s.
-- [ ] Respaldo diario contra Supabase con `BACKUP_MEDIA_REMOTES` y copia externa cifrada, y una restauración de prueba en `db-local`.
-- [ ] Rotar si alguna vez se exponen: contraseña de la base de Supabase y llaves S3 de Storage.
 
 ## Analítica y cookies (ver `docs/analitica.md`)
 
@@ -97,11 +86,11 @@ Se lanza con PostgreSQL y archivos dentro del servidor. Los puntos sin marcar de
 
 ## P0 de lanzamiento (Fase 3)
 
-- [x] **Staging con noindex y contraseña** (en código): `SITE_ENV=staging` → `robots.txt` con `Disallow: /`, `X-Robots-Tag: noindex, nofollow` en todas las respuestas (también errores) y contraseña en Caddy (`STAGING_AUTH_USER` / `STAGING_AUTH_HASH`). Producción no cambia. Falta: levantar el servidor de staging (ver `docs/despliegue.md`).
+- [x] **Staging con noindex y contraseña** (en código): `SITE_ENV=staging` → `robots.txt` con `Disallow: /`, `X-Robots-Tag: noindex, nofollow` en todas las respuestas (también errores) y contraseña en Caddy (`STAGING_AUTH_USER` / `STAGING_AUTH_HASH`). Producción no cambia. Levantado el 8 dic 2026 en Lightsail 2 GB (São Paulo) con una dirección `sslip.io`: 401 sin contraseña y `noindex` comprobados.
 - [x] **HTTPS, HSTS y un solo dominio** (en código): Caddy pone HSTS de un año en todas las respuestas HTTPS (tienda, API y fotos; nunca en `localhost`) y responde 301 de `www` al dominio principal con `SITE_WWW_ADDRESS`. Caddyfile validado con `caddy:2` en modo producción, staging y local (`localhost` y `:80`). Falta: registro DNS de `www` y probar con el dominio real (`curl -I https://www.tu-dominio.pe/x?y=1` → 301 a `https://tu-dominio.pe/x?y=1`).
 - [x] **Antispam** en checkout, registro, recuperar contraseña, comprobante y Libro de Reclamaciones: honeypot siempre activo (rechazo silencioso que parece éxito) + Cloudflare Turnstile validado en Django, opcional. Si Cloudflare no responde, **falla abierto** (decisión documentada en `docs/despliegue.md`). Falta (opcional): crear el widget en Cloudflare y poner `TURNSTILE_SECRET_KEY` y `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
 - [x] **Botón flotante de WhatsApp** en la tienda con mensaje según la página (en producto: nombre y enlace), 56 px, `aria-label` y foco visible. No aparece en `/admin`, `/checkout` ni en la página del pedido (que ya tiene su botón de WhatsApp con los datos del pedido: una sola llamada a la acción). Sube sola si hay aviso de cookies (`--consent-offset`).
-- [ ] **LCP del home < 2.5 s en móvil**: cambios hechos, **medición pendiente** con Lighthouse móvil al integrar (antes: 2.7–3.3 s). Qué cambió: la foto principal es la única imagen precargada (`preload` + `fetchPriority="high"`, AVIF/WebP, `sizes` que en celular pide la versión de 640 px); las 2 primeras tarjetas de «Toda la colección» ya no se precargan (están bajo el pliegue y competían por ancho de banda); el logo de la cabecera carga con prioridad baja y sin precarga. Se revisó y ya estaba bien: `next/font` autoalojado con `display: swap` (solo 2 fuentes precargadas, ≈ 64 KB), home estático con ISR y el script de Turnstile no se carga en el home.
+- [ ] **LCP del home < 2.5 s en móvil**: cambios hechos, **medición pendiente** con Lighthouse móvil en el servidor de prueba (antes: 2.7–3.3 s). Qué cambió: la foto principal es la única imagen precargada (`preload` + `fetchPriority="high"`, AVIF/WebP, `sizes` que en celular pide la versión de 640 px); las 2 primeras tarjetas de «Toda la colección» ya no se precargan (están bajo el pliegue y competían por ancho de banda); el logo de la cabecera carga con prioridad baja y sin precarga. Se revisó y ya estaba bien: `next/font` autoalojado con `display: swap` (solo 2 fuentes precargadas, ≈ 64 KB), home estático con ISR y el script de Turnstile no se carga en el home.
 - [x] **Accesibilidad**: fotos de la galería con alt «Producto, foto N de M», logo del pie «Logo de …»; las fotos de categoría quedan con `alt=""` a propósito (el nombre ya está en el enlace). Contraste AA: todos los colores de texto del tema pasan (umber 6.8:1, rose-text 5.4:1 sobre blanco); se corrigió el texto de error de la bolsa (rose 2.8:1 → rose-text), los placeholders (→ umber) y el anillo de foco (rose → rose-text, 5.4:1). No se cambió ningún color del tema.
 - [x] **Borrar datos de prueba**: `python manage.py purge_test_data --dry-run` (solo cuenta) y `--confirm` (borra en una transacción). Ver abajo.
 
@@ -119,7 +108,7 @@ Se lanza con PostgreSQL y archivos dentro del servidor. Los puntos sin marcar de
    - [ ] `GOOGLE_OAUTH_CLIENT_ID` / `NEXT_PUBLIC_GOOGLE_CLIENT_ID`: el cliente de producción, que solo autoriza el dominio real (no el de staging ni `localhost`).
    - [ ] `CULQI_*`: en producción vacías mientras Culqi siga en pausa; nunca llaves `test` en producción.
    - [ ] `STAGING_AUTH_USER` / `STAGING_AUTH_HASH`: una contraseña propia de staging, distinta de cualquier otra.
-   - [ ] Respaldos: `RCLONE_CONFIG_B2_KEY` y `RCLONE_CONFIG_OFFSITE_PASSWORD` (guardar esta última fuera del servidor: sin ella no se restaura), `BACKUP_PING_URL`.
+   - [ ] Respaldos: `RCLONE_CONFIG_R2_ACCESS_KEY_ID` / `RCLONE_CONFIG_R2_SECRET_ACCESS_KEY` (llave de R2 limitada al bucket) y `RCLONE_CONFIG_OFFSITE_PASSWORD` (guardar esta última fuera del servidor: sin ella no se restaura), `BACKUP_PING_URL`.
    - [ ] `SENTRY_DSN` del proyecto de producción (`SENTRY_ENVIRONMENT=production`; staging con el suyo).
 
 ## Para activar Culqi (EN PAUSA desde el 27 nov 2026; después del lanzamiento)
