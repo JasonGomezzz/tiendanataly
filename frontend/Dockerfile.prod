@@ -50,6 +50,8 @@ ENV NODE_ENV=production \
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
+# Carpeta del volumen next_images (docker-compose.prod.yml): Docker lo crea con este dueño, así "node" puede escribir.
+RUN mkdir -p .next/cache/images && chown -R node:node .next/cache
 USER node
 EXPOSE 3000
 # Mismo chequeo que docker-compose.prod.yml.

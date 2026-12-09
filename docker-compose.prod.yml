@@ -113,6 +113,10 @@ services:
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
+    volumes:
+      # Las fotos que Next ya convirtió a AVIF/WebP sobreviven a cada despliegue; sin esto el servidor las vuelve a
+      # convertir todas y las primeras visitas esperan. Solo las imágenes: la caché de datos y páginas se renueva.
+      - next_images:/app/.next/cache/images
     environment:
       API_INTERNAL_URL: http://backend:8000
       REVALIDATE_SECRET: ${REVALIDATE_SECRET}
@@ -198,3 +202,4 @@ volumes:
   backups:
   caddy_data:
   caddy_config:
+  next_images:
