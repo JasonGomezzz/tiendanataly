@@ -108,7 +108,7 @@ def test_el_seed_asigna_publico_variantes_y_fotos_segun_la_lista():
 
     assert fotos("bolso-tommy-baguette-gamuza") == 3
     assert fotos("polo-michael-kors-negro") == 2  # delante y atrás (vendido: se ve como agotado)
-    assert fotos("conjunto-calvin-klein-negro-gris") == 2  # conjunto y buzo de frente
+    assert fotos("conjunto-calvin-klein-negro-gris") == 4  # conjunto, buzo de frente, espalda y detalle
     assert fotos("conjunto-juicy-top-short-negro") == 2  # top y short + bata
     assert list(ProductImage.objects.filter(producto__slug="polera-armani-exchange-crema").values_list("orden", flat=True)) == [0, 1]
     # Las filas por confirmar con la administradora no duplican productos ni dejan el borrador fusionado.
