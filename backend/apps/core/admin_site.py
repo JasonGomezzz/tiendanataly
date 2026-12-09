@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.contrib.admin import AdminSite
 from django.contrib.admin.forms import AdminAuthenticationForm
-from django_otp.admin import OTPAdminAuthenticationForm
+from django_otp.admin import OTPAdminAuthenticationForm, OTPAdminSite
 
 
 class TiendaAdminSite(AdminSite):
@@ -28,7 +28,9 @@ class TiendaAdminSite(AdminSite):
     def login(self, request, extra_context=None):
         if settings.ADMIN_REQUIRE_2FA:
             self.login_form = OTPAdminAuthenticationForm
-            self.login_template = "otp/admin/login.html"
+            # La plantilla la elige django-otp según la versión de Django (hoy "otp/admin111/login.html").
+            # Escribir la ruta a mano rompía el ingreso con un 500: "otp/admin/login.html" no existe.
+            self.login_template = OTPAdminSite.login_template
         else:
             self.login_form = AdminAuthenticationForm
             self.login_template = None

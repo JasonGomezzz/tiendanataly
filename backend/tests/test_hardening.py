@@ -67,6 +67,28 @@ def test_el_admin_de_django_exige_2fa_en_produccion(client, admin_role, settings
     assert r.status_code == 302 and "login" in r.url
 
 
+def test_la_pagina_de_ingreso_del_admin_con_2fa_abre_y_pide_el_codigo(client, settings):
+    settings.ADMIN_REQUIRE_2FA = True
+    r = client.get("/" + settings.ADMIN_URL_PATH + "login/")
+    assert r.status_code == 200
+    assert 'name="otp_token"' in r.content.decode()
+
+
+def test_el_admin_de_django_deja_entrar_con_clave_y_codigo(client, admin_role, settings):
+    settings.ADMIN_REQUIRE_2FA = True
+    enroll(admin_role.username)
+    url = "/" + settings.ADMIN_URL_PATH + "login/"
+    datos = {"username": admin_role.username, "password": PASSWORD}
+    # Paso 1: con la clave correcta y sin código, la página ofrece elegir el dispositivo.
+    r = client.post(url, datos)
+    assert r.status_code == 200 and 'name="otp_device"' in r.content.decode()
+    # Paso 2: con el dispositivo TOTP y el código del celular, entra.
+    totp = TOTPDevice.objects.get(user=admin_role)
+    r = client.post(url, {**datos, "otp_device": totp.persistent_id, "otp_token": totp_now(admin_role)})
+    assert r.status_code == 302
+    assert client.get("/" + settings.ADMIN_URL_PATH).status_code == 200
+
+
 def test_los_errores_no_filtran_trazas(api, settings):
     settings.DEBUG = False
     r = api.get("/api/v1/products/no-existe/")
