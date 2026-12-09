@@ -3,6 +3,7 @@ import hmac
 import uuid
 
 from django.conf import settings
+from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers, status
@@ -21,6 +22,7 @@ from .models import Payment
 from .providers import get_provider
 from .providers.culqi_client import CulqiError
 from .services import PaymentError
+from .tasks import avisar_comprobante_subido
 from .webhooks import InvalidEvent, process_event
 
 
@@ -59,6 +61,8 @@ class ManualPaymentView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
             payment.nota = f"Transferencia {s.validated_data['banco']}"[:255]
             payment.save(update_fields=["nota", "actualizado_en"])
         enqueue("payment.proof_uploaded", {"pedido": order.pk, "pago": payment.pk, "monto": str(payment.monto)})
+        # Correo a la dueña con la captura, cuando el pago ya quedó guardado.
+        transaction.on_commit(lambda: avisar_comprobante_subido.delay(payment.pk))
         return Response({"estado": payment.estado, "monto": str(payment.monto)}, status=status.HTTP_201_CREATED)
 
 
