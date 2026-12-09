@@ -22,10 +22,10 @@ Las fotos tomadas dentro de la tienda (gente al fondo, luz mixta, mano sostenien
 Misma luz y mismo fondo para todas las prendas de una categoría: en la grilla se ven parejas.
 
 ## Medida y formato al exportar
-- **1200 × 1500 px**, vertical 4:5 (la misma proporción de un post de Instagram, 1080 × 1350). Mínimo 1080 × 1350.
+- **1600 × 2000 px**, vertical 4:5 (la misma proporción de un post de Instagram, 1080 × 1350). Mínimo 1080 × 1350.
 - **JPG**, color **sRGB**, calidad 85 a 90: cada foto queda entre 150 y 400 KB.
 - No HEIC (la tienda no lo acepta) ni PNG para fotos (pesa de 5 a 10 veces más).
-- **Más grande no se ve mejor.** La página nunca pide más de unos 1280 px: Next convierte cada foto a AVIF o WebP del tamaño de cada pantalla (en la grilla del celular, unos 40 a 70 KB). Una foto más grande solo ocupa disco y le da más trabajo al servidor.
+- **Por qué 1600 × 2000.** En la grilla y en la ficha la página pide fotos de unos 1280 px como máximo: Next convierte cada foto a AVIF o WebP del tamaño de cada pantalla (en la grilla del celular, unos 40 a 70 KB). Solo al tocar una foto para ampliarla se pide la versión grande, y con 1600 × 2000 el zoom muestra la tela y las etiquetas nítidas. Más grande ya no se nota: solo ocupa disco y le da más trabajo al servidor.
 - Nombre del archivo, si van al repo: `<slug>.jpg` es la principal y `<slug>-2.jpg`, `<slug>-3.jpg`… las siguientes.
 
 ## Reglas
