@@ -40,6 +40,12 @@ class StoreSettings(models.Model):
     )
     minutos_reserva = models.PositiveSmallIntegerField("minutos que se reserva una unidad", default=15)
 
+    # Avisos a la dueña: aquí llega un correo con la captura cada vez que una clienta sube su comprobante.
+    correo_avisos = models.EmailField(
+        "correo para avisos de pedidos", blank=True,
+        help_text="Aquí llega un correo con la captura cada vez que una clienta sube su comprobante. Vacío = sin avisos.",
+    )
+
     # Pagos manuales
     yape_numero = models.CharField(max_length=20, blank=True)
     yape_titular = models.CharField(max_length=120, blank=True)
