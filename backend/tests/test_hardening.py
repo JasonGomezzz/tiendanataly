@@ -67,6 +67,39 @@ def test_el_admin_de_django_exige_2fa_en_produccion(client, admin_role, settings
     assert r.status_code == 302 and "login" in r.url
 
 
+def test_la_pagina_de_ingreso_del_admin_con_2fa_abre_con_usuario_y_clave(client, settings):
+    # Desde django-otp 1.7.6 el ingreso es en dos pasos: el código se pide recién cuando la clave es correcta.
+    settings.ADMIN_REQUIRE_2FA = True
+    r = client.get("/" + settings.ADMIN_URL_PATH + "login/")
+    html = r.content.decode()
+    assert r.status_code == 200
+    assert 'name="username"' in html and 'name="password"' in html
+    assert 'name="otp_token"' not in html
+
+
+def test_con_la_clave_equivocada_el_admin_no_pide_el_codigo(client, admin_role, settings):
+    settings.ADMIN_REQUIRE_2FA = True
+    enroll(admin_role.username)
+    r = client.post("/" + settings.ADMIN_URL_PATH + "login/", {"username": admin_role.username, "password": "no-es-la-clave"})
+    assert r.status_code == 200 and 'name="otp_token"' not in r.content.decode()
+
+
+def test_el_admin_de_django_deja_entrar_con_clave_y_codigo(client, admin_role, settings):
+    settings.ADMIN_REQUIRE_2FA = True
+    enroll(admin_role.username)
+    url = "/" + settings.ADMIN_URL_PATH + "login/"
+    datos = {"username": admin_role.username, "password": PASSWORD}
+    # Paso 1: con la clave correcta, la página muestra el dispositivo y pide el código (la clave queda escrita).
+    r = client.post(url, datos)
+    html = r.content.decode()
+    assert r.status_code == 200 and 'name="otp_device"' in html and 'name="otp_token"' in html
+    # Paso 2: con el dispositivo TOTP y el código del celular, entra.
+    totp = TOTPDevice.objects.get(user=admin_role)
+    r = client.post(url, {**datos, "otp_device": totp.persistent_id, "otp_token": totp_now(admin_role)})
+    assert r.status_code == 302
+    assert client.get("/" + settings.ADMIN_URL_PATH).status_code == 200
+
+
 def test_los_errores_no_filtran_trazas(api, settings):
     settings.DEBUG = False
     r = api.get("/api/v1/products/no-existe/")
