@@ -8,6 +8,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.utils import timezone
 
+from . import fotos
 from .models import WebhookOutbox
 
 MAX_ATTEMPTS = 8
@@ -69,3 +70,10 @@ def revalidate_frontend():
     )
     with urllib.request.urlopen(req, timeout=10):
         return True
+
+
+@shared_task(ignore_result=True)
+def calentar_fotos(rutas):
+    """Deja convertidas en la caché de Next estas fotos (apps/integrations/fotos.py). Sin reintentos: si falla,
+    la foto se convierte igual la primera vez que alguien la vea."""
+    return fotos.calentar(rutas)

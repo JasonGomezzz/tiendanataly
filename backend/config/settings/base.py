@@ -296,6 +296,12 @@ CULQI_WEBHOOK_SECRET = env("CULQI_WEBHOOK_SECRET", default="")
 CULQI_WEBHOOK_BASIC_USER = env("CULQI_WEBHOOK_BASIC_USER", default="")
 CULQI_WEBHOOK_BASIC_PASSWORD = env("CULQI_WEBHOOK_BASIC_PASSWORD", default="")
 FRONTEND_URL = env("FRONTEND_URL", default="http://frontend:3000")
+# Fotos listas de antemano (apps/integrations/fotos.py): el worker pide a Next cada foto nueva en estos anchos, en AVIF y
+# WebP, para que la clienta reciba la versión ya convertida. Deben ser los images.deviceSizes de frontend/next.config.ts
+# más el 384 de imageSizes que usan las tarjetas en celulares (tests/test_calentar_fotos.py lo vigila).
+FOTOS_ANCHOS = [384, 640, 828, 1080, 1600]
+FOTOS_CALIDAD = 75  # la calidad por defecto de next/image en la tienda
+FOTOS_PRECALENTAR = env.bool("FOTOS_PRECALENTAR", default=True)
 REVALIDATE_SECRET = env("REVALIDATE_SECRET", default="")
 N8N_WEBHOOK_URL = env("N8N_WEBHOOK_URL", default="")
 N8N_WEBHOOK_SECRET = env("N8N_WEBHOOK_SECRET", default="")
