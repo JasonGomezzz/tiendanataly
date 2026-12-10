@@ -2,14 +2,14 @@
 # pip-compile (versiones exactas y hashes) usando el mismo Python de la imagen:
 #   sh scripts/compilar-requirements.sh                          # tras editar este archivo
 #   sh scripts/compilar-requirements.sh --upgrade-package django # subir una dependencia dentro de su rango
-Django>=5.2,<5.3
+Django>=5.2.20,<5.3
 djangorestframework>=3.16,<4
 django-filter>=25.1
 django-environ>=0.12
 django-cors-headers>=4.7
 django-csp>=4.0
 django-axes>=8.0
-django-otp>=1.6
+django-otp>=1.7.6
 qrcode>=8.2
 psycopg[binary]>=3.3.6
 celery>=5.6.3,<6
@@ -22,4 +22,4 @@ sentry-sdk>=2.20,<3
 django-storages[s3]>=1.14.6
 boto3>=1.36
 # «Continuar con Google»: verificación del ID token en el servidor (ver apps/accounts/google.py).
-google-auth>=2.63,<3
+google-auth>=2.63.3,<3
