@@ -3,7 +3,7 @@
 //  2) ultima_unidad: 30 compradoras intentan comprar LA ÚLTIMA unidad del mismo producto a la vez
 //
 // Ejecutar (con la tienda levantada; BASE sin barra final):
-//   docker run --rm -i -e BASE=https://host.docker.internal:8443 -e SLUG=mochila-negra-acolchada \
+//   docker run --rm -i -e BASE=https://host.docker.internal:8443 -e SLUG=bolso-corazon-negro-brillos \
 //     grafana/k6 run - < loadtest/k6-tienda.js
 //
 // IMPORTANTE: subir los límites por IP solo en el entorno de prueba (THROTTLE_CHECKOUT=1000/min, etc.),
@@ -13,7 +13,7 @@ import { check, group, sleep } from "k6";
 import { Counter } from "k6/metrics";
 
 const BASE = __ENV.BASE || "https://localhost:8443";
-const SLUG = __ENV.SLUG || "mochila-negra-acolchada";
+const SLUG = __ENV.SLUG || "bolso-corazon-negro-brillos";
 export const options = {
   insecureSkipTLSVerify: true,
   scenarios: {

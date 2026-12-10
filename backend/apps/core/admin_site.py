@@ -30,6 +30,7 @@ class TiendaAdminSite(AdminSite):
             self.login_form = OTPAdminAuthenticationForm
             # La plantilla la elige django-otp según la versión de Django (hoy "otp/admin111/login.html").
             # Escribir la ruta a mano rompía el ingreso con un 500: "otp/admin/login.html" no existe.
+            # Desde django-otp 1.7.6 el ingreso es en dos pasos: usuario y clave, y después el código.
             self.login_template = OTPAdminSite.login_template
         else:
             self.login_form = AdminAuthenticationForm
