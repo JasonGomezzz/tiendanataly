@@ -143,6 +143,8 @@ def test_los_productos_nuevos_del_9_dic_traen_foto_y_precio_y_salen_publicados(a
     # Polos Tommy del mismo modelo: S/ 110 el de rayas, el blanco y el guinda con franjas.
     for slug in ("polo-tommy-rayas-azul-marino-blanco", "polo-tommy-blanco-franja-azul-roja", "polo-tommy-guinda-franja-azul-blanca"):
         assert Product.objects.get(slug=slug).precio_venta_pen == 110, slug
+    # El azul marino con franjas se queda en S/ 120, como decía el nombre de su foto (confirmado el 9 dic).
+    assert Product.objects.get(slug="polo-tommy-azul-marino-franja-blanca-roja").precio_venta_pen == 120
     # Bolsos GAP: S/ 110 los de color entero y S/ 120 los que tienen diseño (cuadros o lunares).
     precios = dict(Product.objects.filter(slug__startswith="bolso-gap-").values_list("slug", "precio_venta_pen"))
     assert {s for s, v in precios.items() if v == 120} == {"bolso-gap-cuadros-blanco-negro", "bolso-gap-azul-marino-lunares", "bolso-gap-rojo-lunares"}

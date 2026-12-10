@@ -1103,7 +1103,7 @@ productos:
     descripcion: Polo azul marino de manga corta con franjas blanca y roja en el pecho.
     orden: 88
     precio_venta_pen: 120
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026). Precio confirmado el 9 dic: S/ 120, más que los otros polos Tommy con franjas."
     estado: publicado
     variantes:
       - {sku: TH-PAF-01, nombre: S, atributo: talla, stock: 1}
