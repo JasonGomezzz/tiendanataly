@@ -17,8 +17,8 @@ FILE_FIELDS = [
 class Command(BaseCommand):
     help = (
         "Copia las fotos y comprobantes que figuran en la base desde carpetas locales al almacenamiento "
-        "configurado: Supabase Storage (MEDIA_STORAGE=s3) o, con disco local, la carpeta privada de comprobantes. "
-        "No borra nada salvo que se pida --borrar-comprobantes-publicos. Ver docs/supabase.md."
+        "configurado: un almacenamiento S3 compatible (MEDIA_STORAGE=s3) o, con disco local, la carpeta privada de "
+        "comprobantes. No borra nada salvo que se pida --borrar-comprobantes-publicos. Ver docs/despliegue.md, sección 4."
     )
 
     def add_arguments(self, parser):

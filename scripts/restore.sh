@@ -3,21 +3,21 @@
 # Uso: sh restore.sh /backups/db-YYYYMMDD-HHMMSS.dump [base_destino]
 # Variables: PGHOST PGUSER PGPASSWORD
 #
-# Base externa (Supabase, desastre): sh restore.sh /backups/db-...dump 'postgresql://...?sslmode=require'
+# Base externa (si algún día se usa DATABASE_URL): sh restore.sh /backups/db-...dump 'postgresql://...?sslmode=require'
 # Reemplaza las tablas de la tienda en esa base (esquema public) en una sola transacción.
 set -eu
 
 FILE="${1:?Indica el archivo .dump}"
 TARGET="${2:-restauracion_prueba}"
 
-# El esquema public ya existe en toda base nueva (y en Supabase no es nuestro): se restaura su contenido, no el esquema.
+# El esquema public ya existe en toda base nueva (y en una base gestionada no es nuestro): se restaura su contenido, no el esquema.
 LISTA="$(mktemp)"
 pg_restore -l "$FILE" | grep -v -E ' (SCHEMA - public|COMMENT - SCHEMA public) ' > "$LISTA"
 
 case "$TARGET" in
   postgres://*|postgresql://*)
     pg_restore --clean --if-exists --no-owner --no-privileges --single-transaction -L "$LISTA" --dbname="$TARGET" "$FILE"
-    echo "Restaurado en la base externa. Vuelve a correr: psql \"\$DATABASE_URL\" -v ON_ERROR_STOP=1 -f scripts/supabase-rls.sql"
+    echo "Restaurado en la base externa."
     exit 0
     ;;
 esac
