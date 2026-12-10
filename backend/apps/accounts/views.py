@@ -1,9 +1,12 @@
+import logging
+
 from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.contrib.auth.password_validation import validate_password
-from django.db import transaction
+from django.db import IntegrityError, transaction
+from django.http import Http404
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
 from django.utils.encoding import force_bytes, force_str
@@ -18,15 +21,18 @@ from rest_framework.views import APIView
 
 from apps.core import antispam
 from apps.core.api import CsrfProtectedMixin, ScopedThrottleMixin
+from apps.core.audit import log_action
 from apps.core.ip import client_ip
+from apps.core.models import AuditLog
 
-from . import emails, verification
+from . import emails, google, verification
 from .models import Consent, Customer
 from .serializers import (
     AddressSerializer,
     CustomerSerializer,
     EmailVerificationResendSerializer,
     EmailVerifySerializer,
+    GoogleLoginSerializer,
     LoginSerializer,
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
@@ -34,6 +40,7 @@ from .serializers import (
 )
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 
 def _reset_sent():
@@ -49,6 +56,12 @@ def _verificacion_pendiente(email):
         "email": str(email or "").strip().lower()[:254],
         "detail": f"Te enviamos un enlace para confirmar tu correo (vence en {vence}). Ábrelo y luego ingresa con tu contraseña.",
     }
+
+
+REGISTRO_NO_DISPONIBLE = (
+    "Por ahora no se pueden crear cuentas con correo y contraseña. Puedes comprar sin cuenta: "
+    "al terminar te damos un enlace para seguir tu pedido."
+)
 
 
 def _reenvio_enviado():
@@ -87,6 +100,10 @@ class RegisterView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
 
     @transaction.atomic
     def post(self, request):
+        if not emails.registro_con_correo_disponible():
+            # Verificación activa sin correo configurado: nadie recibiría el enlace. No se crea nada y se dice claro
+            # (la tienda ya oculta el formulario: lo informa store-settings/public como registro_con_correo).
+            return Response({"detail": REGISTRO_NO_DISPONIBLE, "registro_no_disponible": True}, status=status.HTTP_403_FORBIDDEN)
         if antispam.honeypot_filled(request.data):
             antispam.log_honeypot(request)
             # Parece una cuenta creada, pero no se crea ni se inicia sesión.
@@ -116,6 +133,129 @@ class RegisterView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):
             return Response(_verificacion_pendiente(user.email), status=status.HTTP_201_CREATED)
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")
         return Response(CustomerSerializer(customer).data, status=status.HTTP_201_CREATED)
+
+
+# --- Continuar con Google (opcional; apps/accounts/google.py y docs/acceso-con-google.md) -----------------
+
+GOOGLE_ERROR = "No pudimos ingresar con tu cuenta de Google. Inténtalo de nuevo o ingresa con tu correo y contraseña."
+
+
+class GoogleEnabledMixin:
+    """Sin GOOGLE_OAUTH_CLIENT_ID los endpoints de Google responden 404, igual que una ruta que no existe.
+    Va primero en la herencia para decidir antes que CSRF y throttling."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if not google.activo():
+            raise Http404
+        return super().dispatch(request, *args, **kwargs)
+
+
+class GoogleNonceView(GoogleEnabledMixin, APIView):
+    """Nonce de este navegador para Google Identity Services: el ID token solo sirve en la sesión que lo pidió."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response({"nonce": google.nonce_de_la_sesion(request.session)}, headers={"Cache-Control": "no-store"})
+
+
+class GoogleLoginView(GoogleEnabledMixin, CsrfProtectedMixin, ScopedThrottleMixin, APIView):
+    """Ingresa (o crea la cuenta) con el ID token de Google, verificado aquí. Nunca para cuentas del panel."""
+
+    permission_classes = [AllowAny]
+    throttle_scope = "google_login"
+
+    def post(self, request):
+        s = GoogleLoginSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        d = s.validated_data
+        try:
+            claims = google.verificar_id_token(d["credential"], request.session.get(google.SESSION_NONCE))
+        except google.GoogleNoDisponible:
+            return Response({"detail": "No pudimos conectar con Google. Inténtalo de nuevo en unos minutos."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        except google.CorreoNoVerificado:
+            return Response({"detail": "Tu cuenta de Google no tiene el correo confirmado. Confírmalo en Google o compra sin cuenta."}, status=status.HTTP_400_BAD_REQUEST)
+        except google.TokenInvalido as exc:
+            logger.info("Acceso con Google rechazado: %s.", exc)  # solo el motivo: nunca el token ni el correo
+            return Response({"detail": GOOGLE_ERROR}, status=status.HTTP_400_BAD_REQUEST)
+
+        email = str(claims["email"]).strip().lower()
+        sub = str(claims["sub"])
+        # Primero la cuenta ya unida a esta cuenta de Google; si no hay, la que tenga su correo.
+        user = User.objects.filter(google_sub=sub).first() or User.objects.filter(email__iexact=email).first()
+
+        if user is not None and (user.is_staff or user.is_superuser):
+            # El panel entra solo con contraseña y 2FA: respuesta genérica (no revela que es una cuenta del panel) y registro.
+            logger.warning("Intento de ingresar con Google a una cuenta del panel (usuario %s): rechazado.", user.pk)
+            log_action(request, AuditLog.Accion.ACCION, user, cambios={"evento": "Ingreso con Google rechazado: las cuentas del panel entran con contraseña y 2FA"})
+            return Response({"detail": GOOGLE_ERROR}, status=status.HTTP_400_BAD_REQUEST)
+        if user is not None and not user.is_active:
+            logger.info("Acceso con Google a una cuenta desactivada (usuario %s): rechazado.", user.pk)
+            return Response({"detail": GOOGLE_ERROR}, status=status.HTTP_400_BAD_REQUEST)
+        if user is not None and user.google_sub != sub:
+            if user.google_sub:
+                logger.info("La cuenta %s ya está unida a otra cuenta de Google: rechazado.", user.pk)
+                return Response({"detail": GOOGLE_ERROR}, status=status.HTTP_400_BAD_REQUEST)
+            if not google.google_es_dueno_del_correo(claims):
+                # Google no responde por ese correo (no es Gmail ni Workspace): la cuenta de la tienda no se entrega
+                # solo con Google; se entra con la contraseña o se recupera por correo.
+                return Response(
+                    {"detail": "Ya tienes una cuenta con ese correo. Ingresa con tu contraseña o, si no la recuerdas, usa «¿Olvidaste tu contraseña?».", "usar_contrasena": True},
+                    status=status.HTTP_409_CONFLICT,
+                )
+
+        nueva = user is None
+        if nueva:
+            if not (d["acepta_privacidad"] and d["acepta_terminos"]):
+                # Igual que en el registro: sin las dos casillas no se crea nada. La tienda las pide y reenvía el mismo token.
+                return Response(
+                    {
+                        "detail": "Para crear tu cuenta, acepta la política de privacidad y los términos y condiciones.",
+                        "requiere_consentimiento": True, "email": email, "nombre": google.nombre(claims),
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            try:
+                user, customer = self._crear_cuenta(request, claims, email, sub, d["acepta_marketing"])
+            except IntegrityError:  # otra petición creó la misma cuenta a la vez
+                return Response({"detail": GOOGLE_ERROR}, status=status.HTTP_400_BAD_REQUEST)
+        else:
+            campos = []
+            if not user.google_sub:
+                user.google_sub = sub
+                campos.append("google_sub")
+            if not user.email_verificado and user.email.lower() == email:  # Google ya confirmó que ese correo es suyo
+                user.email_verificado = True
+                campos.append("email_verificado")
+            if campos:
+                user.save(update_fields=campos)
+            customer, _ = Customer.objects.get_or_create(
+                user=user, defaults={"nombre": user.get_full_name() or google.nombre(claims), "telefono": user.telefono, "email": user.email},
+            )
+
+        # login() cambia la llave de la sesión (y el token CSRF): una sesión fijada antes no queda abierta.
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        request.session.pop(google.SESSION_NONCE, None)  # el mismo token no vuelve a servir
+        return Response(
+            {"id": user.pk, "email": user.email, "nombre": customer.nombre, "is_staff": False, "cuenta_nueva": nueva},
+            status=status.HTTP_201_CREATED if nueva else status.HTTP_200_OK,
+        )
+
+    @staticmethod
+    def _crear_cuenta(request, claims, email, sub, acepta_marketing):
+        nombre = google.nombre(claims)
+        with transaction.atomic():
+            # Sin contraseña utilizable: entra con Google (o elige una con «¿Olvidaste tu contraseña?», que llega a su correo).
+            user = User.objects.create_user(
+                username=email, email=email, password=None, first_name=nombre[:150], email_verificado=True, google_sub=sub,
+            )
+            customer = Customer.objects.create(user=user, nombre=nombre, telefono="", email=email)
+            ip = _client_ip(request)
+            Consent.objects.create(customer=customer, tipo=Consent.Tipo.PRIVACIDAD, ip=ip)
+            Consent.objects.create(customer=customer, tipo=Consent.Tipo.TERMINOS, ip=ip)
+            if acepta_marketing:
+                Consent.objects.create(customer=customer, tipo=Consent.Tipo.MARKETING, ip=ip)
+        return user, customer
 
 
 class LoginView(CsrfProtectedMixin, ScopedThrottleMixin, APIView):

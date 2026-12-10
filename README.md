@@ -22,7 +22,7 @@ Todo el trabajo está unido en `main`. Lo que falta para abrir al público (domi
 | Producción | Respaldos con copia externa cifrada y aviso, healthchecks, un solo `beat`, Sentry opcional | Hecha; falta crear las cuentas externas |
 | Mujer y hombre | Público por producto (mujer, hombre o unisex), secciones `/tienda/mujer` y `/tienda/hombre`, 48 productos de noviembre con fotos propias | Hecha; los nuevos quedan en borrador hasta tener precio, stock y talla |
 
-Documentación: [despliegue](docs/despliegue.md) · [VPS o Vercel](docs/hosting-opciones.md) · [envíos por ubigeo y Google Maps](docs/direcciones-y-envio.md) · [respaldos](docs/respaldos.md) · [checklist de salida](docs/checklist-salida.md) · [Culqi y n8n](docs/pagos-culqi.md) · [marca](docs/marca.md) · [guía de fotos](docs/guia-fotos.md).
+Documentación: [despliegue](docs/despliegue.md) · [dónde alojar (Lightsail + Cloudflare)](docs/hosting-opciones.md) · [envíos por ubigeo y Google Maps](docs/direcciones-y-envio.md) · [respaldos](docs/respaldos.md) · [checklist de salida](docs/checklist-salida.md) · [cuentas sin correo y acceso con Google](docs/acceso-con-google.md) · [Culqi y n8n](docs/pagos-culqi.md) · [marca](docs/marca.md) · [guía de fotos](docs/guia-fotos.md).
 
 Analítica: [GA4 con aviso de cookies y página «Ventas» del panel](docs/analitica.md) (opcional con `NEXT_PUBLIC_GA_ID`; la página Ventas funciona siempre).
 
@@ -37,7 +37,7 @@ docker compose up --build
 
 Esto arranca Postgres, Redis, el backend (migra y crea los roles solo), el worker y el beat de Celery, y el frontend.
 
-El panel de la administradora está en `/admin` (login con correo, contraseña y código 2FA). Producción: ver [docs/despliegue.md](docs/despliegue.md) y `docker-compose.prod.yml`.
+El panel de la administradora está en `/admin` (login con correo, contraseña y código 2FA). Producción: ver [docs/despliegue.md](docs/despliegue.md) y `docker-compose.prod.yml` (imágenes en GHCR que publica la CI y `scripts/deploy.sh`).
 
 | Servicio | URL |
 |---|---|
@@ -81,6 +81,8 @@ La sesión del panel (cuentas `is_staff`, por la API o por el admin de Django) s
 - **Confirmar el correo** (`ACCOUNT_EMAIL_VERIFICATION=true`, por defecto): al registrarse en `/cuenta` no se inicia sesión. Llega un correo con un enlace firmado que vence a las `EMAIL_VERIFICATION_TIMEOUT` (48 h) y abre `/verificar-correo`; confirmar **no** inicia sesión, luego se ingresa con la contraseña. Si intenta ingresar sin confirmar, `/cuenta` se lo dice y ofrece reenviar el enlace (máximo 3 correos por hora a la misma dirección y `THROTTLE_EMAIL_VERIFICATION` por IP; la respuesta es la misma exista o no la cuenta). Restablecer la contraseña desde el correo también lo confirma.
 - Las cuentas que ya existían quedaron verificadas (migración `accounts.0003`). El staff (2FA) y la compra como invitada no cambian. El admin de Django muestra y permite marcar *correo verificado*.
 - En desarrollo el correo sale en el log del backend (`docker compose logs backend`); en producción hace falta SMTP. Con `ACCOUNT_EMAIL_VERIFICATION=false` (solo entornos sin correo) el registro inicia sesión como antes.
+- **Sin SMTP** (con la verificación activa) `/cuenta` no ofrece crear cuenta con contraseña y ofrece comprar sin cuenta; el endpoint de registro responde 403 sin crear nada y al arrancar aparece el aviso `accounts.W001`. Nunca un 503 por falta de correo.
+- **«Continuar con Google»** (opcional, `GOOGLE_OAUTH_CLIENT_ID` y `NEXT_PUBLIC_GOOGLE_CLIENT_ID`): botón oficial de Google; Django verifica el ID token y las cuentas del panel nunca entran así. Ver [docs/acceso-con-google.md](docs/acceso-con-google.md).
 - **Recuperar contraseña**: el enlace vence a las `PASSWORD_RESET_TIMEOUT` (1 h), sirve una sola vez y el correo dice cuánto dura. Al cambiarla se cierran las demás sesiones de esa clienta (Django invalida las sesiones cuyo hash ya no calza con la contraseña).
 
 ## Tests
@@ -97,6 +99,10 @@ Sin Docker se puede correr casi todo sobre SQLite (el test de concurrencia se om
 cd backend && pip install -r requirements-dev.txt
 TEST_DB=sqlite pytest
 ```
+
+### Dependencias de Python
+
+Los rangos viven en `backend/requirements.in` (producción) y `backend/requirements-dev.in` (tests). `requirements.txt` y `requirements-dev.txt` tienen las versiones exactas con hashes que genera pip-compile, y los tests usan las mismas versiones que producción. Para agregar o subir una, edita el `.in` y corre `sh scripts/compilar-requirements.sh` (o `--upgrade-package nombre`); después `docker compose build backend` y los tests. Dependabot hace lo mismo cada semana.
 
 Auditoría de stock (compara contadores con el libro de movimientos):
 
@@ -120,9 +126,11 @@ Todas están documentadas en [`.env.example`](.env.example). Los secretos solo v
 
 ## Pendientes de negocio
 
-Precios de compra y venta, reparto de los 5 splash clásicos por fragancia, línea exacta de la crema (`crema-corporal-cucumber`), nombre/logo/colores/WhatsApp definitivos, RUC y pasarela, zonas y costos de envío, dominio y hosting. Todo se edita desde el admin; nada está fijo en código.
+Precios de compra y venta, reparto de los 5 splash clásicos por fragancia, línea exacta de la crema (`crema-corporal-cucumber`), nombre/logo/colores/WhatsApp definitivos, RUC y pasarela, zonas y costos de envío, y comprar el dominio a nombre de la dueña. El hosting ya está decidido: AWS Lightsail São Paulo de 2 GB con el DNS en Cloudflare (ver [docs/hosting-opciones.md](docs/hosting-opciones.md)). Todo lo del negocio se edita desde el admin; nada está fijo en código.
 
-## Backups (resumen; se completa en la fase 5)
+## Backups
+
+En producción el servicio `backup` respalda cada 24 h la base, las fotos y los comprobantes, con copia cifrada fuera del servidor y aviso si falla: ver [docs/respaldos.md](docs/respaldos.md). En desarrollo, a mano:
 
 ```bash
 docker compose exec db pg_dump -U $POSTGRES_USER -Fc $POSTGRES_DB > backups/tienda.dump

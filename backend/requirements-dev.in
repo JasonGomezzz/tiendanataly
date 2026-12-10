@@ -1,0 +1,8 @@
+# Dependencias de desarrollo y tests (se fijan en requirements-dev.txt junto con requirements.txt).
+# -c: las de producción quedan en la MISMA versión que requirements.txt, así los tests prueban lo que se despliega.
+-c requirements.txt
+-r requirements.in
+pytest>=9.2.0
+pytest-django>=4.14.0
+pip-audit>=2.7
+moto[s3]>=5.1

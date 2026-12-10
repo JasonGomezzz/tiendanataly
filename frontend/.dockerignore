@@ -1,2 +1,15 @@
+# Lo que nunca entra al contexto de la imagen: dependencias y builds locales, secretos y archivos del editor.
 node_modules
 .next
+out
+coverage
+.env
+.env.*
+**/.env
+**/.env.*
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+Dockerfile*
+.dockerignore
+**/.DS_Store

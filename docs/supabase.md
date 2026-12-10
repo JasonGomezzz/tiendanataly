@@ -1,6 +1,8 @@
-# Supabase en producción: base de datos y archivos
+# Supabase: base de datos y archivos (opcional, para más adelante)
 
-Decisión del 27 nov 2026: en producción, PostgreSQL y los archivos (fotos y comprobantes) van en **Supabase**. Django sigue siendo el dueño de los datos: no se usa Supabase Auth ni `supabase-js` en el navegador, y la API pública de Supabase queda cerrada (RLS). En desarrollo todo sigue igual: el Postgres del compose y el disco local.
+> **Estado al 8 dic 2026: no se usa al lanzar.** El 27 nov se había decidido llevar la base y los archivos a Supabase; el 8 dic se cambió: la tienda sale con PostgreSQL dentro del servidor y las fotos en su disco, con respaldo diario cifrado fuera del servidor ([respaldos.md](respaldos.md)). Motivo: el plan gratuito no sirve para una tienda y el Pro costaría más que el propio servidor. Esta guía y el código quedan listos para mudarse cuando la tienda crezca.
+
+Si algún día se muda: PostgreSQL y los archivos (fotos y comprobantes) van en **Supabase**. Django sigue siendo el dueño de los datos: no se usa Supabase Auth ni `supabase-js` en el navegador, y la API pública de Supabase queda cerrada (RLS). En desarrollo todo sigue igual: el Postgres del compose y el disco local.
 
 Todo es **opcional por variables**: sin `DATABASE_URL` ni `MEDIA_STORAGE=s3`, la tienda funciona exactamente como antes.
 

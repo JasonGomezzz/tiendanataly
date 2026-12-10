@@ -12,7 +12,9 @@ class UserAdmin(AuditedAdminMixin, DjangoUserAdmin):
 
     list_display = ("username", "email", "email_verificado", "is_staff", "is_active", "last_login")
     list_filter = ("is_staff", "is_superuser", "is_active", "email_verificado", "groups")
-    fieldsets = DjangoUserAdmin.fieldsets + (("Contacto", {"fields": ("telefono", "email_verificado")}),)
+    fieldsets = DjangoUserAdmin.fieldsets + (("Contacto", {"fields": ("telefono", "email_verificado", "google_sub")}),)
+    # Lo escribe solo «Continuar con Google» (apps/accounts/google.py); se borra al eliminar la cuenta.
+    readonly_fields = ("google_sub",)
 
 
 class AddressInline(admin.TabularInline):

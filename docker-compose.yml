@@ -1,7 +1,10 @@
 name: tiendanataly
 
 x-backend: &backend
-  build: ./backend
+  # Imagen de desarrollo (con pytest y moto); la de producción es el target por defecto, "prod".
+  build:
+    context: ./backend
+    target: dev
   env_file: .env
   volumes:
     - ./backend:/app
@@ -51,6 +54,7 @@ services:
 
   frontend:
     build: ./frontend
+    # Del .env lee, entre otras, API_INTERNAL_URL e INTERNAL_API_SECRET (igual que el backend).
     env_file: .env
     environment:
       WATCHPACK_POLLING: "true"
