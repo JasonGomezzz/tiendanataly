@@ -48,3 +48,21 @@ Cada foto limpia se guarda con un nombre nuevo, la base pasa a apuntar a ella y 
 
 ## Mejora automática de las fotos que ya existen
 `python tools/prepare_photos.py "<carpeta con las fotos originales>"` recorta, corrige luz/color/nitidez y deja los archivos listos en `seed/images/`. No inventa fondos nuevos: mejora lo que hay.
+
+## Fotos ya editadas (con IA o en otra app)
+Si las fotos ya vienen retocadas y solo falta dejarlas listas para la tienda:
+
+1. Nombra cada archivo con el slug del producto: `<slug>.jpg` es la principal y `<slug>-2.jpg` … `<slug>-9.jpg` las siguientes. Los slugs están en `seed/inventory.yaml`.
+2. Si alguna es HEIC (iPhone), pásala antes a JPG: en la Mac, `sips -s format jpeg foto.heic --out foto.jpg`.
+3. Corre `python tools/prepare_photos.py --directo "<carpeta>"`.
+
+El modo directo:
+- lleva cada foto a 4:5 recortando al centro; si el producto llega arriba y abajo, completa los costados con el fondo desenfocado;
+- pasa los colores a sRGB;
+- la achica a 1600 × 2000 como máximo, sin agrandarla;
+- no le aplica realce;
+- la guarda en JPG al 86 %, sin metadatos, en `seed/images/`.
+
+Te avisa si un nombre no coincide con un producto y si una foto queda chica para el zoom (menos de 1080 px de ancho).
+
+Con IA (por ejemplo, Google Flow), exporta en vertical 4:5 y en la resolución más alta que ofrezca. Revisa las etiquetas y logos de cada foto: la IA suele deformar letras chicas, y una etiqueta mal escrita hace dudar de que el producto sea original.
