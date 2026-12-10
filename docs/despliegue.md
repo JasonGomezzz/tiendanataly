@@ -154,6 +154,25 @@ Checkout, registro, recuperar contraseña, subir comprobante y Libro de Reclamac
 
 Sin SMTP la tienda no ofrece crear cuenta con contraseña (aviso `accounts.W001` al arrancar) y se compra sin cuenta, sin errores. Para que las clientas creen su cuenta o entren con Google, crea un cliente OAuth web en Google Cloud con el dominio (y el de staging) como orígenes autorizados y pon su ID en `GOOGLE_OAUTH_CLIENT_ID` y `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (el secreto del cliente no se usa). Paso a paso y cómo comprobarlo en [acceso-con-google.md](acceso-con-google.md).
 
+### Correo de la tienda: Resend para enviar y Cloudflare para recibir
+
+La tienda manda tres tipos de correo: recuperar la contraseña, confirmar el correo al registrarse y el **aviso de pago a la dueña**. Con dos servicios gratis alcanza:
+
+- **Enviar: Resend.** El plan gratis da 3.000 correos al mes y 100 al día; la tienda usa unos pocos al día. En Resend verifica el dominio (te da los registros DKIM y SPF; el SPF va en el subdominio `send`, así que no choca con el de la raíz) y crea una llave con permiso **solo de envío**. En `.env.prod`:
+  ```
+  EMAIL_HOST=smtp.resend.com
+  EMAIL_PORT=587
+  EMAIL_HOST_USER=resend
+  EMAIL_HOST_PASSWORD=re_...            # la llave de solo envío
+  EMAIL_USE_TLS=true
+  DEFAULT_FROM_EMAIL=Marle Fashion <avisos@tu-dominio.com>
+  ```
+- **Recibir: Cloudflare Email Routing.** Reenvía `ventas@tu-dominio.com` al Gmail de la dueña, sin casilla que pagar. Cloudflare agrega sus registros MX y su SPF en la raíz del dominio.
+
+**El aviso de pago:** en el panel, **Ajustes → Correo para avisos de pagos**. Cada vez que una clienta sube su Yape, Plin o transferencia llega un correo con el pedido, la fecha y hora de Lima, el monto, la clienta, los productos, el enlace al pedido en el panel y **la captura adjunta**. «Responder» le escribe a la clienta si dejó su correo. Si el envío falla, se reintenta 4 veces; si ese campo está vacío o no hay SMTP, no se envía nada y el pago queda igual en el panel.
+
+El aviso lleva datos de las clientas: el buzón que lo recibe debe tener verificación en 2 pasos.
+
 ### Correo con el dominio propio (SPF, DKIM y DMARC)
 
 La tienda manda correos (recuperar contraseña) por el SMTP de `EMAIL_HOST`. Para que lleguen a la bandeja de entrada y nadie pueda mandar correos falsos a nombre de la tienda, el dominio necesita tres registros DNS. Los valores exactos los da el proveedor SMTP que elijas (Brevo, Amazon SES, Google Workspace, Zoho, Mailgun u otro): los de abajo son **ejemplos genéricos** con `tu-dominio.pe` y `tu-proveedor.com`.
