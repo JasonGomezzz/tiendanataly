@@ -1115,8 +1115,9 @@ productos:
     publico: hombre
     descripcion: Polo guinda de manga corta con franjas blanca y azul en el pecho.
     orden: 89
-    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
-    estado: borrador
+    precio_venta_pen: 110
+    notas_internas: "Foto del 9 dic 2026 (Jason). Precio confirmado el 9 dic: S/ 110, mismo modelo que los otros polos Tommy con franjas; uno solo, talla M."
+    estado: publicado
     variantes:
       - {sku: TH-PGF-01, nombre: M, atributo: talla, stock: 1}
 
