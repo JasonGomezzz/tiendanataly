@@ -127,21 +127,24 @@ def test_el_seed_es_idempotente_y_no_pisa_lo_editado_en_el_admin():
     assert Category.objects.count() == len(CATEGORIAS_EN_ORDEN)
 
 
-def test_los_productos_nuevos_del_9_dic_traen_foto_y_sin_precio_quedan_en_borrador(api):
+def test_los_productos_nuevos_del_9_dic_traen_foto_y_precio_y_salen_publicados(api):
     seed()
     nuevos = Product.objects.filter(notas_internas__contains="9 dic 2026").exclude(
         slug__in=["polo-calvin-klein-camel", "polera-armani-exchange-crema"]
     )
     assert nuevos.count() == 23
     assert not [p.slug for p in nuevos.prefetch_related("imagenes") if not p.imagenes.all()]
-    sin_precio = nuevos.filter(precio_venta_pen=None)
-    assert list(sin_precio.values_list("slug", flat=True)) == ["polo-tommy-guinda-franja-azul-blanca"]
-    assert not sin_precio.exclude(estado=Product.Estado.BORRADOR).exists()
-    assert not nuevos.exclude(precio_venta_pen=None).exclude(estado=Product.Estado.PUBLICADO).exists()
+    assert not nuevos.filter(precio_venta_pen=None).exists()
+    assert not nuevos.exclude(estado=Product.Estado.PUBLICADO).exists()
     assert Product.objects.get(slug="bolso-gap-rojo").marca.nombre == "GAP"
     assert list(ProductVariant.objects.filter(producto__slug="babydoll-jessica-simpson-rosado").order_by("id").values_list("nombre", flat=True)) == ["M", "L"]
     vitrina = {p["slug"] for p in api.get("/api/v1/products/?page_size=200").json()["results"]}
-    assert {"gorra-tommy-hilfiger-camel", "bolso-gap-rojo"} <= vitrina and "polo-tommy-guinda-franja-azul-blanca" not in vitrina
+    assert {"gorra-tommy-hilfiger-camel", "bolso-gap-rojo", "polo-tommy-guinda-franja-azul-blanca"} <= vitrina
+    # Polos Tommy del mismo modelo: S/ 110 el de rayas, el blanco y el guinda con franjas.
+    for slug in ("polo-tommy-rayas-azul-marino-blanco", "polo-tommy-blanco-franja-azul-roja", "polo-tommy-guinda-franja-azul-blanca"):
+        assert Product.objects.get(slug=slug).precio_venta_pen == 110, slug
+    # El azul marino con franjas se queda en S/ 120, como decía el nombre de su foto (confirmado el 9 dic).
+    assert Product.objects.get(slug="polo-tommy-azul-marino-franja-blanca-roja").precio_venta_pen == 120
     # Bolsos GAP: S/ 110 los de color entero y S/ 120 los que tienen diseño (cuadros o lunares).
     precios = dict(Product.objects.filter(slug__startswith="bolso-gap-").values_list("slug", "precio_venta_pen"))
     assert {s for s, v in precios.items() if v == 120} == {"bolso-gap-cuadros-blanco-negro", "bolso-gap-azul-marino-lunares", "bolso-gap-rojo-lunares"}
