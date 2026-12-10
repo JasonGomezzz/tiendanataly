@@ -110,6 +110,9 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }, ...storageImagePatterns],
     formats: ["image/avif", "image/webp"],
     qualities: [60, 75],
+    // 30 días: una foto que cambia se guarda con otro nombre (uuid), así que nunca se ve una versión vieja.
+    // Ojo con /brand: si cambias el logo, cámbiale también el nombre al archivo.
+    minimumCacheTTL: 2592000,
   },
   // En desarrollo el navegador habla solo con Next y este lo reenvía a Django (cookies same-site).
   // En producción Caddy enruta /api, /media y /static directo al backend.

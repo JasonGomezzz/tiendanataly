@@ -11,13 +11,22 @@ El enganche con los modelos está en apps/core/fields.py y la limpieza de lo ya 
 import io
 from dataclasses import dataclass
 
-from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
+from PIL import ExifTags, Image, ImageCms, ImageOps, JpegImagePlugin, UnidentifiedImageError
 
 EXTENSIONES = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
 # Un JPEG con imágenes extra pegadas (profundidad, HDR) se abre como MPO: se guarda como JPEG con la principal.
 FORMATOS_DE_ENTRADA = ("JPEG", "PNG", "WEBP")
-CALIDAD = 90
+CALIDAD = 85
 LADO_MAX = 2560
+# Una JPG que llega a esta calidad o menos y no hay que tocar (achicar, girar ni pasar a sRGB) se regraba con sus
+# mismas tablas de cuantización: queda del mismo peso y sin perder otra generación. Si viene más fina, va a CALIDAD.
+CALIDAD_MAX_CONSERVADA = 90
+# Tabla de luminancia estándar del JPEG (anexo K); libjpeg la escala según la calidad.
+_LUMA_ESTANDAR = (
+    16, 11, 10, 16, 24, 40, 51, 61, 12, 12, 14, 19, 26, 58, 60, 55, 14, 13, 16, 24, 40, 57, 69, 56,
+    14, 17, 22, 29, 51, 87, 80, 62, 18, 22, 37, 56, 68, 109, 103, 77, 24, 35, 55, 64, 81, 104, 113, 92,
+    49, 64, 78, 87, 103, 121, 120, 101, 72, 92, 95, 98, 112, 100, 103, 99,
+)
 
 # Claves que Pillow deja en `info` y que solo dicen cómo dibujar la imagen: no identifican a nadie.
 CLAVES_INOFENSIVAS = frozenset({
@@ -45,6 +54,7 @@ class ImagenLimpia:
 def limpiar_imagen(origen, *, lado_max=LADO_MAX, calidad=CALIDAD) -> ImagenLimpia:
     """Regraba la imagen sin ningún metadato, derecha (aplica la orientación EXIF), en su mismo formato y con el
     lado mayor limitado a `lado_max` (nunca la agranda). Los perfiles de color se convierten a sRGB y se descartan.
+    Una JPG que no hay que tocar y no es más fina que CALIDAD_MAX_CONSERVADA conserva su calidad; si no, va a `calidad`.
     `origen`: bytes o archivo abierto. Lanza ImagenInvalida si no se puede leer."""
     if lado_max < 1:
         raise ValueError("lado_max debe ser mayor que cero.")
@@ -53,6 +63,9 @@ def limpiar_imagen(origen, *, lado_max=LADO_MAX, calidad=CALIDAD) -> ImagenLimpi
             formato = "JPEG" if original.format == "MPO" else original.format
             if Image.MAX_IMAGE_PIXELS and original.width * original.height > Image.MAX_IMAGE_PIXELS:
                 raise ImagenInvalida("La imagen tiene demasiados píxeles.")
+            tamano, modo = original.size, original.mode
+            girada = original.getexif().get(ExifTags.Base.Orientation, 1) not in (0, 1)
+            tablas = _tablas_a_conservar(original) if formato == "JPEG" else None
             if formato == "JPEG":
                 original.draft(None, (lado_max, lado_max))  # decodifica a 1/2, 1/4 u 1/8 si sobra: menos memoria
             perfil = original.info.get("icc_profile")
@@ -62,8 +75,9 @@ def limpiar_imagen(origen, *, lado_max=LADO_MAX, calidad=CALIDAD) -> ImagenLimpi
             imagen = _modo_de_salida(_a_srgb(imagen, perfil), formato)
             # Sin esto Pillow vuelve a escribir el comentario JPEG y el perfil de color PNG de la original.
             imagen.info.clear()
+            mismos_pixeles = imagen.size == tamano and imagen.mode == modo and not girada and (not perfil or _es_srgb(perfil))
             salida = io.BytesIO()
-            imagen.save(salida, formato, **_opciones(formato, calidad))
+            imagen.save(salida, formato, **_opciones(formato, calidad, tablas if mismos_pixeles else None))
     except ImagenInvalida:
         raise
     except _ERRORES_DE_LECTURA as exc:
@@ -108,7 +122,7 @@ def _modo_para_procesar(img):
 def _a_srgb(img, perfil):
     """Lleva los colores del perfil de la foto (p. ej. Display P3 del iPhone) a sRGB, lo que asume el navegador
     cuando la imagen no trae perfil. Si el perfil está roto, se descarta tal cual."""
-    if not perfil or img.mode not in ("RGB", "RGBA", "CMYK"):
+    if not perfil or img.mode not in ("RGB", "RGBA", "CMYK") or _es_srgb(perfil):
         return img
     try:
         origen = ImageCms.ImageCmsProfile(io.BytesIO(perfil))
@@ -121,6 +135,14 @@ def _a_srgb(img, perfil):
         return img
 
 
+def _es_srgb(perfil):
+    """El perfil ya es sRGB (lo que exportan Lightroom, Photoshop o Canva): no hay nada que convertir."""
+    try:
+        return "srgb" in ImageCms.getProfileDescription(ImageCms.ImageCmsProfile(io.BytesIO(perfil))).lower()
+    except (ImageCms.PyCMSError, OSError, ValueError, TypeError):
+        return False
+
+
 def _modo_de_salida(img, formato):
     permitidos = {"JPEG": ("RGB", "L"), "PNG": ("RGB", "RGBA", "L", "LA"), "WEBP": ("RGB", "RGBA")}[formato]
     if img.mode in permitidos:
@@ -128,8 +150,30 @@ def _modo_de_salida(img, formato):
     return img.convert("RGBA" if formato != "JPEG" and img.has_transparency_data else "RGB")
 
 
-def _opciones(formato, calidad):
+def _tablas_a_conservar(img):
+    """Tablas y submuestreo de una JPG RGB o en grises que no es más fina que CALIDAD_MAX_CONSERVADA; si no, None.
+    Una tabla con valores más chicos guarda más detalle: se compara la suma de la de luminancia."""
+    tablas = getattr(img, "quantization", None)
+    if img.mode not in ("RGB", "L") or not tablas or 0 not in tablas:
+        return None
+    if sum(tablas[0]) < sum(_tabla_luma(CALIDAD_MAX_CONSERVADA)):
+        return None
+    return {"qtables": tablas, "subsampling": JpegImagePlugin.get_sampling(img)}
+
+
+def _tabla_luma(calidad):
+    """La tabla de luminancia que usa libjpeg para una calidad de 1 a 100."""
+    escala = 5000 // calidad if calidad < 50 else 200 - 2 * calidad
+    return [min(255, max(1, (valor * escala + 50) // 100)) for valor in _LUMA_ESTANDAR]
+
+
+def _opciones(formato, calidad, tablas=None):
     if formato == "JPEG":
+        if tablas:
+            opciones = {"qtables": tablas["qtables"], "optimize": True, "progressive": True}
+            if tablas["subsampling"] != -1:
+                opciones["subsampling"] = tablas["subsampling"]
+            return opciones
         return {"quality": calidad, "optimize": True, "progressive": True}
     if formato == "WEBP":
         return {"quality": calidad}
