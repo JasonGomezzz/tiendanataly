@@ -102,7 +102,8 @@ export function Gallery({ images, name }: { images: ProductImage[]; name: string
           <button type="button" aria-label="Foto siguiente" onClick={() => goTo(current + 1)} className={`${arrow} right-3`}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 5 7 7-7 7" /></svg>
           </button>
-          <div className="mt-3 flex items-center justify-center gap-2" role="tablist" aria-label="Elegir foto">
+          {/* El punto se ve chico, pero cada botón mide al menos 24 × 24 px para tocarlo con el dedo (WCAG 2.5.8). */}
+          <div className="mt-1 flex items-center justify-center" role="tablist" aria-label="Elegir foto">
             {images.map((img, i) => (
               <button
                 key={img.url}
@@ -111,8 +112,13 @@ export function Gallery({ images, name }: { images: ProductImage[]; name: string
                 aria-selected={i === current}
                 aria-label={`Ver foto ${i + 1}`}
                 onClick={() => goTo(i)}
-                className={`h-2 rounded-full transition-all ${i === current ? "w-6 bg-ink" : "w-2 bg-ink/25 hover:bg-ink/45"}`}
-              />
+                className="group flex h-6 min-w-6 items-center justify-center px-1"
+              >
+                <span
+                  aria-hidden
+                  className={`block h-2 rounded-full transition-all ${i === current ? "w-6 bg-ink" : "w-2 bg-ink/25 group-hover:bg-ink/45"}`}
+                />
+              </button>
             ))}
           </div>
         </>
