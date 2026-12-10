@@ -11,7 +11,7 @@ backend ─► PostgreSQL 17, Redis (cache, rate limit, Celery) · worker y beat
 backup  ─► pg_dump + fotos y comprobantes cada 24 h, retención configurable
 ```
 
-**Decisión del 8 dic 2026: se lanza sin Supabase.** PostgreSQL corre dentro del servidor y las fotos y comprobantes en su disco, con respaldo diario cifrado fuera del servidor ([respaldos.md](respaldos.md)). Supabase Pro costaría más que el propio servidor. El código para mudarse a Supabase sigue listo y es opcional por variables (`docker-compose.supabase.yml`): guía y costos en [supabase.md](supabase.md), para cuando la tienda crezca.
+**Decisión del 8 dic 2026: sin Supabase.** PostgreSQL corre dentro del servidor y las fotos y comprobantes en su disco, con respaldo diario cifrado fuera del servidor, en Cloudflare R2 ([respaldos.md](respaldos.md)). Supabase Pro costaría más que el propio servidor, así que se descartó. Si un día la tienda crece, el código acepta una base PostgreSQL gestionada (`DATABASE_URL`) y un almacenamiento S3 compatible para los archivos (`MEDIA_STORAGE=s3`, por ejemplo R2).
 
 **Servidor elegido:** AWS Lightsail São Paulo de 2 GB ([sección 8](#8-lightsail-são-paulo-2-gb-paso-a-paso)), con el DNS del dominio en Cloudflare ([Cloudflare delante](#cloudflare-delante-dns-gratis-y-proxy-opcional)). Comparación de alternativas en [hosting-opciones.md](hosting-opciones.md).
 
@@ -60,6 +60,7 @@ $P exec backend python manage.py seed_inventory             # opcional: carga el
    ```
    Si pierde el celular: `enroll_2fa correo@ejemplo.com --reset`.
 3. Ella entra al panel en `https://TU-DOMINIO/admin` con correo, contraseña y el código de su app.
+4. El admin de Django pide el ingreso en dos pasos: correo y contraseña → *Continuar*; después, el código de 6 dígitos de la app → *Iniciar sesión*. Si la contraseña está mal, no aparece el campo del código.
 
 ### Datos del negocio (Yape, Plin y cuentas bancarias)
 Tres formas, a elección: (1) en `/admin` → Ajustes, (2) en el admin de Django → *Cuentas bancarias*, o (3) copiando `seed/negocio.local.yaml` (parte de `seed/negocio.example.yaml`) al servidor y corriendo `$P exec backend python manage.py load_business_data`. Ese archivo está en `.gitignore`: los números de cuenta nunca se suben a GitHub.
@@ -71,7 +72,7 @@ En `/admin` → Ajustes: WhatsApp, Yape/Plin, tipo de cambio, margen y comisión
 
 - **Un solo dominio:** con `SITE_WWW_ADDRESS=www.tu-dominio.pe` (y su DNS apuntando al mismo VPS) Caddy saca el certificado de `www` y responde **301** a `https://tu-dominio.pe` conservando la ruta y los parámetros. `http://` siempre pasa a `https://`.
 - **HSTS:** Caddy pone `Strict-Transport-Security: max-age=31536000; includeSubDomains` en **todas** las respuestas por HTTPS (tienda, API, fotos), reemplazando el que mandan Next o Django para que haya uno solo. No lo pone en `localhost` ni por HTTP, así que las pruebas locales con `SITE_ADDRESS=localhost` o `:80` no dejan al navegador forzando HTTPS. Sin `preload` a propósito (salir de esa lista toma meses).
-- **Staging:** un servidor aparte con este mismo compose y su propio `.env.prod`:
+- **Staging:** un servidor aparte con este mismo compose y su propio `.env.prod` (el ensayo del 8 dic 2026 corrió en un Lightsail 2 GB sin dominio, con `SITE_ADDRESS=IP-CON-GUIONES.sslip.io`):
   ```bash
   SITE_ENV=staging
   SITE_ADDRESS=staging.tu-dominio.pe
@@ -153,6 +154,25 @@ Checkout, registro, recuperar contraseña, subir comprobante y Libro de Reclamac
 
 Sin SMTP la tienda no ofrece crear cuenta con contraseña (aviso `accounts.W001` al arrancar) y se compra sin cuenta, sin errores. Para que las clientas creen su cuenta o entren con Google, crea un cliente OAuth web en Google Cloud con el dominio (y el de staging) como orígenes autorizados y pon su ID en `GOOGLE_OAUTH_CLIENT_ID` y `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (el secreto del cliente no se usa). Paso a paso y cómo comprobarlo en [acceso-con-google.md](acceso-con-google.md).
 
+### Correo de la tienda: Resend para enviar y Cloudflare para recibir
+
+La tienda manda tres tipos de correo: recuperar la contraseña, confirmar el correo al registrarse y el **aviso de pago a la dueña**. Con dos servicios gratis alcanza:
+
+- **Enviar: Resend.** El plan gratis da 3.000 correos al mes y 100 al día; la tienda usa unos pocos al día. En Resend verifica el dominio (te da los registros DKIM y SPF; el SPF va en el subdominio `send`, así que no choca con el de la raíz) y crea una llave con permiso **solo de envío**. En `.env.prod`:
+  ```
+  EMAIL_HOST=smtp.resend.com
+  EMAIL_PORT=587
+  EMAIL_HOST_USER=resend
+  EMAIL_HOST_PASSWORD=re_...            # la llave de solo envío
+  EMAIL_USE_TLS=true
+  DEFAULT_FROM_EMAIL=Marle Fashion <avisos@tu-dominio.com>
+  ```
+- **Recibir: Cloudflare Email Routing.** Reenvía `ventas@tu-dominio.com` al Gmail de la dueña, sin casilla que pagar. Cloudflare agrega sus registros MX y su SPF en la raíz del dominio.
+
+**El aviso de pago:** en el panel, **Ajustes → Correo para avisos de pagos**. Cada vez que una clienta sube su Yape, Plin o transferencia llega un correo con el pedido, la fecha y hora de Lima, el monto, la clienta, los productos, el enlace al pedido en el panel y **la captura adjunta**. «Responder» le escribe a la clienta si dejó su correo. Si el envío falla, se reintenta 4 veces; si ese campo está vacío o no hay SMTP, no se envía nada y el pago queda igual en el panel.
+
+El aviso lleva datos de las clientas: el buzón que lo recibe debe tener verificación en 2 pasos.
+
 ### Correo con el dominio propio (SPF, DKIM y DMARC)
 
 La tienda manda correos (recuperar contraseña) por el SMTP de `EMAIL_HOST`. Para que lleguen a la bandeja de entrada y nadie pueda mandar correos falsos a nombre de la tienda, el dominio necesita tres registros DNS. Los valores exactos los da el proveedor SMTP que elijas (Brevo, Amazon SES, Google Workspace, Zoho, Mailgun u otro): los de abajo son **ejemplos genéricos** con `tu-dominio.pe` y `tu-proveedor.com`.
@@ -207,7 +227,7 @@ Con las imágenes de GHCR, `scripts/deploy.sh` hace el respaldo, las migraciones
 ## 4. Fotos y comprobantes
 
 - **Por defecto (`MEDIA_STORAGE=local`)**: las fotos viven en el volumen `media` y Caddy las sirve en `/media`. Los **comprobantes de pago** viven aparte, en el volumen `private_media`, que Caddy no monta: el panel los ve solo por `/api/v1/admin/payments/<id>/comprobante/`, que exige el permiso de ver pagos y 2FA. Ambos volúmenes entran en el respaldo diario.
-- **Con Supabase Storage (`MEDIA_STORAGE=s3`)**: fotos en un bucket público y comprobantes en uno privado, vistos con una URL firmada que vence en 120 s. Ver [supabase.md](supabase.md#4-archivos-en-supabase-storage-media_storages3).
+- **Con un almacenamiento S3 compatible (`MEDIA_STORAGE=s3`, no se usa hoy)**: fotos en un bucket público y comprobantes en uno privado, vistos con una URL firmada que vence en 120 s. Variables `MEDIA_S3_*` en `.env.example`.
 - **Al actualizar desde una versión anterior** (los comprobantes estaban en `media`): después del `up -d --build`, pásalos a la carpeta privada y borra las copias públicas:
   ```bash
   $P exec backend python manage.py migrar_medios --origen /app/media --borrar-comprobantes-publicos --dry-run   # revisa
@@ -241,7 +261,7 @@ Con las imágenes de GHCR, `scripts/deploy.sh` hace el respaldo, las migraciones
 | Avisos de errores (Sentry) | Hecho en el backend, apagado hasta poner `SENTRY_DSN`; falta el frontend |
 | IP real de las visitantes en el SSR | Hecho en el código; falta generar `INTERNAL_API_SECRET` en `.env.prod` (sección 2) |
 | Comprobantes de pago privados | Hecho: carpeta `private_media` (o bucket privado) y vista protegida del panel; Caddy da 404 en `/media/comprobantes/` |
-| Base y archivos en Supabase | Opcional: no se usa al lanzar (decisión del 8 dic 2026). El código sigue listo y probado en local (ver `docs/supabase.md`) |
+| Base y archivos fuera del servidor | No se usa: Supabase se descartó el 8 dic 2026. El código acepta `DATABASE_URL` y `MEDIA_STORAGE=s3` si la tienda crece |
 | IP real detrás de Cloudflare | Hecho: `PROXY_DELANTE=cloudflare` con la nube naranja (sección 2, «Cloudflare delante») |
 | Correo del dominio con SPF, DKIM y DMARC | Documentado (sección 2); falta el dominio y el proveedor SMTP |
 | «Continuar con Google» | Hecho en el código, apagado hasta poner el ID de cliente (ver `docs/acceso-con-google.md`) |
@@ -265,8 +285,8 @@ GitHub → el repositorio → *Settings* → *Secrets and variables* → *Action
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | llave pública de Turnstile | sin antispam de Cloudflare |
 | `NEXT_PUBLIC_GA_ID` | `G-XXXXXXXXXX` | sin Google Analytics |
 | `NEXT_PUBLIC_CARD_PAYMENTS` | `false` | `false` (Culqi en pausa) |
-| `MEDIA_PUBLIC_BASE_URL` | `https://REF.supabase.co/storage/v1/object/public/fotos` | solo hace falta con `MEDIA_STORAGE=s3` |
-| `MEDIA_S3_ENDPOINT_URL` | `https://REF.storage.supabase.co/storage/v1/s3` | solo hace falta con `MEDIA_STORAGE=s3` |
+| `MEDIA_PUBLIC_BASE_URL` | `https://fotos.tu-dominio.pe` | solo hace falta con `MEDIA_STORAGE=s3` |
+| `MEDIA_S3_ENDPOINT_URL` | `https://ID-DE-CUENTA.r2.cloudflarestorage.com` | solo hace falta con `MEDIA_STORAGE=s3` |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | `123…apps.googleusercontent.com` | sin «Continuar con Google» (ver `docs/acceso-con-google.md`) |
 
 Deben coincidir con `.env.prod` (Django lee de ahí las suyas). Si cambias una: *Run workflow* sobre `main` y vuelve a desplegar ese SHA (el tag se reescribe con la imagen nueva).
@@ -288,7 +308,6 @@ cd ~/tiendanataly && git pull --ff-only          # compose, Caddyfile, scripts y
 
 - **Volver a mano** a una versión anterior: `./scripts/deploy.sh <sha-anterior>` (los tags SHA no se borran de GHCR).
 - La vuelta atrás cambia el código, no la base: si la versión nueva aplicó migraciones que la anterior no entiende, restaura el respaldo del paso 2 (`docs/respaldos.md`).
-- Con la base en Supabase: `COMPOSE_FILES="docker-compose.prod.yml docker-compose.supabase.yml" ./scripts/deploy.sh <sha>`.
 - **Compilar en el servidor** sigue funcionando (secciones 2 y 3) con `IMAGE_TAG=local ... up -d --build`, o compilando y luego `DESCARGAR=no ./scripts/deploy.sh local`. Compilar la tienda pide más de 1 GB de RAM: en un servidor de 2 GB, con swap.
 - **Permisos:** el backend corre como `app` (UID 10001) y solo escribe en `media`, `private_media` y `static`. `deploy.sh` les cambia el dueño si vienen de una versión anterior que corría como root (o de restaurar un respaldo viejo). A mano: `$P run --rm --no-deps --user root --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --entrypoint chown backend -R app:app /app/media /app/private_media /app/staticfiles`.
 - **Disco:** cada versión deja su imagen. Una vez al mes: `docker image prune -a --filter until=720h` (borra las que ningún contenedor usa y tienen más de 30 días).

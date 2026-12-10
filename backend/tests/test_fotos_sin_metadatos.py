@@ -122,6 +122,42 @@ def test_se_achica_al_lado_maximo_sin_agrandar_nunca():
     assert (reducida.ancho, reducida.alto) == (80, 100)
 
 
+def foto_con_detalle(calidad, size=(400, 500), **opciones):
+    """JPG con ruido (como la textura de una tela): el peso depende de verdad de la calidad."""
+    img = Image.merge("RGB", [Image.effect_noise(size, 40 + 10 * canal) for canal in range(3)])
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=calidad, **opciones)
+    return buf.getvalue()
+
+
+def tablas(contenido):
+    return Image.open(io.BytesIO(contenido)).quantization
+
+
+def test_una_jpg_que_no_hay_que_tocar_conserva_su_calidad_y_no_engorda():
+    # Lo que sale de prepare_photos.py (calidad 86) o de un editor (85 a 90), con GPS y perfil sRGB.
+    original = foto_con_detalle(86, exif=exif_con_gps(), icc_profile=ICC, comment=b"Casa de la tia")
+    limpia = limpiar_imagen(original)
+    assert_sin_metadatos(limpia.contenido, "JPEG")
+    assert tablas(limpia.contenido) == tablas(original)
+    assert len(limpia.contenido) <= len(foto_con_detalle(86, optimize=True)) * 1.05
+
+
+def test_una_jpg_mas_fina_que_90_se_regraba_al_85():
+    limpia = limpiar_imagen(foto_con_detalle(98))
+    assert tablas(limpia.contenido) == tablas(foto_con_detalle(85))
+
+
+def test_una_jpg_que_se_achica_o_se_gira_se_regraba_al_85():
+    al_85 = tablas(foto_con_detalle(85))
+    achicada = limpiar_imagen(foto_con_detalle(80, size=(800, 1000)), lado_max=500)
+    assert (achicada.ancho, achicada.alto) == (400, 500)
+    assert tablas(achicada.contenido) == al_85
+    girada = limpiar_imagen(foto_con_detalle(80, exif=exif_con_gps(orientacion=6)))
+    assert (girada.ancho, girada.alto) == (500, 400)
+    assert tablas(girada.contenido) == al_85
+
+
 def test_una_imagen_con_demasiados_pixeles_no_se_procesa(monkeypatch):
     monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 1000)
     with pytest.warns(Image.DecompressionBombWarning), pytest.raises(ImagenInvalida, match="píxeles"):

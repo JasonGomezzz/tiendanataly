@@ -7,7 +7,7 @@ from .models import AuditLog, ExchangeRate, StoreSettings
 @admin.register(StoreSettings)
 class StoreSettingsAdmin(AuditedAdminMixin, admin.ModelAdmin):
     fieldsets = (
-        ("Tienda", {"fields": ("nombre_tienda", "whatsapp", "aviso_legal")}),
+        ("Tienda", {"fields": ("nombre_tienda", "whatsapp", "correo_avisos", "aviso_legal")}),
         ("Precios", {"fields": ("costo_envio_default", "envio_estimado_usd", "impuestos_estimados_pct", "margen_default", "pct_comision", "redondeo_multiplo")}),
         ("Pedidos por encargo y reservas", {"fields": ("pct_adelanto", "minutos_reserva")}),
         ("Pagos Yape / Plin", {"fields": ("yape_numero", "yape_titular", "plin_numero", "plin_titular")}),

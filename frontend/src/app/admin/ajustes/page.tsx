@@ -11,9 +11,10 @@ type Settings = Record<string, string | number>;
 type Rate = { id: number; usd_pen: string; vigente_desde: string };
 type AuditRow = { id: number; fecha: string; usuario: string | null; accion: string; modelo: string; objeto: string };
 
-const FIELDS: { key: string; label: string; hint?: string; group: string }[] = [
+const FIELDS: { key: string; label: string; hint?: string; group: string; type?: "email" }[] = [
   { key: "nombre_tienda", label: "Nombre de la tienda", group: "Tienda" },
   { key: "whatsapp", label: "WhatsApp para pedidos", hint: "Con código de país, sin +. Ej: 51999999999", group: "Tienda" },
+  { key: "correo_avisos", label: "Correo para avisos de pagos", hint: "Cuando una clienta sube su Yape, Plin o transferencia, llega aquí un correo con la captura. Vacío = sin avisos.", group: "Tienda", type: "email" },
   { key: "razon_social", label: "Razón social / titular", group: "Tienda" },
   { key: "ruc", label: "RUC (si tiene)", group: "Tienda" },
   { key: "punto_recojo_nombre", label: "Nombre del punto de recojo", hint: "Ej: Parque Kennedy, Miraflores", group: "Recojo" },
@@ -76,7 +77,7 @@ export default function SettingsPage() {
             {FIELDS.filter((f) => f.group === g).map((f) => (
               <div key={f.key}>
                 <label className={labelClass} htmlFor={f.key}>{f.label}</label>
-                <input id={f.key} value={String(s[f.key] ?? "")} onChange={(e) => setS({ ...s, [f.key]: e.target.value })} className={inputClass} />
+                <input id={f.key} type={f.type ?? "text"} value={String(s[f.key] ?? "")} onChange={(e) => setS({ ...s, [f.key]: e.target.value })} className={inputClass} />
                 {f.hint && <p className="mt-1 text-xs text-umber">{f.hint}</p>}
               </div>
             ))}

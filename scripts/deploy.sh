@@ -10,7 +10,7 @@
 #
 # Variables opcionales:
 #   ENV_FILE=.env.prod
-#   COMPOSE_FILES="docker-compose.prod.yml docker-compose.supabase.yml"   # base en Supabase
+#   COMPOSE_FILES="docker-compose.prod.yml"                               # archivos de compose a usar
 #   ESPERA_MAXIMA=300                                                     # segundos para quedar "healthy"
 #   URL_SALUD=https://tu-dominio.pe/health/                               # chequeo final desde afuera
 #   DESCARGAR=no      # imágenes ya presentes (p. ej. compiladas aquí con IMAGE_TAG=local ... build): no usa GHCR

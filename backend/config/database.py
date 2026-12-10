@@ -1,7 +1,7 @@
 """Conexión a PostgreSQL: Postgres del compose (POSTGRES_*) o una base externa por DATABASE_URL (Supabase).
 
 Sin DATABASE_URL todo queda igual que siempre: el Postgres del compose con las variables POSTGRES_*.
-Con DATABASE_URL (producción en Supabase, ver docs/supabase.md):
+Con DATABASE_URL (una base PostgreSQL gestionada; hoy no se usa):
 - La conexión va cifrada: si la URL no trae `sslmode`, se usa `require`. En producción `prod.py` rechaza
   cualquier modo que no cifre (`disable`, `allow`, `prefer`).
 - Conexiones persistentes (`DATABASE_CONN_MAX_AGE`, 60 s por defecto) con chequeo de salud antes de reusarlas,

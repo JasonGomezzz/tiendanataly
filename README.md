@@ -7,7 +7,7 @@ Monorepo con **Django + DRF + PostgreSQL** (backend), **Next.js (App Router) + T
 
 ## Estado
 
-Todo el trabajo está unido en `main`. Lo que falta para abrir al público (dominio, servidor, cuentas externas y datos del negocio) está en [docs/checklist-salida.md](docs/checklist-salida.md).
+Lo que falta para abrir al público (dominio, servidor de producción, cuentas externas y datos del negocio) está en [docs/checklist-salida.md](docs/checklist-salida.md). El ensayo en un servidor de prueba (Lightsail 2 GB, con contraseña) corre desde el 8 dic 2026.
 
 | Etapa | Contenido | Estado |
 |---|---|---|
@@ -16,11 +16,12 @@ Todo el trabajo está unido en `main`. Lo que falta para abrir al público (domi
 | 3. Pagos y estados | Culqi (sin validar contra sandbox), webhooks verificados, n8n, encargos con adelanto | Hecha; Culqi en pausa |
 | 4. Panel `/admin` en Next.js | Dashboard, alta de producto con cámara, calculadora, tablero de pedidos | Hecha |
 | 5. Endurecimiento y salida | 2FA, IP real tras proxy, CSP, respaldos, CI, carga, compose de producción | Hecha |
-| Datos reales | Catálogo con precios y fotos propias (20 productos), logo de la marca, fotos de mesa con fondo quitado | Hecha |
+| Datos reales | Catálogo con fotos propias, logo de la marca, fotos de mesa con fondo quitado | Hecha |
 | Ofertas | Oferta «N por S/ X» por producto (aplicada en bolsa, checkout y pedido) | Hecha |
 | Medios de pago | Yape, Plin y transferencia (BCP, Interbank) con imagen de referencia y botón de copiar; cuentas editables en el panel | Hecha |
 | Producción | Respaldos con copia externa cifrada y aviso, healthchecks, un solo `beat`, Sentry opcional | Hecha; falta crear las cuentas externas |
-| Mujer y hombre | Público por producto (mujer, hombre o unisex), secciones `/tienda/mujer` y `/tienda/hombre`, 48 productos de noviembre con fotos propias | Hecha; los nuevos quedan en borrador hasta tener precio, stock y talla |
+| Mujer y hombre | Público por producto (mujer, hombre o unisex), secciones `/tienda/mujer` y `/tienda/hombre` | Hecha |
+| Catálogo confirmado | Precio, talla y stock de la planilla de la dueña: 41 productos publicados y 1 agotado (8 dic 2026); lo que no estaba en su lista queda en borrador | Hecha |
 
 Documentación: [despliegue](docs/despliegue.md) · [dónde alojar (Lightsail + Cloudflare)](docs/hosting-opciones.md) · [envíos por ubigeo y Google Maps](docs/direcciones-y-envio.md) · [respaldos](docs/respaldos.md) · [checklist de salida](docs/checklist-salida.md) · [cuentas sin correo y acceso con Google](docs/acceso-con-google.md) · [Culqi y n8n](docs/pagos-culqi.md) · [marca](docs/marca.md) · [guía de fotos](docs/guia-fotos.md).
 
@@ -72,7 +73,7 @@ La dueña y el staff **no son superusuarios**. Se crean desde el admin (como sup
 
 ### 2FA
 
-Con `ADMIN_REQUIRE_2FA=true` (siempre activo en producción) el admin exige un código TOTP, y el login por API de cuentas `is_staff` también. Para activarlo a una usuaria: en el admin, *Dispositivos TOTP → Añadir*, elegir la usuaria, marcar *confirmado* y entregarle el QR/clave para su app de autenticación.
+Con `ADMIN_REQUIRE_2FA=true` (siempre activo en producción) el admin exige un código TOTP, y el login por API de cuentas `is_staff` también. Para activarlo a una usuaria: `python manage.py enroll_2fa correo@ejemplo.com`, y entregarle el QR y los códigos de respaldo (si pierde el celular, `--reset`; ver [docs/despliegue.md](docs/despliegue.md)). En el admin de Django se entra en dos pasos: correo y contraseña, y luego el dispositivo TOTP y el código.
 
 La sesión del panel (cuentas `is_staff`, por la API o por el admin de Django) se cierra a las `STAFF_SESSION_SECONDS` de entrar (12 h por defecto), aunque se siga usando. Las clientas siguen con 14 días.
 
@@ -126,7 +127,7 @@ Todas están documentadas en [`.env.example`](.env.example). Los secretos solo v
 
 ## Pendientes de negocio
 
-Precios de compra y venta, reparto de los 5 splash clásicos por fragancia, línea exacta de la crema (`crema-corporal-cucumber`), nombre/logo/colores/WhatsApp definitivos, RUC y pasarela, zonas y costos de envío, y comprar el dominio a nombre de la dueña. El hosting ya está decidido: AWS Lightsail São Paulo de 2 GB con el DNS en Cloudflare (ver [docs/hosting-opciones.md](docs/hosting-opciones.md)). Todo lo del negocio se edita desde el admin; nada está fijo en código.
+Reparto de los 5 splash clásicos por fragancia, línea exacta de la crema (`crema-corporal-cucumber`), tallas por confirmar de algunos productos, RUC y pasarela, zonas y costos de envío, y comprar el dominio a nombre de la dueña. El hosting ya está decidido: AWS Lightsail São Paulo de 2 GB con el DNS en Cloudflare (ver [docs/hosting-opciones.md](docs/hosting-opciones.md)). Todo lo del negocio se edita desde el admin; nada está fijo en código.
 
 ## Backups
 

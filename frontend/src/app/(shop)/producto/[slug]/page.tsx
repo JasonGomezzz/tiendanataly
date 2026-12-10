@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/producto/${p.slug}` },
-    openGraph: { title, description, type: "website", url: `/producto/${p.slug}`, images: image ? [{ url: absolute(image), width: 900, height: 1125, alt: p.nombre }] : undefined },
+    openGraph: { title, description, type: "website", url: `/producto/${p.slug}`, images: image ? [{ url: absolute(image), alt: p.nombre }] : undefined },
     twitter: { card: image ? "summary_large_image" : "summary", title, description, images: image ? [absolute(image)] : undefined },
   };
 }

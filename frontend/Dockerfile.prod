@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Tienda (Next.js standalone) para producción: docker-compose.prod.yml y la CI que publica en GHCR.
-# Las NEXT_PUBLIC_* y las de Supabase Storage se fijan AL COMPILAR (bundle y CSP): cambiarlas exige otra imagen.
+# Las NEXT_PUBLIC_* y las del almacenamiento S3 (MEDIA_*) se fijan AL COMPILAR (bundle y CSP): cambiarlas exige otra imagen.
 # Todas tienen valor vacío por defecto para que el build no falle sin ellas (ver docs/despliegue.md).
 FROM node:22-alpine AS deps
 WORKDIR /app
@@ -19,7 +19,7 @@ ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 ARG NEXT_PUBLIC_GA_ID=
 # «Continuar con Google» (opcional): ID de cliente web (público). Vacío = sin botón y la CSP no permite Google.
 ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID=
-# Supabase Storage (opcional): next.config permite sus imágenes solo si llegan estas variables.
+# Almacenamiento S3 compatible (opcional; hoy no se usa): next.config permite sus imágenes solo si llegan estas variables.
 ARG MEDIA_PUBLIC_BASE_URL=""
 ARG MEDIA_S3_ENDPOINT_URL=""
 # Los rewrites de next.config se fijan al compilar: deben apuntar al backend interno.
@@ -50,6 +50,8 @@ ENV NODE_ENV=production \
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
+# Carpeta del volumen next_images (docker-compose.prod.yml): Docker lo crea con este dueño, así "node" puede escribir.
+RUN mkdir -p .next/cache/images && chown -R node:node .next/cache
 USER node
 EXPOSE 3000
 # Mismo chequeo que docker-compose.prod.yml.
