@@ -853,8 +853,9 @@ productos:
     publico: mujer
     descripcion: Bolso tote de lona a cuadros (vichy) blanco y negro, con asas largas y el logo GAP en blanco.
     orden: 69
-    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
-    estado: borrador
+    precio_venta_pen: 120
+    notas_internas: "Foto del 9 dic 2026 (Jason). Precio confirmado el 9 dic: con diseño (cuadros): S/ 120; los de color entero, S/ 110."
+    estado: publicado
     variantes:
       - {sku: GP-TCU-01, nombre: Blanco y negro, atributo: color, stock: 1}
 
@@ -865,8 +866,9 @@ productos:
     publico: mujer
     descripcion: Bolso tote de lona azul marino con lunares blancos, asas largas y el logo GAP en blanco.
     orden: 70
-    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
-    estado: borrador
+    precio_venta_pen: 120
+    notas_internas: "Foto del 9 dic 2026 (Jason). Precio confirmado el 9 dic: con diseño (lunares): S/ 120; los de color entero, S/ 110."
+    estado: publicado
     variantes:
       - {sku: GP-TAL-01, nombre: Azul marino, atributo: color, stock: 1}
 
@@ -877,8 +879,9 @@ productos:
     publico: mujer
     descripcion: Bolso tote de lona crema con asas largas y el logo GAP en negro.
     orden: 71
-    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
-    estado: borrador
+    precio_venta_pen: 110
+    notas_internas: "Foto del 9 dic 2026 (Jason). Precio confirmado el 9 dic: color entero: S/ 110; los que tienen diseño, S/ 120."
+    estado: publicado
     variantes:
       - {sku: GP-TCR-01, nombre: Crema, atributo: color, stock: 1}
 
@@ -889,8 +892,9 @@ productos:
     publico: mujer
     descripcion: Bolso tote de lona roja con asas largas y el logo GAP en blanco.
     orden: 72
-    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
-    estado: borrador
+    precio_venta_pen: 110
+    notas_internas: "Foto del 9 dic 2026 (Jason). Precio confirmado el 9 dic: color entero: S/ 110; los que tienen diseño, S/ 120."
+    estado: publicado
     variantes:
       - {sku: GP-TRO-01, nombre: Rojo, atributo: color, stock: 1}
 
@@ -901,8 +905,9 @@ productos:
     publico: mujer
     descripcion: Bolso tote de lona roja con lunares blancos, asas largas y el logo GAP en blanco.
     orden: 73
-    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
-    estado: borrador
+    precio_venta_pen: 120
+    notas_internas: "Foto del 9 dic 2026 (Jason). Precio confirmado el 9 dic: con diseño (lunares): S/ 120; los de color entero, S/ 110."
+    estado: publicado
     variantes:
       - {sku: GP-TRL-01, nombre: Rojo, atributo: color, stock: 1}
 
@@ -913,8 +918,9 @@ productos:
     publico: mujer
     descripcion: Bolso tote de lona fucsia con asas y el logo GAP en blanco.
     orden: 74
-    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
-    estado: borrador
+    precio_venta_pen: 110
+    notas_internas: "Foto del 9 dic 2026 (Jason). Precio confirmado el 9 dic: color entero: S/ 110; los que tienen diseño, S/ 120."
+    estado: publicado
     variantes:
       - {sku: GP-TFU-01, nombre: Fucsia, atributo: color, stock: 1}
 
@@ -1069,8 +1075,9 @@ productos:
     publico: unisex
     descripcion: Polo de manga corta a rayas anchas azul marino y blanco.
     orden: 86
-    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
-    estado: borrador
+    precio_venta_pen: 110
+    notas_internas: "Foto del 9 dic 2026 (Jason). Precio confirmado el 9 dic: uno en talla S y otro en L."
+    estado: publicado
     variantes:
       - {sku: TH-PRA-01, nombre: S, atributo: talla, stock: 1}
       - {sku: TH-PRA-02, nombre: L, atributo: talla, stock: 1}
@@ -1082,8 +1089,9 @@ productos:
     publico: hombre
     descripcion: Polo blanco de manga corta con franjas azul y roja en el pecho.
     orden: 87
-    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
-    estado: borrador
+    precio_venta_pen: 110
+    notas_internas: "Foto del 9 dic 2026 (Jason). Precio confirmado el 9 dic: uno solo, talla M."
+    estado: publicado
     variantes:
       - {sku: TH-PBF-01, nombre: M, atributo: talla, stock: 1}
 
@@ -1132,7 +1140,8 @@ productos:
     publico: hombre
     descripcion: Sandalias tipo slide negras con el logo CK en blanco en la tira.
     orden: 91
-    notas_internas: "Foto del 9 dic 2026 (Jason). PENDIENTE: precio de venta."
-    estado: borrador
+    precio_venta_pen: 120
+    notas_internas: "Foto del 9 dic 2026 (Jason). Precio confirmado el 9 dic: modelo Calvin Klein Jeans sin etiqueta; las otras, con la etiqueta y el 8 amarillo, son sandalias-calvin-klein-negras a S/ 130."
+    estado: publicado
     variantes:
       - {sku: CK-SCJ-01, nombre: "38 (8)", atributo: talla, stock: 1}

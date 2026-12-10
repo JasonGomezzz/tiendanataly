@@ -135,10 +135,16 @@ def test_los_productos_nuevos_del_9_dic_traen_foto_y_sin_precio_quedan_en_borrad
     assert nuevos.count() == 23
     assert not [p.slug for p in nuevos.prefetch_related("imagenes") if not p.imagenes.all()]
     sin_precio = nuevos.filter(precio_venta_pen=None)
-    assert sin_precio.count() == 10
+    assert list(sin_precio.values_list("slug", flat=True)) == ["polo-tommy-guinda-franja-azul-blanca"]
     assert not sin_precio.exclude(estado=Product.Estado.BORRADOR).exists()
     assert not nuevos.exclude(precio_venta_pen=None).exclude(estado=Product.Estado.PUBLICADO).exists()
     assert Product.objects.get(slug="bolso-gap-rojo").marca.nombre == "GAP"
     assert list(ProductVariant.objects.filter(producto__slug="babydoll-jessica-simpson-rosado").order_by("id").values_list("nombre", flat=True)) == ["M", "L"]
     vitrina = {p["slug"] for p in api.get("/api/v1/products/?page_size=200").json()["results"]}
-    assert "gorra-tommy-hilfiger-camel" in vitrina and "bolso-gap-rojo" not in vitrina
+    assert {"gorra-tommy-hilfiger-camel", "bolso-gap-rojo"} <= vitrina and "polo-tommy-guinda-franja-azul-blanca" not in vitrina
+    # Bolsos GAP: S/ 110 los de color entero y S/ 120 los que tienen diseño (cuadros o lunares).
+    precios = dict(Product.objects.filter(slug__startswith="bolso-gap-").values_list("slug", "precio_venta_pen"))
+    assert {s for s, v in precios.items() if v == 120} == {"bolso-gap-cuadros-blanco-negro", "bolso-gap-azul-marino-lunares", "bolso-gap-rojo-lunares"}
+    assert {s for s, v in precios.items() if v == 110} == {"bolso-gap-crema-logo-negro", "bolso-gap-rojo", "bolso-gap-fucsia-logo-blanco"}
+    assert Product.objects.get(slug="sandalias-calvin-klein-jeans-negras").precio_venta_pen == 120
+    assert Product.objects.get(slug="sandalias-calvin-klein-negras").precio_venta_pen == 130
