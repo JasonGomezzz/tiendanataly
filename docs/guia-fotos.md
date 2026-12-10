@@ -37,6 +37,8 @@ Misma luz y mismo fondo para todas las prendas de una categoría: en la grilla s
 ## Cómo subirlas
 En el panel de la tienda (`/admin`, no el admin de Django) → Productos → elegir el producto → sección *Imágenes* → subir. La primera (orden 0) es la principal. Se aceptan JPG, PNG y WEBP de hasta 5 MB. Al guardarse, la tienda les quita la ubicación y los demás datos ocultos (ver la sección siguiente).
 
+Después, el worker pide a la tienda cada foto nueva en todos los tamaños que usa (384 a 1600 px de ancho, en AVIF y WebP) para que ya esté convertida cuando llegue la primera clienta: convertir una versión en el servidor tarda de 0,5 a 2 s, y ya guardada sale al instante. Cada despliegue repite el pedido para las que falten (`python manage.py calentar_fotos --en-cola`); para hacerlo a mano y ver cuánto tarda: `python manage.py calentar_fotos`.
+
 ## Por qué las fotos se guardan sin metadatos
 Cada foto del celular lleva datos que no se ven: el **GPS del lugar donde se tomó** (si la tomas en casa, la dirección de tu casa), el modelo del teléfono, la fecha y la hora, y a veces el nombre del dueño, una miniatura de la foto sin recortar o, en las «fotos en movimiento», un video pegado al final. Las fotos de producto y de reseñas son **públicas**: cualquiera que las descarga puede leer esos datos con un visor común. Los comprobantes son privados, pero los manda la clienta desde su celular y tampoco hace falta guardar dónde estaba.
 

@@ -34,3 +34,5 @@ REST_FRAMEWORK = {
 OTP_TOTP_THROTTLE_FACTOR = 0
 # Turnstile apagado salvo en los tests que lo prenden (nunca se llama a Cloudflare de verdad).
 TURNSTILE_SECRET_KEY = ""
+# Sin pedir fotos a Next en los tests: tests/test_calentar_fotos.py lo prende y simula las respuestas.
+FOTOS_PRECALENTAR = False

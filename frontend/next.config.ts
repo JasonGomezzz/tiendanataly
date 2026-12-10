@@ -110,6 +110,10 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }, ...storageImagePatterns],
     formats: ["image/avif", "image/webp"],
     qualities: [60, 75],
+    // Anchos que se piden al servidor. Las fotos miden como máximo 1600 px de ancho (docs/guia-fotos.md), así que
+    // 1920, 2048 y 3840 daban la misma foto y obligaban a convertirla otra vez (1 a 2 s cada una en el servidor).
+    // Si cambias esta lista, cambia también FOTOS_ANCHOS en backend/config/settings/base.py (lo vigila una prueba).
+    deviceSizes: [640, 828, 1080, 1600],
     // 30 días: una foto que cambia se guarda con otro nombre (uuid), así que nunca se ve una versión vieja.
     // Ojo con /brand: si cambias el logo, cámbiale también el nombre al archivo.
     minimumCacheTTL: 2592000,

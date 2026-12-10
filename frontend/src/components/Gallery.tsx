@@ -141,11 +141,14 @@ export function Gallery({ images, name }: { images: ProductImage[]; name: string
 /**
  * Visor a pantalla completa: flechas, teclado (← → Esc) y deslizar para cambiar de foto.
  * Un toque (o clic) amplía la foto en el punto tocado; con el mouse se recorre moviéndolo y con el dedo arrastrando.
+ * Tocar fuera de la foto (el fondo blanco) cierra el visor, igual que la ×.
  * En el celular también funciona el gesto de pellizcar del navegador.
  */
 function Viewer({ images, name, start, onClose }: { images: ProductImage[]; name: string; start: number; onClose: (last: number) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null);
+  // Solo cierra un toque que empieza y termina en el fondo: arrastrar desde la foto hacia afuera no cierra.
+  const downOnBackdrop = useRef(false);
   const [i, setI] = useState(start);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const total = images.length;
@@ -225,26 +228,40 @@ function Viewer({ images, name, start, onClose }: { images: ProductImage[]; name
       aria-label={`Fotos de ${name}`}
       className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-white p-0 backdrop:bg-ink/80"
     >
+      {/* El fondo cierra; la foto vive en una caja 4:5 del tamaño de lo que se ve, así un toque en el blanco
+          no cae sobre la foto y el zoom no muestra franjas vacías a los costados. */}
       <div
-        className={`relative h-full w-full select-none overflow-hidden ${zoom ? "cursor-zoom-out" : "cursor-zoom-in"}`}
-        style={{ touchAction: zoom ? "none" : "pinch-zoom" }}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => {
-          drag.current = null;
+        className="flex h-full w-full items-center justify-center"
+        onPointerDown={(e) => {
+          downOnBackdrop.current = e.target === e.currentTarget;
+        }}
+        onClick={(e) => {
+          if (downOnBackdrop.current && e.target === e.currentTarget) dialog.current?.close();
         }}
       >
-        <Image
-          key={img.url}
-          src={img.url}
-          alt={altText(img, name, i, total)}
-          fill
-          sizes="200vw"
-          draggable={false}
-          className="object-contain transition-transform duration-200 ease-out motion-reduce:transition-none"
-          style={zoom ? { transform: `scale(${ZOOM})`, transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
-        />
+        <div
+          className={`relative aspect-4/5 w-[min(100vw,calc(100dvh*4/5))] select-none overflow-hidden ${zoom ? "cursor-zoom-out" : "cursor-zoom-in"}`}
+          style={{ touchAction: zoom ? "none" : "pinch-zoom" }}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => {
+            drag.current = null;
+          }}
+        >
+          {/* 1600px: la versión más grande que guarda la tienda (images.deviceSizes en next.config.ts). Es la misma que
+              ya bajó la galería en una pantalla retina, y el backend la deja convertida de antemano. */}
+          <Image
+            key={img.url}
+            src={img.url}
+            alt={altText(img, name, i, total)}
+            fill
+            sizes="1600px"
+            draggable={false}
+            className="object-contain transition-transform duration-200 ease-out motion-reduce:transition-none"
+            style={zoom ? { transform: `scale(${ZOOM})`, transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
+          />
+        </div>
       </div>
 
       <p className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/90 px-3 py-1 text-xs text-umber" aria-live="polite">
