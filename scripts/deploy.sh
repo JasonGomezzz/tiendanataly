@@ -104,5 +104,10 @@ else
   printf '\nIMAGE_TAG=%s\n' "$NUEVO" >> "$ENV_FILE"
 fi
 
+# Fotos listas de antemano (apps/integrations/fotos.py): el worker convierte en segundo plano las versiones que falten;
+# las que ya estaban en la caché (volumen next_images) se saltan casi sin costo. Si falla, el despliegue igual sirve.
+dc exec -T backend python manage.py calentar_fotos --en-cola \
+  || echo "Aviso: no se pudieron encolar las fotos. Córrelo luego: python manage.py calentar_fotos --en-cola" >&2
+
 dc ps
 echo "Listo: corre $NUEVO."
