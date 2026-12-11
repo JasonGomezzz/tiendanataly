@@ -13,7 +13,7 @@ backup  ─► pg_dump + fotos y comprobantes cada 24 h, retención configurable
 
 **Decisión del 8 dic 2026: sin Supabase.** PostgreSQL corre dentro del servidor y las fotos y comprobantes en su disco, con respaldo diario cifrado fuera del servidor, en Cloudflare R2 ([respaldos.md](respaldos.md)). Supabase Pro costaría más que el propio servidor, así que se descartó. Si un día la tienda crece, el código acepta una base PostgreSQL gestionada (`DATABASE_URL`) y un almacenamiento S3 compatible para los archivos (`MEDIA_STORAGE=s3`, por ejemplo R2).
 
-**Servidor elegido:** AWS Lightsail São Paulo de 2 GB ([sección 8](#8-lightsail-são-paulo-2-gb-paso-a-paso)), con el DNS del dominio en Cloudflare ([Cloudflare delante](#cloudflare-delante-dns-gratis-y-proxy-opcional)). Comparación de alternativas en [hosting-opciones.md](hosting-opciones.md).
+**Servidor elegido:** AWS Lightsail São Paulo de 2 GB ([sección 8](#8-lightsail-são-paulo-2-gb-paso-a-paso)), con el dominio `natalyimport.com` y su DNS en Cloudflare ([Cloudflare delante](#cloudflare-delante-dns-gratis-y-proxy-opcional)). Comparación de alternativas en [hosting-opciones.md](hosting-opciones.md).
 
 Probado localmente con este mismo compose: HTTPS, CSP, HSTS, enrutamiento, optimizador de imágenes, respaldo y restauración,
 bloqueo por IP real detrás del proxy y prueba de carga (ver `docs/checklist-salida.md`).
@@ -111,6 +111,8 @@ Orden recomendado:
 2. Si quieres el proxy: en Cloudflare → *SSL/TLS* → modo **Full (strict)** (nunca *Flexible*: dejaría el tramo Cloudflare → servidor sin cifrar y Caddy respondería con redirecciones en bucle). Pon `PROXY_DELANTE=cloudflare` en `.env.prod`, aplica con `$P up -d caddy` y recién entonces cambia los registros a la **nube naranja**.
 3. Comprueba que la IP real llega: desde tu celular con datos móviles (sin wifi) entra al panel e inicia sesión; en el admin de Django → *Auditoría*, ese ingreso debe mostrar la IP de tu celular (la que da `curl -4 ifconfig.me` desde ese mismo celular o una web de «cuál es mi IP»), no una de Cloudflare.
 4. Para volver atrás: primero la nube gris, después `PROXY_DELANTE=ninguno` y `$P up -d caddy`.
+
+**Recomendación para esta tienda:** lanzar con la nube gris, que ya da HTTPS de punta a punta (Caddy saca y renueva el certificado solo). La naranja es una mejora opcional para cuando la tienda lleve una semana estable: oculta la IP del servidor y frena bots antes de que lleguen. A cambio, Cloudflare descifra el tráfico en su red para poder filtrarlo y lo vuelve a cifrar hacia el servidor. Qué protege la cuenta de Cloudflare y el dominio: [hosting-opciones.md](hosting-opciones.md), «Al comprarlo».
 
 Cloudflare publica cambios de sus rangos en <https://www.cloudflare.com/ips/>: revísalos una vez al año y actualiza `infra/Caddyfile` si cambiaron (rangos revisados el 8 dic 2026).
 
@@ -265,6 +267,7 @@ Con las imágenes de GHCR, `scripts/deploy.sh` hace el respaldo, las migraciones
 | IP real detrás de Cloudflare | Hecho: `PROXY_DELANTE=cloudflare` con la nube naranja (sección 2, «Cloudflare delante») |
 | Correo del dominio con SPF, DKIM y DMARC | Documentado (sección 2); falta el dominio y el proveedor SMTP |
 | «Continuar con Google» | Hecho en el código, apagado hasta poner el ID de cliente (ver `docs/acceso-con-google.md`) |
+| Dominio y cuenta de Cloudflare protegidos | Documentado ([hosting-opciones.md](hosting-opciones.md), «Al comprarlo»: 2FA, WHOIS oculto, bloqueo y renovación automática); falta comprar `natalyimport.com` |
 
 ## 7. Imágenes de GHCR y `scripts/deploy.sh`
 

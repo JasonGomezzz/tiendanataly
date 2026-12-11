@@ -38,10 +38,29 @@ Supabase (PostgreSQL administrado y almacenamiento de archivos) **quedó descart
 
 ## Dominio
 
-- Va **a nombre de la dueña**: quien figura como titular es quien controla la tienda.
-- `.pe` o `.com.pe` en punto.pe: S/ 110 al año con impuestos (tarifa vista el 8 dic 2026). Se lee como tienda peruana.
-- `.com` o `.net` en Cloudflare Registrar: precio de costo, unos US$ 10 a 12 al año, y la renovación cuesta lo mismo. Exige usar el DNS de Cloudflare, que ya es parte del plan.
-- Con cualquiera de los dos, el DNS se administra en Cloudflare (plan gratuito).
+**Decisión: `natalyimport.com`.** La extensión `.com` se decidió el 9 dic 2026 y la dueña eligió el nombre el 11 dic 2026. Ese día estaba libre: el registro oficial de `.com` (Verisign) respondía «No match». Cualquiera puede comprarlo antes, así que conviene no esperar.
+
+- Va **a nombre de la dueña** y en **su** cuenta de Cloudflare: quien figura como titular y quien entra a esa cuenta controla la tienda.
+- Se compra en **Cloudflare Registrar**, a precio de costo: unos US$ 10 a 12 al año, y la renovación cuesta lo mismo (otros registradores suben el precio al renovar). Se paga con tarjeta; no sale de los créditos de AWS, que solo pagan servicios de AWS.
+- Cloudflare Registrar exige usar el DNS de Cloudflare, que ya es parte del plan y es gratis.
+- Descartado: `.pe` o `.com.pe` en punto.pe (S/ 110 al año con impuestos; Cloudflare Registrar no los vende).
+
+### Al comprarlo (y revisarlo una vez al año)
+
+1. **2FA en la cuenta de Cloudflare de la dueña** (*My Profile* → *Authentication*), con una app de códigos o una llave de seguridad. Los códigos de respaldo se guardan **fuera** del celular (impresos o en un gestor de contraseñas): si pierde el celular sin ellos, nadie puede entrar a la cuenta. Quien entra a esa cuenta puede cambiar el DNS y mandar la tienda a otro servidor.
+2. **Acceso del desarrollador sin compartir la clave:** *Manage Account* → *Members* → invitar su correo con el rol **Administrator**. La dueña queda como única **Super Administrator**, el único rol que maneja miembros y pagos. El desarrollador también activa 2FA en su propia cuenta.
+3. **Correo de verificación de ICANN:** después de la compra llega un correo para confirmar los datos del titular. Si no se confirma en 15 días, el dominio se suspende y la tienda deja de abrir.
+4. **Datos del titular ocultos (WHOIS):** Cloudflare los oculta gratis y por defecto. Para comprobarlo, busca el dominio en <https://lookup.icann.org>: no debe salir el nombre, el teléfono ni el correo de la dueña.
+5. **Bloqueo contra transferencias (*registrar lock*):** viene activado; se deja así. Solo se quita para mudar el dominio a otro registrador.
+6. **Renovación automática:** la documentación de Cloudflare no es clara sobre si viene prendida, así que se revisa a mano en la página del dominio (*Domain Registration*) y se deja **activada**, con una tarjeta vigente. Si el dominio vence, la tienda deja de abrir y, pasado el plazo de gracia, otra persona puede comprar el nombre.
+
+## ¿La tienda tiene HTTPS (candado y cifrado)?
+
+Sí, siempre y gratis, con cualquiera de los dos modos de Cloudflare ([despliegue.md](despliegue.md), «Cloudflare delante»):
+
+- **Nube gris** (con la que se lanza): Caddy saca el certificado en el servidor (Let's Encrypt) y lo renueva solo. El cifrado va del navegador de la clienta hasta el servidor; Cloudflare no ve el tráfico.
+- **Nube naranja** (opcional): hay dos tramos cifrados, navegador → Cloudflare (certificado de Cloudflare) y Cloudflare → servidor (el de Caddy), con SSL/TLS en **Full (strict)**, nunca *Flexible*. En el medio Cloudflare descifra el tráfico para poder filtrar bots y guardar copias, y lo vuelve a cifrar.
+- En los dos casos `http://` pasa a `https://` y Caddy agrega HSTS: el navegador recuerda durante un año que la tienda solo abre por HTTPS.
 
 ## Si algún día se quiere Vercel para el frontend
 
