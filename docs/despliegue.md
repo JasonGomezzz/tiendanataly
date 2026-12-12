@@ -165,7 +165,7 @@ La tienda manda tres tipos de correo: recuperar la contraseña, confirmar el cor
   EMAIL_HOST_USER=resend
   EMAIL_HOST_PASSWORD=re_...            # la llave de solo envío
   EMAIL_USE_TLS=true
-  DEFAULT_FROM_EMAIL=Marle Fashion <avisos@tu-dominio.com>
+  DEFAULT_FROM_EMAIL=Nataly Import <avisos@tu-dominio.com>
   ```
 - **Recibir: Cloudflare Email Routing.** Reenvía `ventas@tu-dominio.com` al Gmail de la dueña, sin casilla que pagar. Cloudflare agrega sus registros MX y su SPF en la raíz del dominio.
 
@@ -177,7 +177,7 @@ El aviso lleva datos de las clientas: el buzón que lo recibe debe tener verific
 
 La tienda manda correos (recuperar contraseña) por el SMTP de `EMAIL_HOST`. Para que lleguen a la bandeja de entrada y nadie pueda mandar correos falsos a nombre de la tienda, el dominio necesita tres registros DNS. Los valores exactos los da el proveedor SMTP que elijas (Brevo, Amazon SES, Google Workspace, Zoho, Mailgun u otro): los de abajo son **ejemplos genéricos** con `tu-dominio.pe` y `tu-proveedor.com`.
 
-1. **Remitente con el mismo dominio.** En `.env.prod`: `DEFAULT_FROM_EMAIL=Marle Fashion <no-responder@tu-dominio.pe>`. El dominio del `From` tiene que ser el que firma DKIM y cubre SPF; si mandas «desde» un `@gmail.com` por otro SMTP, DMARC falla y el correo termina en spam. Antes de mandar nada, verifica el dominio en el panel del proveedor.
+1. **Remitente con el mismo dominio.** En `.env.prod`: `DEFAULT_FROM_EMAIL=Nataly Import <no-responder@tu-dominio.com>`. El dominio del `From` tiene que ser el que firma DKIM y cubre SPF; si mandas «desde» un `@gmail.com` por otro SMTP, DMARC falla y el correo termina en spam. Antes de mandar nada, verifica el dominio en el panel del proveedor.
 2. **SPF**: qué servidores pueden enviar por el dominio.
    ```
    Tipo: TXT   Nombre: @   Valor: v=spf1 include:_spf.tu-proveedor.com ~all
@@ -281,7 +281,7 @@ GitHub → el repositorio → *Settings* → *Secrets and variables* → *Action
 | Variable | Ejemplo | Si queda vacía |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | `https://tu-dominio.pe` | enlaces canónicos, sitemap y Open Graph con `http://localhost:3000`: **obligatoria** para producción |
-| `NEXT_PUBLIC_STORE_NAME` | `Marle Fashion` | `Marle Fashion` |
+| `NEXT_PUBLIC_STORE_NAME` | `Nataly Import` | `Nataly Import` |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | llave pública de Turnstile | sin antispam de Cloudflare |
 | `NEXT_PUBLIC_GA_ID` | `G-XXXXXXXXXX` | sin Google Analytics |
 | `NEXT_PUBLIC_CARD_PAYMENTS` | `false` | `false` (Culqi en pausa) |

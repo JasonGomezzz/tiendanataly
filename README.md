@@ -1,4 +1,4 @@
-# Marle Fashion
+# Nataly Import
 
 Tienda web de importación y venta de ropa y accesorios para mujer y hombre (ropa, ropa interior, bolsos, relojes, fragancias y cuidado personal) de distintas marcas, para un negocio familiar en Lima.
 Monorepo con **Django + DRF + PostgreSQL** (backend), **Next.js (App Router) + TypeScript + Tailwind** (frontend), Celery + Redis para tareas, y Docker Compose para desarrollo.
