@@ -19,8 +19,8 @@
 
 ## Antes de abrir al público (bloqueantes)
 
-- [ ] Dominio `natalyimport.com` comprado en Cloudflare Registrar **a nombre de la dueña** y en su cuenta (ver `docs/hosting-opciones.md`, «Dominio»), y DNS apuntando a la IP estática del servidor, con la nube gris para el primer despliegue.
-- [ ] Cuenta de Cloudflare y dominio protegidos (ver `docs/hosting-opciones.md`, «Al comprarlo»): 2FA de la dueña con los códigos de respaldo guardados fuera del celular, el desarrollador invitado como *Administrator* (sin compartir la clave), correo de ICANN confirmado antes de 15 días, datos del titular ocultos en WHOIS, bloqueo contra transferencias activado y renovación automática activada con una tarjeta vigente.
+- [ ] Dominio `natalyimport.com` comprado en Cloudflare Registrar en la cuenta **del desarrollador**, pagado por la dueña (ver `docs/hosting-opciones.md`, «Dominio»), y DNS apuntando a la IP estática del servidor, con la nube gris para el primer despliegue.
+- [ ] Cuenta de Cloudflare y dominio protegidos (ver `docs/hosting-opciones.md`, «Al comprarlo»): 2FA en la cuenta del desarrollador con los códigos de respaldo guardados fuera del celular, acuerdo escrito con la dueña sobre quién es titular y quién paga, correo de ICANN confirmado antes de 15 días, datos del titular ocultos en WHOIS, bloqueo contra transferencias activado y renovación automática activada con una tarjeta vigente.
 - [ ] Instantáneas automáticas activadas en el servidor de producción (como mucho unos US$ 3,50 al mes; ver `docs/despliegue.md`, sección 8, paso 9). No reemplazan al respaldo fuera del servidor.
 - [ ] La dueña sabe que AWS no da soporte técnico 24/7 en el plan gratis: ante una caída responde el desarrollador (ver `docs/despliegue.md`, sección 5).
 - [ ] Si se activa la nube naranja de Cloudflare: SSL/TLS en **Full (strict)**, `PROXY_DELANTE=cloudflare` en `.env.prod` y comprobar en la Auditoría que llega la IP real (ver `docs/despliegue.md`, «Cloudflare delante»).
