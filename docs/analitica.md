@@ -65,7 +65,7 @@ El backend vuelve a validar todo (`clean_origin`): pasa a minúsculas, quita car
 ## 2. Crear la propiedad GA4 (a nombre de la dueña)
 
 1. Con la cuenta de Google de la tienda (de la dueña, no la del desarrollador) entra a <https://analytics.google.com> → **Administrar** → **Crear** → **Propiedad**.
-2. Nombre «Nataly Import», zona horaria **(GMT-05:00) Lima**, moneda **Sol peruano (PEN)**.
+2. Nombre «Naty’s», zona horaria **(GMT-05:00) Lima**, moneda **Sol peruano (PEN)**.
 3. Crea un **flujo de datos web** con el dominio definitivo. Copia el **ID de medición** (`G-…`).
 4. En el flujo, **Medición mejorada** (rueda dentada):
    - **Desactiva «Cambios de página basados en eventos del historial del navegador».** Es obligatorio: las vistas las mandamos nosotras con la URL limpia; si queda activo, GA4 leería la URL real de `/pedido/<token>`.

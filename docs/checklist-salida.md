@@ -51,7 +51,7 @@
 - [ ] Regla nueva de **ropa interior sin cambios ni devoluciones** por higiene (salvo falla de fábrica o producto equivocado, Ley 29571): incluirla en la revisión del asesor junto con los demás textos legales.
 - [x] Medios de pago cargados en la base local: Yape y Plin (mismo número), transferencia BCP e Interbank con su CCI. Los números **no están en el repositorio**: viven en `seed/negocio.local.yaml` (ignorado por git).
 - [ ] En producción: copiar `seed/negocio.local.yaml` al servidor y correr `python manage.py load_business_data`, o escribirlos en `/admin` → Ajustes (Yape/Plin y *Cuentas para transferencias*). El archivo ya incluye WhatsApp y titulares; al guardar desde `/admin` la tienda se actualiza al instante.
-- [x] Logo provisional de Nataly Import (`frontend/public/brand/logo.png` y el monograma; ver `docs/marca.md`). Falta: que la dueña lo apruebe o entregue uno propio.
+- [x] Logo provisional de Naty’s (`frontend/public/brand/logo.png` y el monograma; ver `docs/marca.md`). La dueña aprobó el diseño; falta que confirme la versión con «Naty’s».
 - [ ] Fotos finales de producto en 1200 × 1500 px, JPG sRGB (ver `docs/guia-fotos.md`).
 - [x] **Fotos sin metadatos**: toda foto de producto, reseña o comprobante se regraba al guardarse sin EXIF (GPS de donde se tomó, celular, fecha), XMP, IPTC ni comentarios, derecha y con el lado mayor hasta `MAX_IMAGE_SIDE_PX` (2560 px). Ver `docs/guia-fotos.md`.
 - [ ] Si el servidor ya tiene fotos o comprobantes subidos antes de ese cambio: `$P exec backend python manage.py limpiar_metadatos_fotos --dry-run`, revisar el conteo y correrlo sin `--dry-run`. Se puede repetir: lo limpio no se toca.
