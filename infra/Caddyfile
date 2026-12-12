@@ -1,5 +1,5 @@
 # Caddy: HTTPS automático (Let's Encrypt), compresión y enrutamiento.
-# SITE_ADDRESS = tu dominio (p. ej. marlefashion.pe). Para pruebas locales sin HTTPS usa ":80".
+# SITE_ADDRESS = tu dominio (p. ej. natalyimport.com). Para pruebas locales sin HTTPS usa ":80".
 # SITE_ENV = production (por defecto) | staging. En staging: noindex en todo y contraseña (ver docs/despliegue.md).
 # SITE_WWW_ADDRESS = www.tu-dominio.pe para redirigir www al dominio principal con 301 (sin definir: no se usa).
 # PROXY_DELANTE = ninguno (por defecto) | cloudflare. Ver el bloque de opciones globales más abajo.

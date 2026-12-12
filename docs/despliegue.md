@@ -77,7 +77,7 @@ En `/admin` → Ajustes: WhatsApp, Yape/Plin, tipo de cambio, margen y comisión
   SITE_ENV=staging
   SITE_ADDRESS=staging.tu-dominio.pe
   NEXT_PUBLIC_SITE_URL=https://staging.tu-dominio.pe
-  STAGING_AUTH_USER=marle
+  STAGING_AUTH_USER=nataly
   STAGING_AUTH_HASH='$2a$14$...'     # comillas SIMPLES: el hash tiene "$"
   ```
   El hash se genera sin instalar nada (la clave no queda en el historial si la escribes cuando la pide):
@@ -320,18 +320,18 @@ Revisa el precio en la consola antes de crear nada. Lightsail cobra por hora has
 
 1. **Llave SSH** (en tu computadora; la privada nunca sale de ahí):
    ```bash
-   ssh-keygen -t ed25519 -C "marle-lightsail" -f ~/.ssh/marle_lightsail
+   ssh-keygen -t ed25519 -C "nataly-lightsail" -f ~/.ssh/nataly_lightsail
    ```
-   Lightsail → *Account* → *SSH keys* → región **São Paulo** → *Upload new* → `~/.ssh/marle_lightsail.pub`.
-2. **Instancia:** *Create instance* → región **São Paulo (sa-east-1)**, zona A → *Linux/Unix* → *OS Only* → **Ubuntu 24.04 LTS** → llave `marle_lightsail` → plan de **2 GB de RAM** (2 vCPU) → nombre `marle-prod`.
-3. **IP estática:** *Networking* → *Create static IP* → misma región → adjúntala a `marle-prod`. Esa IP va en el registro `A` del dominio (y de `www`), en Cloudflare con la **nube gris** para el primer despliegue.
+   Lightsail → *Account* → *SSH keys* → región **São Paulo** → *Upload new* → `~/.ssh/nataly_lightsail.pub`.
+2. **Instancia:** *Create instance* → región **São Paulo (sa-east-1)**, zona A → *Linux/Unix* → *OS Only* → **Ubuntu 24.04 LTS** → llave `nataly_lightsail` → plan de **2 GB de RAM** (2 vCPU) → nombre `nataly-prod`.
+3. **IP estática:** *Networking* → *Create static IP* → misma región → adjúntala a `nataly-prod`. Esa IP va en el registro `A` del dominio (y de `www`), en Cloudflare con la **nube gris** para el primer despliegue.
 4. **Firewall de Lightsail** (instancia → *Networking*), en IPv4 y en IPv6:
    - SSH (22): *Restrict to IP address* con tu IP pública (`curl -4 ifconfig.me`). En IPv6, borra la regla de SSH si no la usas.
    - HTTP (80) y HTTPS (443): abiertos. Borra cualquier otra regla.
    - Si tu IP cambia, actualiza la regla desde la consola. El botón de SSH del navegador deja de funcionar con el 22 limitado: es lo esperado.
 5. **Primer ingreso y base del servidor:**
    ```bash
-   ssh -i ~/.ssh/marle_lightsail ubuntu@IP-ESTATICA
+   ssh -i ~/.ssh/nataly_lightsail ubuntu@IP-ESTATICA
    sudo apt-get update && sudo apt-get -y upgrade && sudo apt-get install -y unattended-upgrades
    sudo sshd -T | grep -E '^(passwordauthentication|permitrootlogin) '   # debe decir "no" y "no" o "prohibit-password"
    # 2 GB de swap: un pico de memoria no tumba la base
@@ -352,7 +352,7 @@ Revisa el precio en la consola antes de crear nada. Lightsail cobra por hora has
    sudo usermod -aG docker ubuntu && exit           # vuelve a entrar para que tome el grupo
    ```
    El grupo `docker` equivale a root: solo para `ubuntu`.
-7. **Login a GHCR con un token de solo lectura:** GitHub → tu perfil → *Settings* → *Developer settings* → *Personal access tokens* → *Tokens (classic)* → *Generate new token (classic)*: nombre `marle-prod-ghcr`, un vencimiento (anótalo para renovarlo) y **solo** el permiso `read:packages`. Según la documentación de GitHub Packages el registro de contenedores pide tokens *classic*; si ya acepta los *fine-grained*, usa uno con solo lectura de paquetes. En el servidor:
+7. **Login a GHCR con un token de solo lectura:** GitHub → tu perfil → *Settings* → *Developer settings* → *Personal access tokens* → *Tokens (classic)* → *Generate new token (classic)*: nombre `nataly-prod-ghcr`, un vencimiento (anótalo para renovarlo) y **solo** el permiso `read:packages`. Según la documentación de GitHub Packages el registro de contenedores pide tokens *classic*; si ya acepta los *fine-grained*, usa uno con solo lectura de paquetes. En el servidor:
    ```bash
    read -rs GHCR_TOKEN && echo "$GHCR_TOKEN" | docker login ghcr.io -u JasonGomezzz --password-stdin; unset GHCR_TOKEN
    chmod 600 ~/.docker/config.json

@@ -3,7 +3,7 @@
 # Opcional: copia FUERA del servidor con rclone y aviso a un monitor (healthchecks.io u otro) al terminar.
 #
 # Variables: PGHOST PGUSER PGPASSWORD PGDATABASE, BACKUP_DIR (def. /backups), BACKUP_KEEP_DAYS (def. 14),
-#            BACKUP_OFFSITE (destino de rclone, p. ej. offsite:marle-respaldos), BACKUP_OFFSITE_KEEP_DAYS (def. 30),
+#            BACKUP_OFFSITE (destino de rclone, p. ej. offsite:nataly-respaldos), BACKUP_OFFSITE_KEEP_DAYS (def. 30),
 #            BACKUP_PING_URL (se llama al terminar bien; con /fail al final si algo falla)
 #            DATABASE_URL: si existe (base PostgreSQL externa), se respalda esa base en vez de PG*; siempre con SSL.
 #            BACKUP_MEDIA_REMOTES: buckets de rclone a respaldar si las fotos/comprobantes están en un almacenamiento

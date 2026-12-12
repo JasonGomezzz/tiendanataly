@@ -15,8 +15,8 @@ Un respaldo que vive solo en el servidor no sirve si el servidor se pierde. El s
 
 1. Crea un bucket en **Cloudflare R2** (10 GB al mes gratis; revisa en su página el plan vigente) y una llave de API con permiso de lectura y escritura **solo para ese bucket**. La cuenta de Cloudflare es la de la dueña, la misma del DNS.
 2. En el servidor: `cp .env.offsite.example .env.offsite`, completa los valores y `chmod 600 .env.offsite`. La frase de cifrado se guarda **también fuera del servidor**: sin ella no se puede restaurar.
-3. En `.env.prod`: `BACKUP_OFFSITE=offsite:marle-respaldos` (y `BACKUP_OFFSITE_KEEP_DAYS`, 30 por defecto).
-4. `$P up -d` y revisa `$P logs backup`: debe decir *Copia externa lista*. Comprueba el contenido con `$P exec backup rclone ls offsite:marle-respaldos`.
+3. En `.env.prod`: `BACKUP_OFFSITE=offsite:nataly-respaldos` (y `BACKUP_OFFSITE_KEEP_DAYS`, 30 por defecto).
+4. `$P up -d` y revisa `$P logs backup`: debe decir *Copia externa lista*. Comprueba el contenido con `$P exec backup rclone ls offsite:nataly-respaldos`.
 
 Probado con un destino local cifrado: los nombres de archivo salen ilegibles en el destino y `rclone ls` los muestra descifrados.
 
@@ -44,11 +44,11 @@ Resultado de la prueba hecha en desarrollo: 12 productos, 10 movimientos de inve
 **2. Restaurar de verdad (desastre):**
 ```bash
 $P stop backend worker beat frontend            # la base queda sin uso
-$P exec backup sh /scripts/restore.sh /backups/db-AAAAMMDD-HHMMSS.dump marle
+$P exec backup sh /scripts/restore.sh /backups/db-AAAAMMDD-HHMMSS.dump nataly
 $P up -d
 $P exec backend python manage.py audit_stock    # confirma que el stock coincide con los movimientos
 ```
-(`marle` = valor de `POSTGRES_DB`; `restore.sh` borra y recrea esa base.) Fotos: `tar -xzf media-AAAAMMDD-HHMMSS.tar.gz -C <volumen media>`. Comprobantes: `tar -xzf media-privado-AAAAMMDD-HHMMSS.tar.gz -C <volumen private_media>`.
+(`nataly` = valor de `POSTGRES_DB`; `restore.sh` borra y recrea esa base.) Fotos: `tar -xzf media-AAAAMMDD-HHMMSS.tar.gz -C <volumen media>`. Comprobantes: `tar -xzf media-privado-AAAAMMDD-HHMMSS.tar.gz -C <volumen private_media>`.
 
 ## Con la base o los archivos fuera del servidor (no se usa hoy)
 
