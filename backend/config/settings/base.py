@@ -180,7 +180,7 @@ MAX_IMAGE_SIDE_PX = env.int("MAX_IMAGE_SIDE_PX", default=2560)
 # --- Admin / 2FA ------------------------------------------------------------
 ADMIN_URL_PATH = env("ADMIN_URL_PATH", default="panel-nataly-cambiar/")
 ADMIN_REQUIRE_2FA = env.bool("ADMIN_REQUIRE_2FA", default=False)
-OTP_TOTP_ISSUER = env("STORE_NAME", default="Marle Fashion")
+OTP_TOTP_ISSUER = env("STORE_NAME", default="Nataly Import")
 
 # --- Bloqueo por intentos fallidos (django-axes) -----------------------------
 AXES_FAILURE_LIMIT = 5
@@ -253,7 +253,7 @@ RETENCION_PEDIDOS_SIN_PAGO_DIAS = env.int("RETENCION_PEDIDOS_SIN_PAGO_DIAS", def
 RETENCION_LOTE = env.int("RETENCION_LOTE", default=500)
 
 # --- Negocio ----------------------------------------------------------------
-STORE_NAME = env("STORE_NAME", default="Marle Fashion")
+STORE_NAME = env("STORE_NAME", default="Nataly Import")
 SITE_URL = env("NEXT_PUBLIC_SITE_URL", default="http://localhost:3000").rstrip("/")
 
 # --- Google Maps (opcional: sin llaves, la tienda funciona igual con direcciones escritas a mano) --------
@@ -276,7 +276,7 @@ EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Marle Fashion <no-responder@localhost>")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Nataly Import <no-responder@localhost>")
 # Las clientas que se registran confirman su correo con un enlace firmado antes de ingresar (requiere SMTP).
 # false solo en entornos sin correo: la cuenta se crea con sesión iniciada, como antes. El staff no cambia (2FA).
 ACCOUNT_EMAIL_VERIFICATION = env.bool("ACCOUNT_EMAIL_VERIFICATION", default=True)
