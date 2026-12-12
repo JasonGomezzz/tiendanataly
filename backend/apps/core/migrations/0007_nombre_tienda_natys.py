@@ -1,7 +1,7 @@
 from django.db import migrations, models
 
 ANTERIOR = "Marle Fashion"
-NUEVO = "Nataly Import"
+NUEVO = "Naty’s"
 
 
 def renombrar(apps, schema_editor):
@@ -23,7 +23,7 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='storesettings',
             name='nombre_tienda',
-            field=models.CharField(default='Nataly Import', max_length=120),
+            field=models.CharField(default='Naty’s', max_length=120),
         ),
         migrations.RunPython(renombrar, deshacer),
     ]
