@@ -11,8 +11,8 @@ pytestmark = pytest.mark.django_db
 
 SEED = Path(settings.BASE_DIR).parent / "seed"
 CATEGORIAS_EN_ORDEN = [
-    "Bolsos", "Polos", "Conjuntos y polerones", "Vestidos", "Ropa interior",
-    "Gorras", "Calzado", "Relojes y accesorios", "Fragancias", "Cuidado personal", "Hogar",
+    "Bolsos", "Polos", "Conjuntos y polerones", "Vestidos y enterizos", "Ropa interior", "Ropa de baño",
+    "Gorras", "Calzado", "Lentes de sol", "Relojes y accesorios", "Fragancias", "Cuidado personal", "Juguetes", "Hogar",
 ]
 
 
@@ -147,3 +147,26 @@ def test_los_productos_nuevos_del_9_dic_traen_foto_y_precio_y_salen_publicados(a
     assert {s for s, v in precios.items() if v == 110} == {"bolso-gap-crema-logo-negro", "bolso-gap-rojo", "bolso-gap-fucsia-logo-blanco"}
     assert Product.objects.get(slug="sandalias-calvin-klein-jeans-negras").precio_venta_pen == 120
     assert Product.objects.get(slug="sandalias-calvin-klein-negras").precio_venta_pen == 130
+
+
+def test_los_productos_nuevos_del_13_dic_salen_con_foto_de_frente_y_espalda(api):
+    seed()
+    nuevos = Product.objects.filter(notas_internas__contains="13 dic 2026", orden__gte=92)
+    assert nuevos.count() == 28
+    assert not nuevos.exclude(estado=Product.Estado.PUBLICADO).exists()
+    assert not nuevos.filter(precio_venta_pen=None).exists()
+    for p in nuevos.prefetch_related("variantes", "imagenes"):
+        assert p.imagenes.all(), p.slug
+        assert all(v.stock_disponible >= 1 for v in p.variantes.all()), p.slug
+    # Frente (principal) y espalda o de lado: <slug>.jpg y <slug>-2.jpg.
+    assert ProductImage.objects.filter(producto__slug="bikini-crochet-naranja").count() == 2
+    assert ProductImage.objects.filter(producto__slug="lentes-guess-mascara-azul").count() == 2
+    # «S y M» es una de cada talla; el enterizo celeste trae dos en talla S.
+    tallas = dict(ProductVariant.objects.filter(producto__slug="vestido-polo-us-polo-negro").values_list("nombre", "stock_disponible"))
+    assert tallas == {"S": 1, "M": 1}
+    assert ProductVariant.objects.get(producto__slug="enterizo-jean-guess-largo-celeste").stock_disponible == 2
+    assert Product.objects.filter(categoria__slug="ropa-de-bano").count() == 9
+    assert set(Product.objects.filter(categoria__slug="ropa-de-bano").values_list("precio_venta_pen", flat=True)) == {40}
+    assert Product.objects.filter(categoria__slug="lentes-de-sol").count() == 4
+    vitrina = {p["slug"] for p in api.get("/api/v1/products/?page_size=200").json()["results"]}
+    assert set(nuevos.values_list("slug", flat=True)) <= vitrina
