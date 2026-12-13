@@ -126,3 +126,29 @@ def test_el_staff_no_puede_aprobar_ni_rechazar_comprobantes(api, staff_role, zon
     assert "pagos" not in api.get(f"{A}/orders/{payment.pedido_id}/").json()  # tampoco ve los comprobantes
     payment.refresh_from_db()
     assert payment.estado == Payment.Estado.EN_REVISION and payment.pedido.estado == Order.Estado.PENDIENTE_PAGO
+
+
+def test_el_mensaje_de_whatsapp_del_pedido_lleva_el_pago_y_la_direccion_para_la_duena(api, zona):
+    """Opción gratis de avisos: la clienta le manda a la tienda, desde la página de su pedido, un WhatsApp con
+    todo lo que la dueña necesita para revisar el Yape y pedir el motorizado (13 dic 2026)."""
+    from apps.core.models import StoreSettings
+
+    cfg = StoreSettings.load()
+    cfg.whatsapp = "51999111222"
+    cfg.save()
+    clienta, pedido, _ = comprar(zona)
+    token = pedido["token"]
+
+    antes = clienta.get(f"/api/v1/orders/track/{token}/").json()["whatsapp"]
+    assert antes["url"].startswith("https://wa.me/51999111222?text=")
+    assert "Pago: todavía no lo hago." in antes["text"]
+
+    assert subir(clienta, token, "yape").status_code == 201
+    texto = clienta.get(f"/api/v1/orders/track/{token}/").json()["whatsapp"]["text"]
+    assert texto.startswith(f"Hola, soy Ana Pérez. Te escribo por mi pedido #{pedido['numero']}")
+    assert "Total: S/ 160.00" in texto
+    assert "Pago: S/ 160.00 por Yape, el " in texto and "Te adjunto mi captura." in texto
+    assert "Dirección: Av. Larco 123, Miraflores, Lima" in texto
+    assert "Mapa: https://www.google.com/maps/search/?api=1&query=" in texto
+    # El mismo texto sale por el enlace antiguo del botón.
+    assert clienta.get(f"/api/v1/orders/{token}/whatsapp-message/").json()["text"] == texto

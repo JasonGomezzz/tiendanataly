@@ -63,7 +63,17 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
         </section>
       )}
 
-      {inReview && <p role="status" className="mt-8 border border-stone/50 bg-blush p-4 text-sm">Recibimos tu comprobante. Lo estamos verificando y te avisaremos por WhatsApp.</p>}
+      {inReview && (
+        <div role="status" className="mt-8 border border-stone/50 bg-blush p-4 text-sm">
+          <p>Recibimos tu comprobante. Lo estamos verificando y te avisaremos por WhatsApp.</p>
+          {wa && (
+            <>
+              <p className="mt-2 text-umber">Para confirmarlo más rápido, envíanos el resumen de tu pedido por WhatsApp y adjunta tu captura en el chat.</p>
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-12 items-center justify-center bg-ink px-6 text-xs font-medium uppercase tracking-[0.2em] text-white hover:bg-umber-dark">Enviar mi pedido por WhatsApp</a>
+            </>
+          )}
+        </div>
+      )}
 
       {order.metodo_entrega === "recojo" && !closed && <div className="mt-10"><MapaRecojo store={store} /></div>}
 
