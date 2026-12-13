@@ -12,7 +12,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: { default: `${NAME} · Ropa y accesorios importados para mujer y hombre`, template: `%s · ${NAME}` },
   description: "Ropa, ropa interior, bolsos, relojes, fragancias y accesorios importados para mujer y hombre, con entrega en Lima. Paga con Yape, Plin o transferencia.",
-  openGraph: { type: "website", locale: "es_PE", siteName: NAME, images: [{ url: "/brand/logo.png", width: 1254, height: 1254, alt: NAME }] },
+  // Imagen horizontal de 1200 × 630: WhatsApp y Facebook la muestran grande al compartir el enlace (la cuadrada sale como miniatura).
+  openGraph: {
+    type: "website", locale: "es_PE", siteName: NAME,
+    images: [{ url: "/brand/compartir.jpg", width: 1200, height: 630, alt: `${NAME}: ropa, bolsos y accesorios importados para mujer y hombre` }],
+  },
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff" };
