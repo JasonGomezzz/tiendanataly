@@ -1,4 +1,5 @@
-"""Aviso a la dueña cuando una clienta sube su comprobante: un correo con el pedido y la captura adjunta.
+"""Aviso a la dueña cuando una clienta sube su comprobante: un correo con el pedido, a dónde entregarlo
+y la captura adjunta.
 
 Va a `StoreSettings.correo_avisos` (se cambia en el panel, en Ajustes). Sin ese correo o sin servidor de correo
 configurado no se envía nada. El correo lleva datos de la clienta, así que solo sale hacia ese buzón.
@@ -6,6 +7,7 @@ configurado no se envía nada. El correo lleva datos de la clienta, así que sol
 import logging
 import mimetypes
 from pathlib import PurePosixPath
+from urllib.parse import quote
 
 from django.conf import settings
 from django.core.mail import EmailMessage
@@ -28,6 +30,22 @@ def fecha_hora(momento) -> str:
     return f"{t.day} {MESES[t.month - 1]} {t.year}, {hora}:{t.minute:02d} {'a. m.' if t.hour < 12 else 'p. m.'}"
 
 
+def lineas_entrega(order) -> list[str]:
+    """Dónde entregar, listo para copiarlo al pedir el motorizado o el courier. Vacío en recojo."""
+    d = order.direccion_entrega or {}
+    if not (d.get("direccion") or "").strip():
+        return []
+    partes = [d.get("direccion"), d.get("distrito"), d.get("provincia")]
+    if d.get("departamento") != d.get("provincia"):
+        partes.append(d.get("departamento"))
+    lugar = ", ".join(x.strip() for x in partes if x and x.strip())
+    lineas = [f"Dirección: {lugar}"]
+    if (d.get("referencia") or "").strip():
+        lineas.append(f"Referencia: {d['referencia'].strip()}")
+    lineas.append(f"Mapa: https://www.google.com/maps/search/?api=1&query={quote(lugar + ', Perú')}")
+    return lineas
+
+
 def armar_aviso(payment: Payment, destino: str) -> EmailMessage:
     order = payment.pedido
     cliente = order.cliente
@@ -46,6 +64,8 @@ def armar_aviso(payment: Payment, destino: str) -> EmailMessage:
         f"Total del pedido: S/ {order.total_pen:.2f}",
         f"Clienta: {contacto}",
         f"Entrega: {order.get_metodo_entrega_display()}",
+        *lineas_entrega(order),
+        *([f"Notas de la clienta: {order.notas.strip()}"] if order.notas.strip() else []),
         "",
         "Productos:",
         *(f"• {i.cantidad} × {i.nombre_snapshot} — S/ {i.subtotal:.2f}" for i in order.items.all()),
