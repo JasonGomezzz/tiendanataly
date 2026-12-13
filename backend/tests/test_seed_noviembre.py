@@ -152,7 +152,7 @@ def test_los_productos_nuevos_del_9_dic_traen_foto_y_precio_y_salen_publicados(a
 def test_los_productos_nuevos_del_13_dic_salen_con_foto_de_frente_y_espalda(api):
     seed()
     nuevos = Product.objects.filter(notas_internas__contains="13 dic 2026", orden__gte=92)
-    assert nuevos.count() == 28
+    assert nuevos.count() == 29  # 28 del primer lote y el vestido polo azul marino
     assert not nuevos.exclude(estado=Product.Estado.PUBLICADO).exists()
     assert not nuevos.filter(precio_venta_pen=None).exists()
     for p in nuevos.prefetch_related("variantes", "imagenes"):
@@ -167,6 +167,13 @@ def test_los_productos_nuevos_del_13_dic_salen_con_foto_de_frente_y_espalda(api)
     assert ProductVariant.objects.get(producto__slug="enterizo-jean-guess-largo-celeste").stock_disponible == 2
     assert Product.objects.filter(categoria__slug="ropa-de-bano").count() == 9
     assert set(Product.objects.filter(categoria__slug="ropa-de-bano").values_list("precio_venta_pen", flat=True)) == {40}
+    # Toda la ropa de baño de S/ 40 es talla S (Jason, 13 dic 2026).
+    assert set(ProductVariant.objects.filter(producto__categoria__slug="ropa-de-bano").values_list("nombre", "atributo")) == {("S", "talla")}
+    # Las fotos nuevas de los vestidos ya no traen cartera, así que la ficha no la menciona.
+    assert not Product.objects.filter(descripcion__icontains="cartera de la foto").exists()
+    azul = Product.objects.get(slug="vestido-polo-ralph-lauren-azul-marino")
+    assert (azul.marca.slug, azul.precio_venta_pen) == ("ralph-lauren", 160)
+    assert dict(azul.variantes.values_list("nombre", "stock_disponible")) == {"S": 1, "M": 1}
     assert Product.objects.filter(categoria__slug="lentes-de-sol").count() == 4
     vitrina = {p["slug"] for p in api.get("/api/v1/products/?page_size=200").json()["results"]}
     assert set(nuevos.values_list("slug", flat=True)) <= vitrina

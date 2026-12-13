@@ -1180,7 +1180,7 @@ productos:
     marca: us-polo-assn
     categoria: vestidos
     publico: mujer
-    descripcion: "Vestido corto tipo polo, negro, con cuello y puños a rayas blancas y el logo bordado en blanco. La cartera de la foto no está incluida."
+    descripcion: "Vestido corto tipo polo, negro, con cuello y puños a rayas blancas y el logo bordado en blanco."
     orden: 97
     precio_venta_pen: 150
     notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
@@ -1194,14 +1194,28 @@ productos:
     marca: ralph-lauren
     categoria: vestidos
     publico: mujer
-    descripcion: "Vestido corto tipo polo, rosado, con cuello y puños a rayas blancas y el logo bordado en blanco. La cartera de la foto no está incluida."
+    descripcion: "Vestido corto tipo polo, rosado, con cuello y puños a rayas blancas y el logo bordado en blanco."
     orden: 98
     precio_venta_pen: 150
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). El archivo dice «marca polo»; el logo de la foto es el de Ralph Lauren: confirmar."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Marca Ralph Lauren por el logo, confirmada por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: RL-VPR-01, nombre: "S", atributo: talla, stock: 1}
       - {sku: RL-VPR-02, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: vestido-polo-ralph-lauren-azul-marino
+    nombre: Vestido polo Ralph Lauren azul marino con cierre
+    marca: ralph-lauren
+    categoria: vestidos
+    publico: mujer
+    descripcion: "Vestido corto tipo polo azul marino con medio cierre, cuello blanco con franja roja, puños a rayas, pretina de rayas rojas y blancas y falda con vuelo. Logo bordado en blanco."
+    orden: 120
+    precio_venta_pen: 160
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026): tallas S y M, una de cada una."
+    estado: publicado
+    variantes:
+      - {sku: RL-VPA-01, nombre: "S", atributo: talla, stock: 1}
+      - {sku: RL-VPA-02, nombre: "M", atributo: talla, stock: 1}
 
   - slug: enterizo-jean-guess-corto
     nombre: Enterizo corto de jean Guess
@@ -1315,10 +1329,10 @@ productos:
     descripcion: "Traje de baño entero animal print leopardo, con escote y espalda de tiras cruzadas."
     orden: 107
     precio_venta_pen: 40
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla S confirmada por Jason el 13 dic 2026."
     estado: publicado
     variantes:
-      - {sku: SN-RBL-01, nombre: "Única", atributo: unico, stock: 1}
+      - {sku: SN-RBL-01, nombre: "S", atributo: talla, stock: 1}
 
   - slug: bikini-cebra-estrella-dorada
     nombre: Bikini cebra con estrella de mar dorada
@@ -1328,10 +1342,10 @@ productos:
     descripcion: "Bikini estampado de cebra blanco y negro, con estrellas de mar doradas en el top y el calzón."
     orden: 108
     precio_venta_pen: 40
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla S confirmada por Jason el 13 dic 2026."
     estado: publicado
     variantes:
-      - {sku: SN-BCE-01, nombre: "Única", atributo: unico, stock: 1}
+      - {sku: SN-BCE-01, nombre: "S", atributo: talla, stock: 1}
 
   - slug: bikini-crochet-naranja
     nombre: Bikini crochet strapless naranja
@@ -1341,10 +1355,10 @@ productos:
     descripcion: "Bikini naranja de textura crochet: top strapless y calzón con tiras para amarrar."
     orden: 109
     precio_venta_pen: 40
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla S confirmada por Jason el 13 dic 2026."
     estado: publicado
     variantes:
-      - {sku: SN-BCN-01, nombre: "Única", atributo: unico, stock: 1}
+      - {sku: SN-BCN-01, nombre: "S", atributo: talla, stock: 1}
 
   - slug: bikini-floral-tropical
     nombre: Bikini floral tropical
@@ -1354,10 +1368,10 @@ productos:
     descripcion: "Bikini de triángulo con estampado floral tropical y calzón con tiras para amarrar."
     orden: 110
     precio_venta_pen: 40
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla S confirmada por Jason el 13 dic 2026."
     estado: publicado
     variantes:
-      - {sku: SN-BFT-01, nombre: "Única", atributo: unico, stock: 1}
+      - {sku: SN-BFT-01, nombre: "S", atributo: talla, stock: 1}
 
   - slug: bikini-botanico-verde
     nombre: Bikini botánico verde con nudo
@@ -1367,10 +1381,10 @@ productos:
     descripcion: "Bikini halter verde con estampado de hojas y flores, nudo al centro y calzón con tiras para amarrar."
     orden: 111
     precio_venta_pen: 40
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla S confirmada por Jason el 13 dic 2026."
     estado: publicado
     variantes:
-      - {sku: SN-BBV-01, nombre: "Única", atributo: unico, stock: 1}
+      - {sku: SN-BBV-01, nombre: "S", atributo: talla, stock: 1}
 
   - slug: bikini-cebra-neon
     nombre: Bikini cebra neón multicolor
@@ -1380,10 +1394,10 @@ productos:
     descripcion: "Bikini de triángulo con estampado de cebra en colores neón y calzón de corte alto."
     orden: 112
     precio_venta_pen: 40
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla S confirmada por Jason el 13 dic 2026."
     estado: publicado
     variantes:
-      - {sku: SN-BCM-01, nombre: "Única", atributo: unico, stock: 1}
+      - {sku: SN-BCM-01, nombre: "S", atributo: talla, stock: 1}
 
   - slug: bikini-leopardo-crema
     nombre: Bikini leopardo crema con tirantes
@@ -1393,10 +1407,10 @@ productos:
     descripcion: "Bikini animal print leopardo en tono crema: top de tirantes y calzón de tiro alto con tiras para amarrar."
     orden: 113
     precio_venta_pen: 40
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla S confirmada por Jason el 13 dic 2026."
     estado: publicado
     variantes:
-      - {sku: SN-BLC-01, nombre: "Única", atributo: unico, stock: 1}
+      - {sku: SN-BLC-01, nombre: "S", atributo: talla, stock: 1}
 
   - slug: bikini-azul-marmoleado-pareo
     nombre: Bikini azul marmoleado con pareo
@@ -1406,10 +1420,10 @@ productos:
     descripcion: "Bikini de triángulo azul marmoleado con vetas doradas, con pareo a juego."
     orden: 114
     precio_venta_pen: 40
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla S confirmada por Jason el 13 dic 2026."
     estado: publicado
     variantes:
-      - {sku: SN-BAM-01, nombre: "Única", atributo: unico, stock: 1}
+      - {sku: SN-BAM-01, nombre: "S", atributo: talla, stock: 1}
 
   - slug: ropa-bano-enteriza-turquesa-piton
     nombre: Ropa de baño enteriza turquesa pitón
@@ -1419,10 +1433,10 @@ productos:
     descripcion: "Traje de baño entero con estampado pitón turquesa y detalles en tonos cobre, con espalda de tiras cruzadas."
     orden: 115
     precio_venta_pen: 40
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla S confirmada por Jason el 13 dic 2026."
     estado: publicado
     variantes:
-      - {sku: SN-RBT-01, nombre: "Única", atributo: unico, stock: 1}
+      - {sku: SN-RBT-01, nombre: "S", atributo: talla, stock: 1}
 
   - slug: lentes-tommy-hilfiger-cat-eye
     nombre: Lentes de sol Tommy Hilfiger cat-eye
