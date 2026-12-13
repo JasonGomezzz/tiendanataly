@@ -64,7 +64,10 @@ class OrderSerializer(serializers.ModelSerializer):
 
     def get_envio(self, obj):
         d = obj.envio_detalle or {}
-        return {"nombre": d.get("tarifa", ""), "courier": d.get("courier", ""), "plazo_dias": d.get("plazo_dias")}
+        return {
+            "nombre": d.get("tarifa", ""), "courier": d.get("courier", ""), "plazo_dias": d.get("plazo_dias"),
+            "pago_en_destino": bool(d.get("pago_en_destino")),
+        }
 
     class Meta:
         model = Order

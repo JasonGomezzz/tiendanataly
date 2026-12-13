@@ -44,6 +44,7 @@ export type ShippingRate = {
   envio_gratis_desde: string | null;
   instrucciones: string;
   cobertura: string;
+  pago_en_destino: boolean;
   activa: boolean;
   orden: number;
   usada: boolean;
@@ -95,7 +96,7 @@ export type AdminOrder = {
   cliente: { nombre: string; telefono: string; email: string };
   direccion: Record<string, string>;
   ubigeo?: string;
-  envio?: { tarifa?: string; courier?: string; plazo_dias?: number | null; peso_kg?: string; peso_estimado?: boolean };
+  envio?: { tarifa?: string; courier?: string; plazo_dias?: number | null; peso_kg?: string; peso_estimado?: boolean; pago_en_destino?: boolean };
   notas: string;
   items: { nombre: string; sku: string; precio: string; cantidad: number }[];
   historial: { estado: string; nota: string; fecha: string; usuario: string | null }[];

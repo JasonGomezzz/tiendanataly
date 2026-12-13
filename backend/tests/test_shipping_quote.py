@@ -134,7 +134,7 @@ def test_cotizacion_devuelve_metodo_courier_costo_y_plazo(api, ubigeos, tarifas)
     envio, recojo = data["opciones"]
     assert envio == {
         "tarifa_id": tarifas["miraflores"].pk, "metodo": "delivery_lima", "nombre": "Delivery Miraflores", "courier": "",
-        "costo": "7.00", "gratis": False, "gratis_desde": None, "plazo_dias": 1, "instrucciones": "",
+        "costo": "7.00", "gratis": False, "gratis_desde": None, "plazo_dias": 1, "instrucciones": "", "pago_en_destino": False,
     }
     assert recojo["metodo"] == "recojo" and data["mensaje"] == "" and data["envio_disponible"] is True
 
@@ -201,7 +201,7 @@ def test_el_checkout_ignora_el_costo_que_manda_el_navegador(api, ubigeos, tarifa
     assert order.ubigeo == "150122" and order.direccion_entrega["ubigeo"] == "150122"
     assert order.zona_envio == tarifas["miraflores"]
     assert order.envio_detalle["tarifa"] == "Delivery Miraflores" and order.envio_detalle["plazo_dias"] == 1
-    assert r.json()["envio"] == {"nombre": "Delivery Miraflores", "courier": "", "plazo_dias": 1}
+    assert r.json()["envio"] == {"nombre": "Delivery Miraflores", "courier": "", "plazo_dias": 1, "pago_en_destino": False}
 
 
 @pytest.mark.parametrize("tarifa, ubigeo", [
@@ -261,3 +261,41 @@ def test_el_nombre_anterior_zona_id_sigue_funcionando(api, tarifas):
     _, (v,) = make_product(stock_units=1)
     r = comprar(api, v, zona_id=general.pk, direccion=direccion(""))
     assert r.status_code == 201 and Order.objects.get().envio_pen == D("9.00")
+
+
+def test_pago_en_destino_no_cobra_el_envio_pero_no_lo_marca_gratis():
+    shalom = rate(1, "courier_provincia", costo="15", courier="Shalom", costo_kg_adicional=D("5"), pago_en_destino=True)
+    (opcion,) = q.quote([shalom], AREQUIPA, [q.Parcel(cantidad=1, peso_g=3000)], D("100")).opciones
+    assert (opcion.costo, opcion.gratis, opcion.pago_en_destino) == (D("0.00"), False, True)
+
+
+def test_checkout_con_pago_en_destino_cobra_solo_los_productos(api, ubigeos, tarifas):
+    tarifas["provincias"].pago_en_destino = True
+    tarifas["provincias"].save()
+    _, (v,) = make_product(stock_units=1, precio=D("100"))
+    r = comprar(api, v, tarifa_id=tarifas["provincias"].pk, metodo_entrega="courier_provincia",
+                direccion=direccion("040110", departamento="Arequipa", provincia="Arequipa", distrito="Miraflores"))
+    assert r.status_code == 201, r.json()
+    order = Order.objects.get()
+    assert order.envio_pen == D("0.00") and order.total_pen == D("100.00")
+    assert r.json()["envio"]["pago_en_destino"] is True
+    assert "Envío: lo pago al recoger en Shalom" in r.json()["whatsapp"]["text"]
+
+
+def test_el_seed_carga_el_delivery_por_distrito_shalom_en_destino_y_sin_recojo(api, ubigeos):
+    from pathlib import Path
+
+    from django.conf import settings
+    from django.core.management import call_command
+
+    call_command("seed_inventory", dir=str(Path(settings.BASE_DIR).parent / "seed"), verbosity=0)
+    rates = {r.alcance: r for r in ShippingRate.objects.filter(metodo="delivery_lima")}
+    assert rates["150111"].costo == D("10")  # El Agustino, de donde sale el motorizado
+    assert rates["1501"].costo == D("15") and rates["0701"].costo == D("20")
+    shalom = ShippingRate.objects.get(metodo="courier_provincia")
+    assert shalom.pago_en_destino and shalom.courier == "Shalom"
+    assert not ShippingRate.objects.get(metodo="recojo").activa
+    _, (v,) = make_product(stock_units=3, precio=D("100"))
+    assert [o["costo"] for o in cotizar(api, MIRAFLORES, [v]).json()["opciones"]] == ["15.00"]  # sin recojo
+    (provincia,) = cotizar(api, AREQUIPA, [v]).json()["opciones"]
+    assert provincia["courier"] == "Shalom" and provincia["pago_en_destino"] is True and provincia["gratis"] is False

@@ -77,7 +77,7 @@ export default function CheckoutPage() {
   const total = useMemo(() => Number(cart.total) + shipping, [cart.total, shipping]);
   const blocked = cart.items.length === 0 || cart.items.some((i) => !i.ok);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const costLabel = (o: ShippingOption) => (Number(o.costo) === 0 ? "Gratis" : money(o.costo));
+  const costLabel = (o: ShippingOption) => (o.pago_en_destino ? "Pagas al recoger" : Number(o.costo) === 0 ? "Gratis" : money(o.costo));
   const noUbigeo = useCallback(() => setUbigeoOff(true), []);
   const waCoordinar = whatsappLink(store?.whatsapp, `Hola, quiero coordinar un envío a ${form.distrito || "mi distrito"}.`);
 
@@ -265,7 +265,7 @@ export default function CheckoutPage() {
         <dl className="mt-5 space-y-2 border-t border-stone/40 pt-4 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{money(cart.subtotal)}</dd></div>
           {Number(cart.descuento) > 0 && <div className="flex justify-between text-rose-text"><dt>Oferta aplicada</dt><dd>− {money(cart.descuento)}</dd></div>}
-          <div className="flex justify-between"><dt>Envío</dt><dd>{quoteState === "loading" && !chosen ? "Calculando…" : chosen ? (shipping === 0 ? "Gratis" : money(shipping)) : "—"}</dd></div>
+          <div className="flex justify-between"><dt>Envío</dt><dd>{quoteState === "loading" && !chosen ? "Calculando…" : chosen ? costLabel(chosen) : "—"}</dd></div>
           <div className="flex justify-between border-t border-stone/40 pt-3 text-base font-medium"><dt>Total</dt><dd>{money(total)}</dd></div>
         </dl>
         {antispam.widget && <div className="mt-6">{antispam.widget}</div>}

@@ -66,6 +66,10 @@ class ShippingRate(models.Model):
     )
     cobertura = models.TextField("notas de cobertura", blank=True, help_text="Solo informativo; lo que cuenta para cotizar es el alcance.")
     instrucciones = models.TextField(blank=True, help_text="Ej: dirección del punto de recojo.")
+    pago_en_destino = models.BooleanField(
+        "pago en destino", default=False,
+        help_text="La clienta paga el envío al recoger en la agencia (por ejemplo, Shalom). La tienda no lo cobra.",
+    )
     activa = models.BooleanField(default=True)
     orden = models.PositiveSmallIntegerField(default=0)
 

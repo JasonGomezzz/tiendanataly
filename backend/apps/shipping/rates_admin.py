@@ -58,7 +58,7 @@ class RateSerializer(serializers.ModelSerializer):
         model = ShippingRate
         fields = (
             "id", "nombre", "metodo", "alcance", "alcance_nombre", "courier", "costo", "peso_base_kg", "costo_kg_adicional",
-            "plazo_dias", "envio_gratis_desde", "instrucciones", "cobertura", "activa", "orden", "usada",
+            "plazo_dias", "envio_gratis_desde", "instrucciones", "cobertura", "activa", "orden", "usada", "pago_en_destino",
         )
         extra_kwargs = {
             "costo": {"min_value": 0, "max_value": 10000},

@@ -101,6 +101,8 @@ export type ShippingOption = {
   gratis_desde: string | null;
   plazo_dias: number | null;
   instrucciones: string;
+  /** La clienta paga el envío al recoger en la agencia: la tienda no lo cobra, pero no es gratis. */
+  pago_en_destino?: boolean;
 };
 
 export type ShippingQuote = {
@@ -146,7 +148,7 @@ export type Order = {
   monto_a_cobrar: string;
   por_pagar: string;
   metodo_entrega: string;
-  envio?: { nombre: string; courier: string; plazo_dias: number | null };
+  envio?: { nombre: string; courier: string; plazo_dias: number | null; pago_en_destino?: boolean };
   expira_en: string | null;
   creado_en: string;
   items: { nombre_snapshot: string; sku_snapshot: string; precio_unitario: string; cantidad: number; producto_slug: string; producto_nombre: string }[];
