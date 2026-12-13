@@ -13,7 +13,7 @@ backup  ─► pg_dump + fotos y comprobantes cada 24 h, retención configurable
 
 **Decisión del 8 dic 2026: sin Supabase.** PostgreSQL corre dentro del servidor y las fotos y comprobantes en su disco, con respaldo diario cifrado fuera del servidor, en Cloudflare R2 ([respaldos.md](respaldos.md)). Supabase Pro costaría más que el propio servidor, así que se descartó. Si un día la tienda crece, el código acepta una base PostgreSQL gestionada (`DATABASE_URL`) y un almacenamiento S3 compatible para los archivos (`MEDIA_STORAGE=s3`, por ejemplo R2).
 
-**Servidor elegido:** AWS Lightsail São Paulo de 2 GB ([sección 8](#8-lightsail-são-paulo-2-gb-paso-a-paso)), con el DNS del dominio en Cloudflare ([Cloudflare delante](#cloudflare-delante-dns-gratis-y-proxy-opcional)). Comparación de alternativas en [hosting-opciones.md](hosting-opciones.md).
+**Servidor elegido:** AWS Lightsail São Paulo de 2 GB ([sección 8](#8-lightsail-são-paulo-2-gb-paso-a-paso)), con el dominio `natalyimport.com` y su DNS en Cloudflare ([Cloudflare delante](#cloudflare-delante-dns-gratis-y-proxy-opcional)). Comparación de alternativas en [hosting-opciones.md](hosting-opciones.md).
 
 Probado localmente con este mismo compose: HTTPS, CSP, HSTS, enrutamiento, optimizador de imágenes, respaldo y restauración,
 bloqueo por IP real detrás del proxy y prueba de carga (ver `docs/checklist-salida.md`).
@@ -111,6 +111,8 @@ Orden recomendado:
 2. Si quieres el proxy: en Cloudflare → *SSL/TLS* → modo **Full (strict)** (nunca *Flexible*: dejaría el tramo Cloudflare → servidor sin cifrar y Caddy respondería con redirecciones en bucle). Pon `PROXY_DELANTE=cloudflare` en `.env.prod`, aplica con `$P up -d caddy` y recién entonces cambia los registros a la **nube naranja**.
 3. Comprueba que la IP real llega: desde tu celular con datos móviles (sin wifi) entra al panel e inicia sesión; en el admin de Django → *Auditoría*, ese ingreso debe mostrar la IP de tu celular (la que da `curl -4 ifconfig.me` desde ese mismo celular o una web de «cuál es mi IP»), no una de Cloudflare.
 4. Para volver atrás: primero la nube gris, después `PROXY_DELANTE=ninguno` y `$P up -d caddy`.
+
+**Recomendación para esta tienda:** lanzar con la nube gris, que ya da HTTPS de punta a punta (Caddy saca y renueva el certificado solo). La naranja es una mejora opcional para cuando la tienda lleve una semana estable: oculta la IP del servidor y frena bots antes de que lleguen. A cambio, Cloudflare descifra el tráfico en su red para poder filtrarlo y lo vuelve a cifrar hacia el servidor. Qué protege la cuenta de Cloudflare y el dominio: [hosting-opciones.md](hosting-opciones.md), «Al comprarlo».
 
 Cloudflare publica cambios de sus rangos en <https://www.cloudflare.com/ips/>: revísalos una vez al año y actualiza `infra/Caddyfile` si cambiaron (rangos revisados el 8 dic 2026).
 
@@ -243,6 +245,7 @@ Con las imágenes de GHCR, `scripts/deploy.sh` hace el respaldo, las migraciones
 - Dependabot (`.github/dependabot.yml`) avisa de actualizaciones y vulnerabilidades, y la CI (`.github/workflows/ci.yml`) corre en cada cambio.
 - **Sentry (opcional, plan gratuito):** crea un proyecto de Django, copia su DSN a `SENTRY_DSN` en `.env.prod` y reinicia el backend. Reporta errores del sitio y de las tareas de Celery **sin** datos personales (sin IP, cookies ni cuerpos de peticiones). El frontend aún no reporta a Sentry: ante un fallo en la tienda mira `logs frontend`.
 - **Aviso de respaldos:** `BACKUP_PING_URL` (ver `docs/respaldos.md`).
+- **No hay soporte técnico 24/7.** El soporte gratis de AWS (*Basic*) atiende solo temas de cuenta y facturación, no problemas del servidor; los planes con soporte técnico empiezan en unos US$ 29 al mes, más que el propio servidor, y no se contratan. Si la tienda se cae un domingo, responde el desarrollador: para eso están el chequeo de `/health/`, Sentry, el aviso de respaldos y las instantáneas automáticas (sección 8, paso 9). La dueña debe saberlo desde el inicio.
 - **Limpieza diaria de datos (Ley 29733):** el beat corre `limpiar_datos_vencidos` a las 4:00 (hora de Lima) y el log del `worker` deja una línea «Limpieza de datos vencidos: …» con lo que borró o anonimizó. Para ver qué haría sin tocar nada: `$P exec backend python manage.py limpiar_datos_vencidos --dry-run`. Plazos en `RETENCION_*` (ver `.env.prod.example`); un plazo en 0 o negativo frena el arranque del backend.
 
 ## 6. Lista de producción (resumen)
@@ -265,6 +268,9 @@ Con las imágenes de GHCR, `scripts/deploy.sh` hace el respaldo, las migraciones
 | IP real detrás de Cloudflare | Hecho: `PROXY_DELANTE=cloudflare` con la nube naranja (sección 2, «Cloudflare delante») |
 | Correo del dominio con SPF, DKIM y DMARC | Documentado (sección 2); falta el dominio y el proveedor SMTP |
 | «Continuar con Google» | Hecho en el código, apagado hasta poner el ID de cliente (ver `docs/acceso-con-google.md`) |
+| Dominio y cuenta de Cloudflare protegidos | Documentado ([hosting-opciones.md](hosting-opciones.md), «Al comprarlo»: 2FA, WHOIS oculto, bloqueo y renovación automática); falta comprar `natalyimport.com` |
+| Instantáneas automáticas del servidor | Documentado (sección 8, paso 9); falta activarlas en el servidor de producción |
+| Soporte técnico | Sin soporte 24/7 de AWS: responde el desarrollador (sección 5) |
 
 ## 7. Imágenes de GHCR y `scripts/deploy.sh`
 
@@ -316,7 +322,7 @@ cd ~/tiendanataly && git pull --ff-only          # compose, Caddyfile, scripts y
 
 Precios vistos en la consola el 8 dic 2026 para São Paulo (sin IGV): **2 GB, US$ 12 al mes** (2 vCPU, 60 GB SSD, 1.5 TB de transferencia) y 4 GB, US$ 24 (2 vCPU, 80 GB SSD, 2 TB). Los dos planes tienen los mismos 2 vCPU: el de 4 GB solo agrega RAM, disco y transferencia. Con las imágenes de GHCR el servidor no compila, así que 2 GB alcanza para la tienda entera (base, Redis, backend, worker, beat, tienda y Caddy) con el swap del paso 5. Si algún día queda chico: instantánea → nueva instancia más grande desde la instantánea → mover la IP estática.
 
-Revisa el precio en la consola antes de crear nada. Lightsail cobra por hora hasta el tope del mes, también con la instancia **detenida**: para dejar de pagar hay que **eliminarla**. La IP estática es gratis solo mientras está adjunta a una instancia, y las instantáneas automáticas se cobran aparte (déjalas apagadas: el respaldo diario va fuera del servidor).
+Revisa el precio en la consola antes de crear nada. Lightsail cobra por hora hasta el tope del mes, también con la instancia **detenida**: para dejar de pagar hay que **eliminarla**. La IP estática es gratis solo mientras está adjunta a una instancia, y las instantáneas (*snapshots*) se cobran aparte, a US$ 0,05 por GB al mes (paso 9).
 
 1. **Llave SSH** (en tu computadora; la privada nunca sale de ahí):
    ```bash
@@ -365,3 +371,8 @@ Revisa el precio en la consola antes de crear nada. Lightsail cobra por hora has
    ./scripts/deploy.sh "$(git rev-parse HEAD)"
    ```
    El DNS tiene que apuntar a la IP estática **antes** de este paso (Caddy saca el certificado al arrancar). El primer despliegue no tiene respaldo previo ni versión a la que volver. Luego sigue con el superusuario, la 2FA y los datos del negocio de la sección 2.
+9. **Instantáneas automáticas (recomendado):** instancia → *Snapshots* → *Automatic snapshots* → activar, a una hora de madrugada en Lima. Lightsail guarda las **7 últimas** (una por día) y borra la más vieja.
+   - **Costo:** US$ 0,05 por GB al mes. La primera se cobra entera y las siguientes solo por lo que cambió desde la anterior: con el disco de 60 GB, como mucho unos US$ 3 a 3,50 al mes. Se cobran con Lightsail; el monto real se ve en *Billing*.
+   - **Para qué sirven:** volver **todo el servidor** al estado de un día anterior si una actualización del sistema o un error de manos lo rompe: se crea una instancia nueva desde la instantánea y se le pasa la IP estática.
+   - **No reemplazan** al respaldo diario cifrado fuera del servidor ([respaldos.md](respaldos.md)): las instantáneas viven en la misma cuenta de AWS y se pierden con ella.
+   - Al desactivarlas, las que ya existen se siguen cobrando hasta borrarlas a mano.
