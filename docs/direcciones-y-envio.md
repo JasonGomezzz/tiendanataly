@@ -35,6 +35,7 @@ Cada tarifa tiene un **alcance**: un prefijo de ubigeo de 2, 4 o 6 dígitos, o v
 - Si una variante no tiene peso cargado se usa el **peso por defecto** de Ajustes (500 g de inicio) y el pedido queda marcado «peso estimado» en el panel. El peso y las medidas se cargan en `/admin` → Productos → *Medidas* de cada variante (producto ya empacado).
 - **Costo** = costo base (incluye hasta X kg) + cada kg adicional **o fracción** × costo por kg adicional. Ejemplo: base S/ 12 hasta 1 kg y S/ 4 por kg adicional; 3,6 kg facturables → S/ 12 + 3 × S/ 4 = S/ 24.
 - **Envío gratis desde S/ N** (opcional por tarifa): se compara con el total de productos ya con las ofertas aplicadas.
+- **Pago en destino** (opcional por tarifa, para un courier como Shalom): la tienda no cobra el envío y la clienta lo paga al recoger en la agencia. En la tienda se ve «Pagas al recoger», no «Gratis», y el mensaje de WhatsApp del pedido lo dice.
 - El navegador nunca manda un costo: el checkout vuelve a cotizar en el servidor con las tarifas vigentes y rechaza una tarifa que no corresponde al distrito.
 
 ### Cargar el tarifario del courier (Shalom, Olva u otro)
@@ -76,6 +77,7 @@ Sugerencia para empezar: una tarifa de delivery para `1501` (y otra para `0701` 
 ### Pendientes del negocio (los da la dueña)
 
 - [ ] **Tarifas reales**: delivery en Lima (por zona o distrito) y el tarifario del courier a provincias (Shalom, Olva u otro). Hoy hay tarifas de ejemplo migradas de las zonas anteriores: *Delivery en Lima* S/ 10 para `1501`, *Envío a provincias* S/ 20 para todo el Perú y *Recojo* gratis. Ninguna cobra por peso adicional hasta que se carguen las reales.
+  13 dic 2026: la dueña envía con un motorizado de InDrive desde El Agustino y cobra según la distancia; a provincias, por Shalom, cobra lo que cobra Shalom; no hay recojo. Propuesta: delivery por zonas de distritos (ella ajusta los montos), Shalom con pago en destino y el recojo desactivado.
 - [ ] ¿Reparte también en el Callao? Si sí, crear su tarifa con alcance `0701`.
 - [ ] Peso y medidas de cada producto empacado (o al menos ajustar el peso por defecto en Ajustes).
 - [ ] Divisor volumétrico del courier elegido (5000 por defecto).
