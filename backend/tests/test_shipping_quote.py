@@ -280,3 +280,22 @@ def test_checkout_con_pago_en_destino_cobra_solo_los_productos(api, ubigeos, tar
     assert order.envio_pen == D("0.00") and order.total_pen == D("100.00")
     assert r.json()["envio"]["pago_en_destino"] is True
     assert "Envío: lo pago al recoger en Shalom" in r.json()["whatsapp"]["text"]
+
+
+def test_el_seed_carga_el_delivery_por_distrito_shalom_en_destino_y_sin_recojo(api, ubigeos):
+    from pathlib import Path
+
+    from django.conf import settings
+    from django.core.management import call_command
+
+    call_command("seed_inventory", dir=str(Path(settings.BASE_DIR).parent / "seed"), verbosity=0)
+    rates = {r.alcance: r for r in ShippingRate.objects.filter(metodo="delivery_lima")}
+    assert rates["150111"].costo == D("10")  # El Agustino, de donde sale el motorizado
+    assert rates["1501"].costo == D("15") and rates["0701"].costo == D("20")
+    shalom = ShippingRate.objects.get(metodo="courier_provincia")
+    assert shalom.pago_en_destino and shalom.courier == "Shalom"
+    assert not ShippingRate.objects.get(metodo="recojo").activa
+    _, (v,) = make_product(stock_units=3, precio=D("100"))
+    assert [o["costo"] for o in cotizar(api, MIRAFLORES, [v]).json()["opciones"]] == ["15.00"]  # sin recojo
+    (provincia,) = cotizar(api, AREQUIPA, [v]).json()["opciones"]
+    assert provincia["courier"] == "Shalom" and provincia["pago_en_destino"] is True and provincia["gratis"] is False

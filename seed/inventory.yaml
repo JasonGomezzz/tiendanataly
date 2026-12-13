@@ -45,9 +45,43 @@ marcas:
 
 # PLACEHOLDER: costos y cobertura por confirmar con la administradora. Se editan en el admin.
 zonas_envio:
-  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "1501", costo: 10, cobertura: "Lima Metropolitana (por confirmar)", orden: 1}
-  - {nombre: Recojo en punto de encuentro, metodo: recojo, costo: 0, instrucciones: "Punto de recojo por confirmar.", orden: 2}
-  - {nombre: Envío a provincias, metodo: courier_provincia, costo: 20, courier: "Por confirmar", cobertura: "Todo el Perú", orden: 3}
+  # Propuesta del 13 dic 2026: la dueña envía con un motorizado de InDrive y cobra según la distancia.
+  # Lima cuesta S/ 15 salvo los distritos con tarifa propia (gana la más específica); Callao, S/ 20. Ella ajusta los montos en el panel.
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "1501", costo: 15, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Lima: el resto de distritos", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "0701", costo: 20, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Callao", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150111", costo: 10, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "El Agustino", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150137", costo: 10, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Santa Anita", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150134", costo: 10, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "San Luis", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150115", costo: 10, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "La Victoria", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150101", costo: 10, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Cercado de Lima", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150128", costo: 10, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Rímac", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150132", costo: 10, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "San Juan de Lurigancho", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150103", costo: 10, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Ate", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150108", costo: 20, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Chorrillos", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150133", costo: 20, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "San Juan de Miraflores", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150143", costo: 20, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Villa María del Triunfo", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150136", costo: 20, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "San Miguel", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150125", costo: 20, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Puente Piedra", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150106", costo: 20, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Carabayllo", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150107", costo: 20, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Chaclacayo", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150118", costo: 20, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Lurigancho", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150109", costo: 20, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Cieneguilla", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150142", costo: 25, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Villa El Salvador", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150123", costo: 25, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Pachacámac", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150119", costo: 25, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Lurín", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150102", costo: 25, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Ancón", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150139", costo: 25, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Santa Rosa", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "070106", costo: 25, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Ventanilla", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "070107", costo: 25, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Mi Perú", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150126", costo: 35, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Punta Hermosa", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150127", costo: 35, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Punta Negra", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150129", costo: 35, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "San Bartolo", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150138", costo: 35, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Santa María del Mar", orden: 1}
+  - {nombre: Delivery en Lima, metodo: delivery_lima, alcance: "150124", costo: 35, instrucciones: "Te lo llevamos en motorizado. Coordinamos la hora de entrega por WhatsApp.", cobertura: "Pucusana", orden: 1}
+  # A provincias por Shalom: la clienta paga el envío al recoger en la agencia (lo mismo que cobra Shalom).
+  - {nombre: Envío a provincias por Shalom, metodo: courier_provincia, courier: Shalom, costo: 0, pago_en_destino: true, instrucciones: "Lo recoges en la agencia Shalom de tu ciudad y ahí pagas el envío.", cobertura: "Todo el Perú", orden: 2}
+  # Sin recojo por ahora (13 dic 2026): queda creado pero apagado.
+  - {nombre: Recojo en punto de encuentro, metodo: recojo, costo: 0, instrucciones: "Punto de recojo por confirmar.", activa: false, orden: 3}
 
 productos:
   - slug: bolso-corazon-rosado
