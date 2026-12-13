@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ProductCard } from "@/components/ui";
 import { getCategories, getProducts, getStore } from "@/lib/api";
 import { btnOutline } from "@/components/ui";
 import { whatsappLink } from "@/lib/format";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const [all, last, categories, store] = await Promise.all([
