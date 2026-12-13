@@ -5,8 +5,10 @@
 #   scripts/deploy.sh <tag>      # tag = SHA completo del commit de main, p. ej. "$(git rev-parse origin/main)"
 #
 # Pasos: 1) descarga las imágenes  2) respalda la base y los archivos  3) migra con la imagen nueva mientras la
-# versión actual sigue atendiendo  4) levanta todo y espera los healthchecks  5) si algo falla, vuelve al tag
-# anterior (el IMAGE_TAG de .env.prod). Solo si todo sale bien escribe el tag nuevo en IMAGE_TAG.
+# versión actual sigue atendiendo  4) cambia backend y tienda sin corte (scripts/reiniciar-sin-corte.sh: el nuevo
+# se prende al lado del actual y este se apaga recién cuando el nuevo está sano), luego el resto, y espera los
+# healthchecks  5) si algo falla, vuelve al tag anterior (el IMAGE_TAG de .env.prod). Solo si todo sale bien
+# escribe el tag nuevo en IMAGE_TAG.
 #
 # Variables opcionales:
 #   ENV_FILE=.env.prod
@@ -89,7 +91,10 @@ if ! con_tag "$NUEVO" run --rm -T backend python manage.py migrate --noinput; th
   exit 1
 fi
 
-echo "==> 4/5 Levantando $NUEVO y esperando los healthchecks (máx. ${ESPERA_MAXIMA}s)"
+echo "==> 4/5 Cambiando backend y tienda a $NUEVO sin corte, y luego el resto (máx. ${ESPERA_MAXIMA}s por paso)"
+IMAGE_TAG="$NUEVO" ENV_FILE="$ENV_FILE" COMPOSE_FILES="$COMPOSE_FILES" ESPERA_MAXIMA="$ESPERA_MAXIMA" \
+  scripts/reiniciar-sin-corte.sh backend frontend || volver_atras
+# worker, beat y los demás. backend y tienda ya corren la imagen nueva con esta misma configuración: no se recrean.
 con_tag "$NUEVO" up -d --no-build --wait --wait-timeout "$ESPERA_MAXIMA" || volver_atras
 
 if [ -n "$URL_SALUD" ]; then
