@@ -7,7 +7,8 @@ import pytest
 from django.core import mail
 
 from apps.core.models import StoreSettings
-from apps.payments.avisos import avisar_comprobante, fecha_hora
+from apps.orders.models import Order
+from apps.payments.avisos import armar_aviso, avisar_comprobante, fecha_hora, lineas_entrega
 from apps.payments.models import Payment
 from apps.shipping.models import ShippingZone
 from tests.test_pago_manual_flujo import comprar, subir
@@ -48,6 +49,10 @@ def test_al_subir_el_comprobante_la_duena_recibe_el_aviso_con_la_captura(zona, d
     assert "Clienta: Ana Pérez · 987654321" in aviso.body
     assert f"Fecha y hora: {fecha_hora(pago.creado_en)}" in aviso.body
     assert "• 1 × " in aviso.body
+    assert "Entrega: Delivery en Lima\nDirección: Av. Larco 123, Miraflores, Lima\n" in aviso.body
+    mapa = "https://www.google.com/maps/search/?api=1&query=Av.%20Larco%20123%2C%20Miraflores%2C%20Lima%2C%20Per%C3%BA"
+    assert f"Mapa: {mapa}" in aviso.body
+    assert "Referencia:" not in aviso.body and "Notas de la clienta:" not in aviso.body
     assert f"https://tienda.test/admin/pedidos/{pago.pedido_id}" in aviso.body
     ((nombre, contenido, tipo),) = aviso.attachments
     assert nombre.startswith(f"comprobante-pedido-{pago.pedido_id}.") and tipo.startswith("image/") and contenido
@@ -113,3 +118,33 @@ def test_el_correo_de_avisos_se_cambia_en_ajustes_y_se_valida(api, admin_role):
     assert r.status_code == 400 and "correo_avisos" in r.json()
     r = api.patch("/api/v1/admin/store-settings/", {"correo_avisos": DUENA}, format="json")
     assert r.status_code == 200 and StoreSettings.load().correo_avisos == DUENA
+
+
+def test_el_aviso_trae_la_referencia_y_las_notas_para_el_motorizado(zona):
+    _, pedido, _ = comprar(zona)
+    orden = Order.objects.get(public_token=pedido["token"])
+    pago = Payment.objects.create(pedido=orden, metodo="yape", monto=Decimal("160"))
+    orden.direccion_entrega = {**orden.direccion_entrega, "referencia": " Frente al parque, puerta negra "}
+    orden.notas = "Llamar antes de llegar"
+    orden.save()
+
+    cuerpo = armar_aviso(pago, DUENA).body
+    assert "Referencia: Frente al parque, puerta negra\n" in cuerpo
+    assert "Notas de la clienta: Llamar antes de llegar\n" in cuerpo
+
+
+def test_en_recojo_el_aviso_no_lleva_direccion():
+    orden = Order(metodo_entrega="recojo", direccion_entrega={})
+    assert lineas_entrega(orden) == []
+
+
+def test_fuera_de_lima_la_direccion_incluye_el_departamento():
+    def direccion(**d):
+        return lineas_entrega(Order(direccion_entrega=d))[0]
+
+    assert direccion(direccion="Jr. Puno 456", distrito="Wanchaq", provincia="Cusco", departamento="Cusco") == (
+        "Dirección: Jr. Puno 456, Wanchaq, Cusco"
+    )
+    assert direccion(direccion="Calle 2", distrito="Huanchaco", provincia="Trujillo", departamento="La Libertad") == (
+        "Dirección: Calle 2, Huanchaco, Trujillo, La Libertad"
+    )
