@@ -27,28 +27,32 @@ type Draft = {
   plazo_dias: string;
   envio_gratis_desde: string;
   instrucciones: string;
+  pago_en_destino: boolean;
   activa: boolean;
   orden: string;
 };
 
 const EMPTY: Draft = {
   nombre: "", metodo: "courier_provincia", alcance: "", courier: "", costo: "", peso_base_kg: "1", costo_kg_adicional: "0",
-  plazo_dias: "", envio_gratis_desde: "", instrucciones: "", activa: true, orden: "0",
+  plazo_dias: "", envio_gratis_desde: "", instrucciones: "", pago_en_destino: false, activa: true, orden: "0",
 };
 
 const toDraft = (r: ShippingRate): Draft => ({
   id: r.id, nombre: r.nombre, metodo: r.metodo, alcance: r.alcance, courier: r.courier, costo: r.costo, peso_base_kg: r.peso_base_kg,
   costo_kg_adicional: r.costo_kg_adicional, plazo_dias: r.plazo_dias == null ? "" : String(r.plazo_dias),
-  envio_gratis_desde: r.envio_gratis_desde ?? "", instrucciones: r.instrucciones, activa: r.activa, orden: String(r.orden),
+  envio_gratis_desde: r.envio_gratis_desde ?? "", instrucciones: r.instrucciones, pago_en_destino: r.pago_en_destino, activa: r.activa,
+  orden: String(r.orden),
 });
 
 const toPayload = (d: Draft) => ({
   nombre: d.nombre, metodo: d.metodo, alcance: d.metodo === "recojo" ? "" : d.alcance, courier: d.courier, costo: d.costo || "0",
   peso_base_kg: d.peso_base_kg || "0", costo_kg_adicional: d.costo_kg_adicional || "0", plazo_dias: d.plazo_dias === "" ? null : Number(d.plazo_dias),
-  envio_gratis_desde: d.envio_gratis_desde === "" ? null : d.envio_gratis_desde, instrucciones: d.instrucciones, activa: d.activa, orden: Number(d.orden || 0),
+  envio_gratis_desde: d.envio_gratis_desde === "" ? null : d.envio_gratis_desde, instrucciones: d.instrucciones,
+  pago_en_destino: d.metodo === "recojo" ? false : d.pago_en_destino, activa: d.activa, orden: Number(d.orden || 0),
 });
 
 function costSummary(r: ShippingRate) {
+  if (r.pago_en_destino) return "Pago en destino: la clienta lo paga al recoger";
   const extra = Number(r.costo_kg_adicional) > 0 ? ` + ${money(r.costo_kg_adicional)} por kg adicional` : "";
   return `${Number(r.costo) === 0 ? "Gratis" : money(r.costo)}${extra ? ` hasta ${Number(r.peso_base_kg)} kg${extra}` : ""}`;
 }
@@ -125,6 +129,9 @@ function RateForm({ draft, onChange, onSave, onCancel, busy }: {
         </div>
       )}
       <div><label className={labelClass} htmlFor="t-inst">Indicaciones para la clienta (opcional)</label><input id="t-inst" value={draft.instrucciones} onChange={set("instrucciones")} placeholder={draft.metodo === "recojo" ? "Ej: Parque Kennedy, de lunes a sábado" : "Ej: recojo en la agencia de tu ciudad"} className={inputClass} /></div>
+      {draft.metodo !== "recojo" && (
+        <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={draft.pago_en_destino} onChange={(e) => onChange({ ...draft, pago_en_destino: e.target.checked })} /> Pago en destino: la clienta paga el envío al recoger en la agencia (la tienda no lo cobra)</label>
+      )}
       <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={draft.activa} onChange={(e) => onChange({ ...draft, activa: e.target.checked })} /> Activa (se ofrece en la tienda)</label>
       <div className="flex gap-2">
         <button disabled={busy} className="min-h-12 flex-1 bg-ink text-xs font-medium uppercase tracking-[0.16em] text-white disabled:bg-stone">{busy ? "Guardando…" : "Guardar"}</button>
