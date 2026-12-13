@@ -18,7 +18,7 @@ from tests.factories import make_product
 pytestmark = pytest.mark.django_db
 
 SEED = Path(settings.BASE_DIR).parent / "seed"
-TOTAL_SEED = 85  # 20 iniciales + 48 de noviembre, menos 1 fusionado, 7 descartados por la tía (4 bolsos y 3 productos que nunca llegaron), más las toallas, el corazón rosado y los 23 del 9 dic
+TOTAL_SEED = 78  # 20 iniciales + 48 de noviembre, menos 1 fusionado, 7 descartados por la tía (4 bolsos y 3 productos que nunca llegaron), más las toallas, el corazón rosado y los 23 del 9 dic; menos 7 vendidos el 13 dic
 
 EXPECTED_STOCK = {
     "bolso-corazon-rosado": 1,

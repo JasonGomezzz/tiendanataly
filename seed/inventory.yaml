@@ -240,30 +240,6 @@ productos:
     variantes:
       - {sku: NB-GAM-01, nombre: Única, atributo: unico, stock: 1}
 
-  - slug: gorra-new-balance-verde-olivo
-    nombre: Gorra New Balance verde olivo
-    marca: new-balance
-    categoria: gorras
-    publico: unisex
-    descripcion: Gorra verde olivo con el logo NB en relieve del mismo tono y visera curva.
-    notas_internas: "Planilla n.º 2. PENDIENTE: precio de venta y stock."
-    estado: borrador
-    orden: 21
-    variantes:
-      - {sku: NB-GVO-01, nombre: Única, atributo: unico, stock: 0}
-
-  - slug: gorra-new-balance-negra
-    nombre: Gorra New Balance negra
-    marca: new-balance
-    categoria: gorras
-    publico: unisex
-    descripcion: Gorra negra con el logo NB en relieve del mismo tono y visera curva.
-    notas_internas: "Planilla n.º 3. PENDIENTE: precio de venta y stock."
-    estado: borrador
-    orden: 22
-    variantes:
-      - {sku: NB-GNE-01, nombre: Única, atributo: unico, stock: 0}
-
   - slug: gorra-new-balance-gris
     nombre: Gorra New Balance gris
     marca: new-balance
@@ -289,18 +265,6 @@ productos:
     estado: publicado
     variantes:
       - {sku: GU-GCU-01, nombre: Única, atributo: unico, stock: 1}
-
-  - slug: gorra-nike-club-blanca
-    nombre: Gorra Nike Club blanca
-    marca: nike
-    categoria: gorras
-    publico: unisex
-    descripcion: Gorra blanca con el logo de Nike bordado en negro y visera curva.
-    notas_internas: "Planilla n.º 6. PENDIENTE: precio de venta y stock."
-    estado: borrador
-    orden: 25
-    variantes:
-      - {sku: NK-GBL-01, nombre: Única, atributo: unico, stock: 0}
 
   - slug: polo-michael-kors-negro
     nombre: Polo Michael Kors negro
@@ -366,18 +330,6 @@ productos:
     estado: publicado
     variantes:
       - {sku: LT-PBR-01, nombre: L, atributo: talla, stock: 1}
-
-  - slug: polo-guess-negro-marmoleado
-    nombre: Polo Guess negro marmoleado
-    marca: guess
-    categoria: polos
-    publico: hombre
-    descripcion: Polo negro de manga corta con estampado marmoleado en blanco y el logo de Guess en rojo.
-    notas_internas: "Planilla n.º 12. PENDIENTE: precio de venta, stock y talla."
-    estado: borrador
-    orden: 31
-    variantes:
-      - {sku: GU-PNM-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
 
   - slug: polo-camisero-tommy-rayas-azul
     nombre: Polo camisero Tommy Hilfiger a rayas
@@ -470,18 +422,6 @@ productos:
     variantes:
       - {sku: TH-PRO-01, nombre: L, atributo: talla, stock: 1}
 
-  - slug: pack-4-polos-us-polo-oscuros
-    nombre: Pack de 4 polos U.S. Polo Assn. (tonos oscuros)
-    marca: us-polo-assn
-    categoria: polos
-    publico: hombre
-    descripcion: Pack de 4 polos de cuello redondo en tonos oscuros, en su empaque original.
-    notas_internas: "Planilla n.º 20. PENDIENTE: precio de venta, stock, talla y colores del pack."
-    estado: borrador
-    orden: 39
-    variantes:
-      - {sku: US-P4O-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
-
   - slug: pack-4-polos-us-polo-blanco-gris
     nombre: Pack de 4 polos U.S. Polo Assn. (blanco y gris)
     marca: us-polo-assn
@@ -572,18 +512,6 @@ productos:
     estado: publicado
     variantes:
       - {sku: GU-VTR-01, nombre: S, atributo: talla, stock: 1}
-
-  - slug: pack-3-boxers-nautica
-    nombre: Pack de 3 bóxers Nautica
-    marca: nautica
-    categoria: ropa-interior
-    publico: hombre
-    descripcion: Pack de 3 bóxers en su caja original.
-    notas_internas: "Planilla n.º 29. PENDIENTE: precio de venta, stock y colores. Talla L según la caja."
-    estado: borrador
-    orden: 48
-    variantes:
-      - {sku: NA-B3B-01, nombre: L, atributo: talla, stock: 0}
 
   - slug: pack-6-medias-us-polo
     nombre: Pack de 6 pares de medias U.S. Polo Assn.
@@ -805,18 +733,6 @@ productos:
     estado: publicado
     variantes:
       - {sku: TH-BBG-01, nombre: Única, atributo: unico, stock: 1}
-
-  - slug: serum-facial-24k-niacinamida
-    nombre: Serum facial 24K Gold y niacinamida 50 ml
-    marca: clear-beauty
-    categoria: cuidado-corporal
-    publico: unisex
-    descripcion: Serum facial de 50 ml con oro 24K y niacinamida, en su caja.
-    notas_internas: "Planilla n.º 47. PENDIENTE: precio de venta y stock. La lista decía marca por confirmar; en la caja se lee CB Clear Beauty: confirmar."
-    estado: borrador
-    orden: 66
-    variantes:
-      - {sku: CB-SER-01, nombre: Única, atributo: unico, stock: 0}
 
   - slug: aceite-after-shave-truly
     nombre: Aceite after shave Truly Glass Skin 90 ml
