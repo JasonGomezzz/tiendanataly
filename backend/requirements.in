@@ -20,6 +20,6 @@ gunicorn>=23.0
 # Sentry 3 quitó send_default_pii (lo usamos para no enviar datos personales): queda en 2.x hasta adaptarlo.
 sentry-sdk>=2.20,<3
 django-storages[s3]>=1.14.6
-boto3>=1.36
+boto3>=1.44.19
 # «Continuar con Google»: verificación del ID token en el servidor (ver apps/accounts/google.py).
 google-auth>=2.63.3,<3
