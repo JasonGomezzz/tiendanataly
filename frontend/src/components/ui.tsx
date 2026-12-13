@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { money } from "@/lib/format";
 import type { ProductCard as Card } from "@/lib/types";
+import { marcaVisible } from "@/lib/types";
 
 export const btnPrimary =
   "inline-flex min-h-12 w-full items-center justify-center bg-ink px-6 text-xs font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-umber-dark disabled:cursor-not-allowed disabled:bg-stone";
@@ -57,7 +58,7 @@ export function ProductCard({ product, priority = false }: { product: Card; prio
         )}
       </div>
       <div className="pt-3">
-        <p className="text-[11px] uppercase tracking-[0.16em] text-umber">{product.marca.nombre}</p>
+        {marcaVisible(product.marca) && <p className="text-[11px] uppercase tracking-[0.16em] text-umber">{marcaVisible(product.marca)}</p>}
         <p className="mt-0.5 text-sm font-medium uppercase tracking-wide">{product.nombre}</p>
         <p className="mt-1 text-sm">{money(product.precio_venta_pen)}</p>
         {offerText(product) && <p className="mt-1 inline-block bg-blush px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.14em] text-rose-text">Oferta {offerText(product)}</p>}

@@ -4,6 +4,7 @@ import { ProductCard } from "@/components/ui";
 import { getBrands, getCategories, getProducts, getProductsForVisitor } from "@/lib/api";
 import { one, PUBLICOS, SHOP_PARAMS, shopHeading, shopHref, type PublicoFiltro, type ShopParams, type SP } from "@/lib/catalog";
 import type { ProductCard as Card } from "@/lib/types";
+import { marcaVisible } from "@/lib/types";
 
 const PRICE_RANGES: [string, string, string][] = [
   ["Todos los precios", "", ""],
@@ -71,7 +72,7 @@ export async function Catalog({ publico, sp }: { publico?: PublicoFiltro; sp: SP
       <section aria-labelledby="f-marca">
         <h2 id="f-marca" className="mb-2 text-[11px] font-medium uppercase tracking-[0.18em]">Marca</h2>
         <Link href={href({ marca: undefined })} className={chip(!marca)}>Todas</Link>
-        {withProducts(brands, "marca", marca).filter((b) => b.slug !== "por-confirmar").map((b) => (
+        {withProducts(brands, "marca", marca).filter((b) => marcaVisible(b)).map((b) => (
           <Link key={b.slug} href={href({ marca: b.slug })} className={chip(marca === b.slug)}>{b.nombre}</Link>
         ))}
       </section>

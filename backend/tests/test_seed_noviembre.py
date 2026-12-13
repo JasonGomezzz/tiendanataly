@@ -11,8 +11,8 @@ pytestmark = pytest.mark.django_db
 
 SEED = Path(settings.BASE_DIR).parent / "seed"
 CATEGORIAS_EN_ORDEN = [
-    "Bolsos", "Polos", "Conjuntos y polerones", "Vestidos", "Ropa interior",
-    "Gorras", "Calzado", "Relojes y accesorios", "Fragancias", "Cuidado personal", "Hogar",
+    "Bolsos", "Polos", "Conjuntos y polerones", "Vestidos y enterizos", "Ropa interior", "Ropa de baño",
+    "Gorras", "Calzado", "Lentes de sol", "Relojes y accesorios", "Fragancias", "Cuidado personal", "Juguetes", "Hogar",
 ]
 
 
@@ -40,23 +40,19 @@ def test_el_seed_carga_las_marcas_nuevas():
     assert Brand.objects.get(slug="us-polo-assn").nombre == "U.S. Polo Assn."
 
 
-PENDIENTES = {
+# Quedaban en borrador sin precio; el 13 dic 2026 Jason avisó que ya se vendieron y se sacaron del catálogo.
+VENDIDOS_13_DIC = {
     "gorra-new-balance-verde-olivo", "gorra-new-balance-negra", "gorra-nike-club-blanca", "polo-guess-negro-marmoleado",
     "pack-4-polos-us-polo-oscuros", "pack-3-boxers-nautica", "serum-facial-24k-niacinamida",
 }
 
 
-def test_lo_que_la_tia_no_confirmo_sigue_en_borrador_sin_precio_ni_stock(api):
+def test_los_vendidos_ya_no_se_cargan_ni_queda_nada_de_la_planilla_en_borrador():
     seed()
-    pendientes = Product.objects.filter(notas_internas__startswith="Planilla n.º")
-    assert set(pendientes.values_list("slug", flat=True)) == PENDIENTES
-    assert not pendientes.exclude(estado=Product.Estado.BORRADOR).exists()
-    assert not pendientes.exclude(precio_venta_pen=None).exists()
-    assert not ProductVariant.objects.filter(producto__in=pendientes, stock_disponible__gt=0).exists()
-    assert not [p.slug for p in pendientes.prefetch_related("imagenes") if not p.imagenes.all()]
-    # Nada pendiente aparece en la tienda.
-    vitrina = {p["slug"] for p in api.get("/api/v1/products/?page_size=200").json()["results"]}
-    assert not vitrina & PENDIENTES
+    assert not Product.objects.filter(slug__in=VENDIDOS_13_DIC).exists()
+    assert not Product.objects.filter(notas_internas__startswith="Planilla n.º").exists()
+    fotos = {f.stem for f in (SEED / "images").iterdir()}
+    assert not fotos & VENDIDOS_13_DIC
 
 
 def test_lo_confirmado_por_la_tia_sale_publicado_con_precio_stock_y_foto(api):
@@ -84,8 +80,8 @@ def test_lo_confirmado_por_la_tia_sale_publicado_con_precio_stock_y_foto(api):
 def test_el_seed_asigna_publico_variantes_y_fotos_segun_la_lista():
     seed()
     publico = dict(Product.objects.values_list("slug", "publico"))
-    assert publico["pack-3-boxers-nautica"] == "hombre"
-    assert publico["gorra-nike-club-blanca"] == "unisex"
+    assert publico["polo-tommy-blanco-franja-azul-roja"] == "hombre"
+    assert publico["gorra-new-balance-azul-marino"] == "unisex"
     assert publico["vestido-guess-tejido-rayas"] == "mujer"
     assert publico["polo-tommy-hilfiger-negro-letras"] == "mujer"  # la tía lo indicó «dama»
     assert publico["bolso-corazon-rosado"] == "mujer"  # los productos anteriores quedan como "mujer"
@@ -98,7 +94,7 @@ def test_el_seed_asigna_publico_variantes_y_fotos_segun_la_lista():
     assert variantes("conjunto-calvin-klein-negro-gris") == [("L (14-16 años)", "talla")]
     assert variantes("conjunto-calvin-klein-gris-claro") == [("M (10-12 años)", "talla")]
     assert variantes("sandalias-calvin-klein-negras") == [("38 (8)", "talla")]
-    assert variantes("gorra-new-balance-negra") == [("Única", "unico")]
+    assert variantes("gorra-new-balance-azul-marino") == [("Única", "unico")]
     stock = dict(ProductVariant.objects.filter(producto__slug="set-reloj-aeropostale-plateado").values_list("nombre", "stock_disponible"))
     assert stock == {"Única": 2}  # la lista trae dos sets iguales
     assert Product.objects.get(slug="toalla-nanette-lepore-bordo").marca.slug == "nanette-lepore"
@@ -119,10 +115,10 @@ def test_el_seed_asigna_publico_variantes_y_fotos_segun_la_lista():
 def test_el_seed_es_idempotente_y_no_pisa_lo_editado_en_el_admin():
     seed()
     imagenes = ProductImage.objects.count()
-    Product.objects.filter(slug="gorra-nike-club-blanca").update(publico="hombre", nombre="Gorra blanca editada")
+    Product.objects.filter(slug="gorra-new-balance-azul-marino").update(publico="hombre", nombre="Gorra azul editada")
     seed()
-    gorra = Product.objects.get(slug="gorra-nike-club-blanca")
-    assert (gorra.publico, gorra.nombre) == ("hombre", "Gorra blanca editada")
+    gorra = Product.objects.get(slug="gorra-new-balance-azul-marino")
+    assert (gorra.publico, gorra.nombre) == ("hombre", "Gorra azul editada")
     assert ProductImage.objects.count() == imagenes
     assert Category.objects.count() == len(CATEGORIAS_EN_ORDEN)
 
@@ -151,3 +147,26 @@ def test_los_productos_nuevos_del_9_dic_traen_foto_y_precio_y_salen_publicados(a
     assert {s for s, v in precios.items() if v == 110} == {"bolso-gap-crema-logo-negro", "bolso-gap-rojo", "bolso-gap-fucsia-logo-blanco"}
     assert Product.objects.get(slug="sandalias-calvin-klein-jeans-negras").precio_venta_pen == 120
     assert Product.objects.get(slug="sandalias-calvin-klein-negras").precio_venta_pen == 130
+
+
+def test_los_productos_nuevos_del_13_dic_salen_con_foto_de_frente_y_espalda(api):
+    seed()
+    nuevos = Product.objects.filter(notas_internas__contains="13 dic 2026", orden__gte=92)
+    assert nuevos.count() == 28
+    assert not nuevos.exclude(estado=Product.Estado.PUBLICADO).exists()
+    assert not nuevos.filter(precio_venta_pen=None).exists()
+    for p in nuevos.prefetch_related("variantes", "imagenes"):
+        assert p.imagenes.all(), p.slug
+        assert all(v.stock_disponible >= 1 for v in p.variantes.all()), p.slug
+    # Frente (principal) y espalda o de lado: <slug>.jpg y <slug>-2.jpg.
+    assert ProductImage.objects.filter(producto__slug="bikini-crochet-naranja").count() == 2
+    assert ProductImage.objects.filter(producto__slug="lentes-guess-mascara-azul").count() == 2
+    # «S y M» es una de cada talla; el enterizo celeste trae dos en talla S.
+    tallas = dict(ProductVariant.objects.filter(producto__slug="vestido-polo-us-polo-negro").values_list("nombre", "stock_disponible"))
+    assert tallas == {"S": 1, "M": 1}
+    assert ProductVariant.objects.get(producto__slug="enterizo-jean-guess-largo-celeste").stock_disponible == 2
+    assert Product.objects.filter(categoria__slug="ropa-de-bano").count() == 9
+    assert set(Product.objects.filter(categoria__slug="ropa-de-bano").values_list("precio_venta_pen", flat=True)) == {40}
+    assert Product.objects.filter(categoria__slug="lentes-de-sol").count() == 4
+    vitrina = {p["slug"] for p in api.get("/api/v1/products/?page_size=200").json()["results"]}
+    assert set(nuevos.values_list("slug", flat=True)) <= vitrina

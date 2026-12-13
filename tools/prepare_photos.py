@@ -49,17 +49,13 @@ PHOTOS = [
     # Catálogo de noviembre 2026 (carpeta "Productos nataly", fotos sobre manta blanca).
     # El token lleva ".jpg" porque hay nombres que son prefijo de otros ("10-48-17.jpg" y "10-48-17 2.jpg").
     ("10-48-17 2.jpg", "gorra-new-balance-azul-marino", 1, (0.0, 0.10, 0.95, 0.80), None),
-    ("10-48-18 2.jpg", "gorra-new-balance-verde-olivo", 1, (0.0, 0.05, 0.97, 0.80), None),
-    ("10-48-18 3.jpg", "gorra-new-balance-negra", 1, (0.03, 0.05, 1.0, 0.85), None),
     ("10-48-18 6.jpg", "gorra-new-balance-gris", 1, (0.0, 0.12, 1.0, 0.88), None),
     ("10-48-17.jpg", "gorra-guess-cuadros", 1, (0.0, 0.08, 0.92, 0.85), None),
-    ("10-48-18.jpg", "gorra-nike-club-blanca", 1, (0.05, 0.03, 0.92, 0.97), None),
     ("10-48-20 2.jpg", "polo-michael-kors-negro", 1, (0.0, 0.0, 1.0, 0.93), None),
     ("10-48-20.jpg", "polo-calvin-klein-negro-logo-azul", 1, (0.0, 0.0, 1.0, 0.95), None),
     ("10-48-21 4.jpg", "polo-calvin-klein-camel", 1, (0.03, 0.0, 1.0, 0.95), None),
     ("10-48-22 5.jpg", "polo-calvin-klein-negro-estampado", 1, (0.08, 0.10, 1.0, 1.0), None),
     ("10-48-21 3.jpg", "polo-bugs-bunny-rojo", 1, (0.10, 0.10, 1.0, 1.0), None),
-    ("10-48-21 5.jpg", "polo-guess-negro-marmoleado", 1, (0.03, 0.08, 1.0, 1.0), None),
     ("10-48-21 6.jpg", "polo-camisero-tommy-rayas-azul", 1, (0.08, 0.03, 1.0, 1.0), None),
     ("10-48-21 7.jpg", "polo-tommy-hilfiger-negro-letras", 1, (0.0, 0.05, 1.0, 1.0), None),
     ("10-48-23 4.jpg", "polo-armani-exchange-blanco-brillos", 1, (0.0, 0.0, 1.0, 1.0), None),
@@ -67,7 +63,6 @@ PHOTOS = [
     ("10-48-21.jpg", "polo-guess-beige-acanalado", 1, (0.05, 0.08, 0.92, 0.95), None),
     ("10-48-23 3.jpg", "polo-calvin-klein-rojo-brillos", 1, (0.05, 0.05, 1.0, 1.0), None),
     ("10-48-23 5.jpg", "polo-tommy-hilfiger-rosado", 1, (0.0, 0.05, 1.0, 1.0), None),
-    ("10-48-19 2.jpg", "pack-4-polos-us-polo-oscuros", 1, (0.05, 0.07, 0.97, 1.0), None),
     ("10-48-19.jpg", "pack-4-polos-us-polo-blanco-gris", 1, (0.13, 0.06, 0.92, 0.98), None),
     ("10-48-19 5.jpg", "pack-polos-tommy-cotton-essentials", 1, (0.05, 0.20, 1.0, 0.93), None),
     ("jogger gris de 160 soles", "conjunto-calvin-klein-negro-gris", 1, (0.0, 0.02, 1.0, 0.98), None),
@@ -77,7 +72,6 @@ PHOTOS = [
     ("10-48-27.jpg", "polera-armani-exchange-crema", 2, (0.0, 0.20, 1.0, 0.92), None),
     ("10-48-28 2.jpg", "vestido-guess-tejido-rayas", 1, (0.15, 0.0, 0.92, 1.0), None),
     ("10-48-22 4.jpg", "prenda-juicy-animal-print", 1, (0.0, 0.08, 1.0, 0.98), None),
-    ("10-48-20 4.jpg", "pack-3-boxers-nautica", 1, (0.10, 0.10, 0.95, 0.95), None),
     ("10-48-19 3.jpg", "pack-6-medias-us-polo", 1, (0.03, 0.05, 1.0, 0.95), None),
     ("10-48-26.jpg", "pack-tangas-steve-madden", 1, (0.0, 0.17, 1.0, 0.92), None),
     ("10-48-28 3.jpg", "pack-panties-encaje-juicy", 1, (0.10, 0.08, 0.93, 1.0), None),
@@ -98,7 +92,6 @@ PHOTOS = [
     ("10-48-29.jpg", "bolso-tommy-baguette-gamuza", 1, (0.0, 0.0, 1.0, 1.0), None),
     ("10-48-30 2.jpg", "bolso-tommy-baguette-gamuza", 2, (0.0, 0.0, 1.0, 1.0), None),
     ("10-48-30.jpg", "bolso-tommy-baguette-gamuza", 3, (0.0, 0.0, 1.0, 1.0), None),
-    ("10-48-18 4.jpg", "serum-facial-24k-niacinamida", 1, (0.32, 0.17, 0.80, 0.90), None),
     ("10-48-18 5.jpg", "aceite-after-shave-truly", 1, (0.28, 0.08, 0.78, 0.95), None),
 ]
 

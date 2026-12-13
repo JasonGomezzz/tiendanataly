@@ -10,14 +10,17 @@ categorias:
   # «Mochilas» se quitó el 8 dic 2026 (las dos mochilas se cancelaron); se vuelve a agregar cuando lleguen nuevas.
   - {nombre: Polos, slug: polos, orden: 3}
   - {nombre: Conjuntos y polerones, slug: conjuntos-polerones, orden: 4}
-  - {nombre: Vestidos, slug: vestidos, orden: 5}
+  - {nombre: Vestidos y enterizos, slug: vestidos, orden: 5}
   - {nombre: Ropa interior, slug: ropa-interior, orden: 6}
-  - {nombre: Gorras, slug: gorras, orden: 7}
-  - {nombre: Calzado, slug: calzado, orden: 8}
-  - {nombre: Relojes y accesorios, slug: relojes-accesorios, orden: 9}
-  - {nombre: Fragancias, slug: fragancias, orden: 10}
-  - {nombre: Cuidado personal, slug: cuidado-corporal, orden: 11}
-  - {nombre: Hogar, slug: hogar, orden: 12}
+  - {nombre: Ropa de baño, slug: ropa-de-bano, orden: 7}
+  - {nombre: Gorras, slug: gorras, orden: 8}
+  - {nombre: Calzado, slug: calzado, orden: 9}
+  - {nombre: Lentes de sol, slug: lentes-de-sol, orden: 10}
+  - {nombre: Relojes y accesorios, slug: relojes-accesorios, orden: 11}
+  - {nombre: Fragancias, slug: fragancias, orden: 12}
+  - {nombre: Cuidado personal, slug: cuidado-corporal, orden: 13}
+  - {nombre: Juguetes, slug: juguetes, orden: 14}
+  - {nombre: Hogar, slug: hogar, orden: 15}
 
 marcas:
   - {nombre: "Victoria's Secret", slug: victorias-secret}
@@ -42,6 +45,14 @@ marcas:
   - {nombre: Nanette Lepore, slug: nanette-lepore}
   - {nombre: GAP, slug: gap}
   - {nombre: Jessica Simpson, slug: jessica-simpson}
+  # «Sin marca» no se muestra en la tienda (ropa de baño y productos sin marca visible).
+  - {nombre: Sin marca, slug: sin-marca}
+  - {nombre: Beverly Hills Polo Club, slug: beverly-hills-polo-club}
+  - {nombre: American Exchange, slug: american-exchange}
+  - {nombre: Danecraft, slug: danecraft}
+  - {nombre: Barbie, slug: barbie}
+  - {nombre: Polo Ralph Lauren, slug: ralph-lauren}
+  - {nombre: Nine West, slug: nine-west}
 
 # PLACEHOLDER: costos y cobertura por confirmar con la administradora. Se editan en el admin.
 zonas_envio:
@@ -240,30 +251,6 @@ productos:
     variantes:
       - {sku: NB-GAM-01, nombre: Única, atributo: unico, stock: 1}
 
-  - slug: gorra-new-balance-verde-olivo
-    nombre: Gorra New Balance verde olivo
-    marca: new-balance
-    categoria: gorras
-    publico: unisex
-    descripcion: Gorra verde olivo con el logo NB en relieve del mismo tono y visera curva.
-    notas_internas: "Planilla n.º 2. PENDIENTE: precio de venta y stock."
-    estado: borrador
-    orden: 21
-    variantes:
-      - {sku: NB-GVO-01, nombre: Única, atributo: unico, stock: 0}
-
-  - slug: gorra-new-balance-negra
-    nombre: Gorra New Balance negra
-    marca: new-balance
-    categoria: gorras
-    publico: unisex
-    descripcion: Gorra negra con el logo NB en relieve del mismo tono y visera curva.
-    notas_internas: "Planilla n.º 3. PENDIENTE: precio de venta y stock."
-    estado: borrador
-    orden: 22
-    variantes:
-      - {sku: NB-GNE-01, nombre: Única, atributo: unico, stock: 0}
-
   - slug: gorra-new-balance-gris
     nombre: Gorra New Balance gris
     marca: new-balance
@@ -289,18 +276,6 @@ productos:
     estado: publicado
     variantes:
       - {sku: GU-GCU-01, nombre: Única, atributo: unico, stock: 1}
-
-  - slug: gorra-nike-club-blanca
-    nombre: Gorra Nike Club blanca
-    marca: nike
-    categoria: gorras
-    publico: unisex
-    descripcion: Gorra blanca con el logo de Nike bordado en negro y visera curva.
-    notas_internas: "Planilla n.º 6. PENDIENTE: precio de venta y stock."
-    estado: borrador
-    orden: 25
-    variantes:
-      - {sku: NK-GBL-01, nombre: Única, atributo: unico, stock: 0}
 
   - slug: polo-michael-kors-negro
     nombre: Polo Michael Kors negro
@@ -336,7 +311,7 @@ productos:
     descripcion: Polo camel de manga corta con el logo CK en negro y blanco dentro de un recuadro.
     orden: 28
     precio_venta_pen: 110
-    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). Precio y talla del nombre de la foto que pasó Jason (9 dic 2026): confirmar en el ensayo."
+    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). Precio y talla del nombre de la foto que pasó Jason (9 dic 2026), confirmados por él el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: CK-PCA-01, nombre: S, atributo: talla, stock: 1}
@@ -366,18 +341,6 @@ productos:
     estado: publicado
     variantes:
       - {sku: LT-PBR-01, nombre: L, atributo: talla, stock: 1}
-
-  - slug: polo-guess-negro-marmoleado
-    nombre: Polo Guess negro marmoleado
-    marca: guess
-    categoria: polos
-    publico: hombre
-    descripcion: Polo negro de manga corta con estampado marmoleado en blanco y el logo de Guess en rojo.
-    notas_internas: "Planilla n.º 12. PENDIENTE: precio de venta, stock y talla."
-    estado: borrador
-    orden: 31
-    variantes:
-      - {sku: GU-PNM-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
 
   - slug: polo-camisero-tommy-rayas-azul
     nombre: Polo camisero Tommy Hilfiger a rayas
@@ -470,18 +433,6 @@ productos:
     variantes:
       - {sku: TH-PRO-01, nombre: L, atributo: talla, stock: 1}
 
-  - slug: pack-4-polos-us-polo-oscuros
-    nombre: Pack de 4 polos U.S. Polo Assn. (tonos oscuros)
-    marca: us-polo-assn
-    categoria: polos
-    publico: hombre
-    descripcion: Pack de 4 polos de cuello redondo en tonos oscuros, en su empaque original.
-    notas_internas: "Planilla n.º 20. PENDIENTE: precio de venta, stock, talla y colores del pack."
-    estado: borrador
-    orden: 39
-    variantes:
-      - {sku: US-P4O-01, nombre: Talla por confirmar, atributo: talla, stock: 0}
-
   - slug: pack-4-polos-us-polo-blanco-gris
     nombre: Pack de 4 polos U.S. Polo Assn. (blanco y gris)
     marca: us-polo-assn
@@ -490,7 +441,7 @@ productos:
     descripcion: Pack de 4 polos de cuello redondo en blanco y gris, en su empaque original.
     orden: 40
     precio_venta_pen: 130
-    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). La lista lo llama «pack 4 polos color plomo marca polo» y no da talla: se mantiene la M de la etiqueta; confirmar."
+    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). La lista lo llama «pack 4 polos color plomo marca polo» y no da talla: se mantiene la M de la etiqueta; confirmado por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: US-P4B-01, nombre: M, atributo: talla, stock: 1}
@@ -555,7 +506,7 @@ productos:
     descripcion: Polera crema de cuello redondo con el logo A|X repetido en el borde inferior.
     orden: 45
     precio_venta_pen: 150
-    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). Talla M del nombre de la foto que pasó Jason (9 dic 2026): confirmar en el ensayo."
+    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). Talla M del nombre de la foto que pasó Jason (9 dic 2026), confirmada por él el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: AX-PCR-01, nombre: M, atributo: talla, stock: 1}
@@ -572,18 +523,6 @@ productos:
     estado: publicado
     variantes:
       - {sku: GU-VTR-01, nombre: S, atributo: talla, stock: 1}
-
-  - slug: pack-3-boxers-nautica
-    nombre: Pack de 3 bóxers Nautica
-    marca: nautica
-    categoria: ropa-interior
-    publico: hombre
-    descripcion: Pack de 3 bóxers en su caja original.
-    notas_internas: "Planilla n.º 29. PENDIENTE: precio de venta, stock y colores. Talla L según la caja."
-    estado: borrador
-    orden: 48
-    variantes:
-      - {sku: NA-B3B-01, nombre: L, atributo: talla, stock: 0}
 
   - slug: pack-6-medias-us-polo
     nombre: Pack de 6 pares de medias U.S. Polo Assn.
@@ -606,7 +545,7 @@ productos:
     descripcion: Pack de tangas en colgador, en negro, marrón, nude y estampado de cebra.
     orden: 50
     precio_venta_pen: 100
-    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). La lista no da talla: se mantiene la S de la etiqueta; confirmar."
+    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). La lista no da talla: se mantiene la S de la etiqueta; confirmado por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: SM-PTA-01, nombre: S, atributo: talla, stock: 1}
@@ -619,7 +558,7 @@ productos:
     descripcion: Pack de panties de encaje en colgador, en negro, blanco, nude, rosado y fucsia.
     orden: 51
     precio_venta_pen: 120
-    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). La lista no da talla: se mantiene la M de la etiqueta; confirmar."
+    notas_internas: "Confirmado por la tía (documento del 5 dic 2026). La lista no da talla: se mantiene la M de la etiqueta; confirmado por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: JC-PPE-01, nombre: M, atributo: talla, stock: 1}
@@ -806,18 +745,6 @@ productos:
     variantes:
       - {sku: TH-BBG-01, nombre: Única, atributo: unico, stock: 1}
 
-  - slug: serum-facial-24k-niacinamida
-    nombre: Serum facial 24K Gold y niacinamida 50 ml
-    marca: clear-beauty
-    categoria: cuidado-corporal
-    publico: unisex
-    descripcion: Serum facial de 50 ml con oro 24K y niacinamida, en su caja.
-    notas_internas: "Planilla n.º 47. PENDIENTE: precio de venta y stock. La lista decía marca por confirmar; en la caja se lee CB Clear Beauty: confirmar."
-    estado: borrador
-    orden: 66
-    variantes:
-      - {sku: CB-SER-01, nombre: Única, atributo: unico, stock: 0}
-
   - slug: aceite-after-shave-truly
     nombre: Aceite after shave Truly Glass Skin 90 ml
     marca: truly
@@ -932,7 +859,7 @@ productos:
     descripcion: Gorra blanca con el nombre Tommy Hilfiger bordado al frente y visera curva.
     orden: 75
     precio_venta_pen: 110
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmado por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: TH-GBL-01, nombre: Única, atributo: unico, stock: 1}
@@ -945,7 +872,7 @@ productos:
     descripcion: Gorra azul marino con el nombre Tommy Hilfiger bordado al frente y visera curva.
     orden: 76
     precio_venta_pen: 110
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmado por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: TH-GAM-01, nombre: Única, atributo: unico, stock: 1}
@@ -958,7 +885,7 @@ productos:
     descripcion: Gorra camel con el monograma TH bordado al frente y visera curva.
     orden: 77
     precio_venta_pen: 110
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmado por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: TH-GCA-01, nombre: Única, atributo: unico, stock: 1}
@@ -971,7 +898,7 @@ productos:
     descripcion: Babydoll rosado con copas de encaje y falda de tul.
     orden: 78
     precio_venta_pen: 120
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmado por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: JS-BDR-01, nombre: M, atributo: talla, stock: 1}
@@ -985,7 +912,7 @@ productos:
     descripcion: Conjunto de lencería rojo de encaje de Juicy Couture.
     orden: 79
     precio_venta_pen: 110
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmado por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: JC-LRO-01, nombre: M, atributo: talla, stock: 1}
@@ -998,7 +925,7 @@ productos:
     descripcion: Pack de 3 brasieres sin costuras de la línea bebe girls, en beige, gris y celeste.
     orden: 80
     precio_venta_pen: 90
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmado por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: BB-PB3-01, nombre: L, atributo: talla, stock: 1}
@@ -1011,7 +938,7 @@ productos:
     descripcion: Pijama rosada de camisa de manga corta con botones y pantalón largo, con el logo Juicy estampado.
     orden: 81
     precio_venta_pen: 140
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmado por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: JC-PRC-01, nombre: M, atributo: talla, stock: 1}
@@ -1024,7 +951,7 @@ productos:
     descripcion: Bata fucsia de felpa con cinturón y el logo Juicy en la espalda.
     orden: 82
     precio_venta_pen: 140
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmado por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: JC-BFU-01, nombre: S, atributo: talla, stock: 1}
@@ -1037,7 +964,7 @@ productos:
     descripcion: Bata blanca de felpa con el logo Juicy Couture estampado en rosado y cinturón.
     orden: 83
     precio_venta_pen: 140
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmado por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: JC-BBL-01, nombre: L, atributo: talla, stock: 1}
@@ -1050,7 +977,7 @@ productos:
     descripcion: Pijama rosada de Juicy Couture en su empaque de regalo con cinta.
     orden: 84
     precio_venta_pen: 140
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmado por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: JC-PRE-01, nombre: S, atributo: talla, stock: 1}
@@ -1063,7 +990,7 @@ productos:
     descripcion: Pijama animal print marrón de Juicy Couture en su empaque de regalo con cinta.
     orden: 85
     precio_venta_pen: 140
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmado por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: JC-PAM-01, nombre: L, atributo: talla, stock: 1}
@@ -1129,7 +1056,7 @@ productos:
     descripcion: Polo negro de manga corta con el logo del triángulo Guess al frente.
     orden: 90
     precio_venta_pen: 80
-    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmar con la tía en el ensayo."
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (9 dic 2026): confirmado por Jason el 13 dic 2026."
     estado: publicado
     variantes:
       - {sku: GU-PTR-01, nombre: S, atributo: talla, stock: 1}
@@ -1146,3 +1073,371 @@ productos:
     estado: publicado
     variantes:
       - {sku: CK-SCJ-01, nombre: "38 (8)", atributo: talla, stock: 1}
+
+  # --- Productos nuevos del 13 dic 2026: fotos de Jason; precio, talla y marca del nombre de cada archivo. ---
+
+  - slug: set-reloj-beverly-hills-polo-dorado
+    nombre: Set reloj dorado Beverly Hills Polo Club con collar y aretes
+    marca: beverly-hills-polo-club
+    categoria: relojes-accesorios
+    publico: mujer
+    descripcion: "Set de regalo en su caja: reloj dorado de dama, pulsera, collar y aretes con dije de trébol."
+    orden: 92
+    precio_venta_pen: 160
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: BH-SRD-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: set-reloj-collar-cruz-american-exchange
+    nombre: Set reloj y collar con cruz American Exchange
+    marca: american-exchange
+    categoria: relojes-accesorios
+    publico: hombre
+    descripcion: "Set de regalo para hombre en su caja: reloj negro con detalles dorados y collar dorado con dije de cruz."
+    orden: 93
+    precio_venta_pen: 160
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: AMX-SRC-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: juego-collar-aretes-danecraft
+    nombre: Juego de collar y aretes Danecraft con circonias
+    marca: danecraft
+    categoria: relojes-accesorios
+    publico: mujer
+    descripcion: "Collar y aretes de bronce bañado en plata con circonias, en estuche de terciopelo."
+    orden: 94
+    precio_venta_pen: 120
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: DC-JCA-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: perfume-guess-woman
+    nombre: Perfume Guess Woman eau de parfum
+    marca: guess
+    categoria: fragancias
+    publico: mujer
+    descripcion: "Perfume para dama Guess Woman, eau de parfum en spray, en su caja."
+    orden: 95
+    precio_venta_pen: 120
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: GU-PGW-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: barbie-set-bolsos-moda
+    nombre: Set de bolsos de moda Barbie
+    marca: barbie
+    categoria: juguetes
+    publico: mujer
+    descripcion: "Juguete para niñas en su caja: cartera, tomatodo, lentes y accesorios de moda de Barbie."
+    orden: 96
+    precio_venta_pen: 100
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: MB-SBM-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: vestido-polo-us-polo-negro
+    nombre: Vestido polo U.S. Polo Assn. negro
+    marca: us-polo-assn
+    categoria: vestidos
+    publico: mujer
+    descripcion: "Vestido corto tipo polo, negro, con cuello y puños a rayas blancas y el logo bordado en blanco. La cartera de la foto no está incluida."
+    orden: 97
+    precio_venta_pen: 150
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: US-VPN-01, nombre: "S", atributo: talla, stock: 1}
+      - {sku: US-VPN-02, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: vestido-polo-rosado
+    nombre: Vestido polo Ralph Lauren rosado
+    marca: ralph-lauren
+    categoria: vestidos
+    publico: mujer
+    descripcion: "Vestido corto tipo polo, rosado, con cuello y puños a rayas blancas y el logo bordado en blanco. La cartera de la foto no está incluida."
+    orden: 98
+    precio_venta_pen: 150
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). El archivo dice «marca polo»; el logo de la foto es el de Ralph Lauren: confirmar."
+    estado: publicado
+    variantes:
+      - {sku: RL-VPR-01, nombre: "S", atributo: talla, stock: 1}
+      - {sku: RL-VPR-02, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: enterizo-jean-guess-corto
+    nombre: Enterizo corto de jean Guess
+    marca: guess
+    categoria: vestidos
+    publico: mujer
+    descripcion: "Enterizo corto de jean azul con tirantes, cierre al frente, bolsillos y cinturón para amarrar."
+    orden: 99
+    precio_venta_pen: 120
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: GU-EJC-01, nombre: "L", atributo: talla, stock: 1}
+
+  - slug: enterizo-jean-guess-largo-celeste
+    nombre: Enterizo largo de jean Guess celeste
+    marca: guess
+    categoria: vestidos
+    publico: mujer
+    descripcion: "Enterizo largo de jean celeste, sin mangas, con botones al frente y pierna recta."
+    orden: 100
+    precio_venta_pen: 140
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Hay dos unidades, las dos en talla S."
+    estado: publicado
+    variantes:
+      - {sku: GU-EJL-01, nombre: "S", atributo: talla, stock: 2}
+
+  - slug: cartera-crossbody-calvin-klein-negra
+    nombre: Cartera crossbody Calvin Klein negra
+    marca: calvin-klein
+    categoria: bolsos
+    publico: mujer
+    descripcion: "Cartera crossbody negra con el logo CK plateado al frente y correa ajustable."
+    orden: 101
+    precio_venta_pen: 210
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-CBN-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: sandalias-tommy-hilfiger-marrones
+    nombre: Sandalias Tommy Hilfiger marrones
+    marca: tommy-hilfiger
+    categoria: calzado
+    publico: mujer
+    descripcion: "Sandalias planas marrones con la placa del logo TH plateado en la tira. Talla de EE. UU."
+    orden: 102
+    precio_venta_pen: 160
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: TH-SMA-01, nombre: "7.5", atributo: talla, stock: 1}
+
+  - slug: sandalias-nine-west-negras
+    nombre: Sandalias Nine West negras de charol
+    marca: nine-west
+    categoria: calzado
+    publico: mujer
+    descripcion: "Sandalias planas de charol negro con tiras anchas cruzadas. Talla de EE. UU."
+    orden: 103
+    precio_venta_pen: 140
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: NW-SNC-01, nombre: "7", atributo: talla, stock: 1}
+
+  - slug: sandalias-marrones-piedras
+    nombre: Sandalias marrones con piedras
+    marca: sin-marca
+    categoria: calzado
+    publico: mujer
+    descripcion: "Sandalias planas marrones, importadas de Estados Unidos, con tiras adornadas con piedras de colores. Talla de EE. UU."
+    orden: 104
+    precio_venta_pen: 100
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). La marca no se lee; la tía pidió presentarla como importada de EE. UU. Talla 9 de la etiqueta de la foto."
+    estado: publicado
+    variantes:
+      - {sku: SN-SMP-01, nombre: "9", atributo: talla, stock: 1}
+
+  - slug: sandalias-guess-crema
+    nombre: Sandalias Guess crema
+    marca: guess
+    categoria: calzado
+    publico: mujer
+    descripcion: "Sandalias tipo slide color crema con el logo del triángulo Guess. Talla de EE. UU."
+    orden: 105
+    precio_venta_pen: 160
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: GU-SCR-01, nombre: "6", atributo: talla, stock: 1}
+
+  - slug: zapatillas-guess-marrones
+    nombre: Zapatillas Guess marrones con logo
+    marca: guess
+    categoria: calzado
+    publico: mujer
+    descripcion: "Zapatillas de dama marrones con el monograma de Guess, placa dorada y suela blanca. Talla de EE. UU."
+    orden: 106
+    precio_venta_pen: 210
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: GU-ZML-01, nombre: "7.5", atributo: talla, stock: 1}
+
+  - slug: ropa-bano-enteriza-leopardo
+    nombre: Ropa de baño enteriza leopardo
+    marca: sin-marca
+    categoria: ropa-de-bano
+    publico: mujer
+    descripcion: "Traje de baño entero animal print leopardo, con escote y espalda de tiras cruzadas."
+    orden: 107
+    precio_venta_pen: 40
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    estado: publicado
+    variantes:
+      - {sku: SN-RBL-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: bikini-cebra-estrella-dorada
+    nombre: Bikini cebra con estrella de mar dorada
+    marca: sin-marca
+    categoria: ropa-de-bano
+    publico: mujer
+    descripcion: "Bikini estampado de cebra blanco y negro, con estrellas de mar doradas en el top y el calzón."
+    orden: 108
+    precio_venta_pen: 40
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    estado: publicado
+    variantes:
+      - {sku: SN-BCE-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: bikini-crochet-naranja
+    nombre: Bikini crochet strapless naranja
+    marca: sin-marca
+    categoria: ropa-de-bano
+    publico: mujer
+    descripcion: "Bikini naranja de textura crochet: top strapless y calzón con tiras para amarrar."
+    orden: 109
+    precio_venta_pen: 40
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    estado: publicado
+    variantes:
+      - {sku: SN-BCN-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: bikini-floral-tropical
+    nombre: Bikini floral tropical
+    marca: sin-marca
+    categoria: ropa-de-bano
+    publico: mujer
+    descripcion: "Bikini de triángulo con estampado floral tropical y calzón con tiras para amarrar."
+    orden: 110
+    precio_venta_pen: 40
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    estado: publicado
+    variantes:
+      - {sku: SN-BFT-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: bikini-botanico-verde
+    nombre: Bikini botánico verde con nudo
+    marca: sin-marca
+    categoria: ropa-de-bano
+    publico: mujer
+    descripcion: "Bikini halter verde con estampado de hojas y flores, nudo al centro y calzón con tiras para amarrar."
+    orden: 111
+    precio_venta_pen: 40
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    estado: publicado
+    variantes:
+      - {sku: SN-BBV-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: bikini-cebra-neon
+    nombre: Bikini cebra neón multicolor
+    marca: sin-marca
+    categoria: ropa-de-bano
+    publico: mujer
+    descripcion: "Bikini de triángulo con estampado de cebra en colores neón y calzón de corte alto."
+    orden: 112
+    precio_venta_pen: 40
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    estado: publicado
+    variantes:
+      - {sku: SN-BCM-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: bikini-leopardo-crema
+    nombre: Bikini leopardo crema con tirantes
+    marca: sin-marca
+    categoria: ropa-de-bano
+    publico: mujer
+    descripcion: "Bikini animal print leopardo en tono crema: top de tirantes y calzón de tiro alto con tiras para amarrar."
+    orden: 113
+    precio_venta_pen: 40
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    estado: publicado
+    variantes:
+      - {sku: SN-BLC-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: bikini-azul-marmoleado-pareo
+    nombre: Bikini azul marmoleado con pareo
+    marca: sin-marca
+    categoria: ropa-de-bano
+    publico: mujer
+    descripcion: "Bikini de triángulo azul marmoleado con vetas doradas, con pareo a juego."
+    orden: 114
+    precio_venta_pen: 40
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    estado: publicado
+    variantes:
+      - {sku: SN-BAM-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: ropa-bano-enteriza-turquesa-piton
+    nombre: Ropa de baño enteriza turquesa pitón
+    marca: sin-marca
+    categoria: ropa-de-bano
+    publico: mujer
+    descripcion: "Traje de baño entero con estampado pitón turquesa y detalles en tonos cobre, con espalda de tiras cruzadas."
+    orden: 115
+    precio_venta_pen: 40
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026). Talla por confirmar con la tía."
+    estado: publicado
+    variantes:
+      - {sku: SN-RBT-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: lentes-tommy-hilfiger-cat-eye
+    nombre: Lentes de sol Tommy Hilfiger cat-eye
+    marca: tommy-hilfiger
+    categoria: lentes-de-sol
+    publico: mujer
+    descripcion: "Lentes de sol tipo cat-eye con marco carey, con protección UV y su funda."
+    orden: 116
+    precio_venta_pen: 100
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: TH-LCE-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: lentes-tommy-hilfiger-doble-puente
+    nombre: Lentes de sol Tommy Hilfiger de doble puente
+    marca: tommy-hilfiger
+    categoria: lentes-de-sol
+    publico: unisex
+    descripcion: "Lentes de sol de marco metálico con doble puente y lunas oscuras, con protección UV y su funda."
+    orden: 117
+    precio_venta_pen: 100
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: TH-LDP-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: lentes-steve-madden-aviador
+    nombre: Lentes de sol Steve Madden aviador
+    marca: steve-madden
+    categoria: lentes-de-sol
+    publico: unisex
+    descripcion: "Lentes de sol tipo aviador de marco metálico y lunas oscuras, con su funda."
+    orden: 118
+    precio_venta_pen: 100
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: SM-LAV-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: lentes-guess-mascara-azul
+    nombre: Lentes de sol Guess tipo máscara con lunas azules
+    marca: guess
+    categoria: lentes-de-sol
+    publico: unisex
+    descripcion: "Lentes de sol tipo máscara de marco negro con lunas azules espejadas, con su funda."
+    orden: 119
+    precio_venta_pen: 100
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (13 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: GU-LMA-01, nombre: "Única", atributo: unico, stock: 1}
