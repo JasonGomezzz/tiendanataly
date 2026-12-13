@@ -108,7 +108,7 @@ export default async function Home() {
         <ul className="grid gap-px bg-stone/30 text-center sm:grid-cols-3">
           {[
             ["Paga fácil", "Yape, Plin o transferencia. Tu pedido queda reservado mientras pagas."],
-            ["Entrega en Lima", "Delivery o recojo. Envíos a provincias con courier."],
+            ["Entrega en Lima", "Delivery en motorizado. Provincias por Shalom: pagas el envío en la agencia."],
             ["Atención personal", "Escríbenos por WhatsApp y te ayudamos a elegir."],
           ].map(([title, text]) => (
             <li key={title} className="bg-white px-6 py-8">

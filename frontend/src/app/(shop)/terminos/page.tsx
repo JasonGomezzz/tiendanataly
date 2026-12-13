@@ -24,7 +24,7 @@ export default function Terms() {
       </section>
       <section>
         <h2>Entrega</h2>
-        <p>Entregamos en Lima por delivery o recojo y a provincias mediante courier. Los plazos y costos se muestran al elegir la entrega.</p>
+        <p>Entregamos en Lima por delivery en motorizado y a provincias por Shalom; en provincias el envío se paga en la agencia al recoger. Los plazos y costos se muestran al elegir la entrega.</p>
       </section>
       <section>
         <h2>Cambios, devoluciones y reclamos</h2>

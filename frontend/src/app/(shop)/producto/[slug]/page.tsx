@@ -111,7 +111,7 @@ export default async function ProductPage({ params }: Params) {
           )}
 
           <ul className="mt-6 space-y-2 border-t border-stone/40 pt-5 text-xs text-umber">
-            <li>Entrega en Lima por delivery o recojo. Envíos a provincias con courier.</li>
+            <li>Entrega en Lima por delivery en motorizado. Envíos a provincias por Shalom: pagas el envío al recoger en la agencia.</li>
             <li>Tu pedido se reserva {store?.minutos_reserva ?? 15} minutos mientras pagas.</li>
           </ul>
 
