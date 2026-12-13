@@ -35,9 +35,9 @@ Qué recibimos de Google: nombre, correo, si está verificado y el identificador
 
 Hazlo con la cuenta de Google de la dueña (no con una cuenta personal tuya). No cuesta nada.
 
-1. Entra a <https://console.cloud.google.com/>, crea un proyecto (por ejemplo «Marle Fashion») y ábrelo.
+1. Entra a <https://console.cloud.google.com/>, crea un proyecto (por ejemplo «Naty’s») y ábrelo.
 2. **Google Auth Platform** (antes «APIs y servicios → Pantalla de consentimiento de OAuth»):
-   - *Branding*: nombre de la app «Marle Fashion», correo de asistencia de la tienda, **dominio autorizado** `tu-dominio.pe`, enlace a la política de privacidad `https://tu-dominio.pe/privacidad` y a los términos `https://tu-dominio.pe/terminos`. El logo es opcional; si lo subes, Google puede pedir verificar la marca antes de mostrarlo.
+   - *Branding*: nombre de la app «Naty’s», correo de asistencia de la tienda, **dominio autorizado** `tu-dominio.pe`, enlace a la política de privacidad `https://tu-dominio.pe/privacidad` y a los términos `https://tu-dominio.pe/terminos`. El logo es opcional; si lo subes, Google puede pedir verificar la marca antes de mostrarlo.
    - *Audience*: tipo **Externo** y **publica la app** («En producción»). En modo «Prueba» solo entran los usuarios de prueba que agregues.
    - *Data access*: no agregues permisos. El botón solo usa `openid`, `email` y `profile`, que no requieren verificación.
 3. *Clients* (antes «Credenciales») → **Crear cliente** → tipo **Aplicación web**:

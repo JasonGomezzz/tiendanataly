@@ -77,7 +77,7 @@ En `/admin` → Ajustes: WhatsApp, Yape/Plin, tipo de cambio, margen y comisión
   SITE_ENV=staging
   SITE_ADDRESS=staging.tu-dominio.pe
   NEXT_PUBLIC_SITE_URL=https://staging.tu-dominio.pe
-  STAGING_AUTH_USER=marle
+  STAGING_AUTH_USER=nataly
   STAGING_AUTH_HASH='$2a$14$...'     # comillas SIMPLES: el hash tiene "$"
   ```
   El hash se genera sin instalar nada (la clave no queda en el historial si la escribes cuando la pide):
@@ -167,7 +167,7 @@ La tienda manda tres tipos de correo: recuperar la contraseña, confirmar el cor
   EMAIL_HOST_USER=resend
   EMAIL_HOST_PASSWORD=re_...            # la llave de solo envío
   EMAIL_USE_TLS=true
-  DEFAULT_FROM_EMAIL=Marle Fashion <avisos@tu-dominio.com>
+  DEFAULT_FROM_EMAIL=Naty’s <avisos@tu-dominio.com>
   ```
 - **Recibir: Cloudflare Email Routing.** Reenvía `ventas@tu-dominio.com` al Gmail de la dueña, sin casilla que pagar. Cloudflare agrega sus registros MX y su SPF en la raíz del dominio.
 
@@ -179,7 +179,7 @@ El aviso lleva datos de las clientas: el buzón que lo recibe debe tener verific
 
 La tienda manda correos (recuperar contraseña) por el SMTP de `EMAIL_HOST`. Para que lleguen a la bandeja de entrada y nadie pueda mandar correos falsos a nombre de la tienda, el dominio necesita tres registros DNS. Los valores exactos los da el proveedor SMTP que elijas (Brevo, Amazon SES, Google Workspace, Zoho, Mailgun u otro): los de abajo son **ejemplos genéricos** con `tu-dominio.pe` y `tu-proveedor.com`.
 
-1. **Remitente con el mismo dominio.** En `.env.prod`: `DEFAULT_FROM_EMAIL=Marle Fashion <no-responder@tu-dominio.pe>`. El dominio del `From` tiene que ser el que firma DKIM y cubre SPF; si mandas «desde» un `@gmail.com` por otro SMTP, DMARC falla y el correo termina en spam. Antes de mandar nada, verifica el dominio en el panel del proveedor.
+1. **Remitente con el mismo dominio.** En `.env.prod`: `DEFAULT_FROM_EMAIL=Naty’s <no-responder@tu-dominio.com>`. El dominio del `From` tiene que ser el que firma DKIM y cubre SPF; si mandas «desde» un `@gmail.com` por otro SMTP, DMARC falla y el correo termina en spam. Antes de mandar nada, verifica el dominio en el panel del proveedor.
 2. **SPF**: qué servidores pueden enviar por el dominio.
    ```
    Tipo: TXT   Nombre: @   Valor: v=spf1 include:_spf.tu-proveedor.com ~all
@@ -287,7 +287,7 @@ GitHub → el repositorio → *Settings* → *Secrets and variables* → *Action
 | Variable | Ejemplo | Si queda vacía |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | `https://tu-dominio.pe` | enlaces canónicos, sitemap y Open Graph con `http://localhost:3000`: **obligatoria** para producción |
-| `NEXT_PUBLIC_STORE_NAME` | `Marle Fashion` | `Marle Fashion` |
+| `NEXT_PUBLIC_STORE_NAME` | `Naty’s` | `Naty’s` |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | llave pública de Turnstile | sin antispam de Cloudflare |
 | `NEXT_PUBLIC_GA_ID` | `G-XXXXXXXXXX` | sin Google Analytics |
 | `NEXT_PUBLIC_CARD_PAYMENTS` | `false` | `false` (Culqi en pausa) |
@@ -326,18 +326,18 @@ Revisa el precio en la consola antes de crear nada. Lightsail cobra por hora has
 
 1. **Llave SSH** (en tu computadora; la privada nunca sale de ahí):
    ```bash
-   ssh-keygen -t ed25519 -C "marle-lightsail" -f ~/.ssh/marle_lightsail
+   ssh-keygen -t ed25519 -C "nataly-lightsail" -f ~/.ssh/nataly_lightsail
    ```
-   Lightsail → *Account* → *SSH keys* → región **São Paulo** → *Upload new* → `~/.ssh/marle_lightsail.pub`.
-2. **Instancia:** *Create instance* → región **São Paulo (sa-east-1)**, zona A → *Linux/Unix* → *OS Only* → **Ubuntu 24.04 LTS** → llave `marle_lightsail` → plan de **2 GB de RAM** (2 vCPU) → nombre `marle-prod`.
-3. **IP estática:** *Networking* → *Create static IP* → misma región → adjúntala a `marle-prod`. Esa IP va en el registro `A` del dominio (y de `www`), en Cloudflare con la **nube gris** para el primer despliegue.
+   Lightsail → *Account* → *SSH keys* → región **São Paulo** → *Upload new* → `~/.ssh/nataly_lightsail.pub`.
+2. **Instancia:** *Create instance* → región **São Paulo (sa-east-1)**, zona A → *Linux/Unix* → *OS Only* → **Ubuntu 24.04 LTS** → llave `nataly_lightsail` → plan de **2 GB de RAM** (2 vCPU) → nombre `nataly-prod`.
+3. **IP estática:** *Networking* → *Create static IP* → misma región → adjúntala a `nataly-prod`. Esa IP va en el registro `A` del dominio (y de `www`), en Cloudflare con la **nube gris** para el primer despliegue.
 4. **Firewall de Lightsail** (instancia → *Networking*), en IPv4 y en IPv6:
    - SSH (22): *Restrict to IP address* con tu IP pública (`curl -4 ifconfig.me`). En IPv6, borra la regla de SSH si no la usas.
    - HTTP (80) y HTTPS (443): abiertos. Borra cualquier otra regla.
    - Si tu IP cambia, actualiza la regla desde la consola. El botón de SSH del navegador deja de funcionar con el 22 limitado: es lo esperado.
 5. **Primer ingreso y base del servidor:**
    ```bash
-   ssh -i ~/.ssh/marle_lightsail ubuntu@IP-ESTATICA
+   ssh -i ~/.ssh/nataly_lightsail ubuntu@IP-ESTATICA
    sudo apt-get update && sudo apt-get -y upgrade && sudo apt-get install -y unattended-upgrades
    sudo sshd -T | grep -E '^(passwordauthentication|permitrootlogin) '   # debe decir "no" y "no" o "prohibit-password"
    # 2 GB de swap: un pico de memoria no tumba la base
@@ -358,7 +358,7 @@ Revisa el precio en la consola antes de crear nada. Lightsail cobra por hora has
    sudo usermod -aG docker ubuntu && exit           # vuelve a entrar para que tome el grupo
    ```
    El grupo `docker` equivale a root: solo para `ubuntu`.
-7. **Login a GHCR con un token de solo lectura:** GitHub → tu perfil → *Settings* → *Developer settings* → *Personal access tokens* → *Tokens (classic)* → *Generate new token (classic)*: nombre `marle-prod-ghcr`, un vencimiento (anótalo para renovarlo) y **solo** el permiso `read:packages`. Según la documentación de GitHub Packages el registro de contenedores pide tokens *classic*; si ya acepta los *fine-grained*, usa uno con solo lectura de paquetes. En el servidor:
+7. **Login a GHCR con un token de solo lectura:** GitHub → tu perfil → *Settings* → *Developer settings* → *Personal access tokens* → *Tokens (classic)* → *Generate new token (classic)*: nombre `nataly-prod-ghcr`, un vencimiento (anótalo para renovarlo) y **solo** el permiso `read:packages`. Según la documentación de GitHub Packages el registro de contenedores pide tokens *classic*; si ya acepta los *fine-grained*, usa uno con solo lectura de paquetes. En el servidor:
    ```bash
    read -rs GHCR_TOKEN && echo "$GHCR_TOKEN" | docker login ghcr.io -u JasonGomezzz --password-stdin; unset GHCR_TOKEN
    chmod 600 ~/.docker/config.json
