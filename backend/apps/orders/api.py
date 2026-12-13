@@ -102,7 +102,12 @@ class TrackOrderView(RetrieveAPIView):
     authentication_classes = []
     throttle_classes = [AnonThrottle]
     lookup_field = "public_token"
-    queryset = Order.objects.prefetch_related(order_items_prefetch(), "historial", "pagos")
+    queryset = Order.objects.select_related("cliente").prefetch_related(order_items_prefetch(), "historial", "pagos")
+
+    def retrieve(self, request, *args, **kwargs):
+        # El mensaje de WhatsApp va con el pedido: la página lo usa en sus botones sin otra llamada.
+        order = self.get_object()
+        return Response({**self.get_serializer(order).data, "whatsapp": order_whatsapp(order)})
 
 
 class OrderWhatsappView(RetrieveAPIView):
