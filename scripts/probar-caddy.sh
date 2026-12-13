@@ -4,7 +4,9 @@
 #   2. X-Forwarded-For hacia Django y la tienda lo pone solo Caddy, con la IP real de la visitante;
 #   3. con PROXY_DELANTE=cloudflare, la IP de CF-Connecting-IP se cree solo si la conexión viene de un rango de
 #      Cloudflare (la red de prueba usa 172.64.10.0/24, que es de Cloudflare), y nunca desde otra IP;
-#   4. las cabeceras internas (X-Internal-Api-Secret, X-Visitor-Ip) que mande un cliente se borran.
+#   4. las cabeceras internas (X-Internal-Api-Secret, X-Visitor-Ip) que mande un cliente se borran;
+#   5. si el backend o la tienda no atienden por unos segundos (se están cambiando por uno nuevo), la visita espera
+#      y recibe la respuesta en vez de un 502 (lb_try_duration).
 # Uso: sh scripts/probar-caddy.sh   (desde la raíz del repo; necesita Docker)
 set -eu
 
@@ -37,7 +39,7 @@ import sys, urllib.request
 r = urllib.request.Request("http://caddy" + sys.argv[1], headers={
     "CF-Connecting-IP": "203.0.113.7", "X-Forwarded-For": "6.6.6.6",
     "X-Internal-Api-Secret": "falso", "X-Visitor-Ip": "6.6.6.6"})
-print(urllib.request.urlopen(r, timeout=5).read().decode())
+print(urllib.request.urlopen(r, timeout=20).read().decode())
 EOF
 
 fallos=0
@@ -91,6 +93,17 @@ for modo in ninguno cloudflare; do
 		r=$(pedir "$P-otra" $ruta)
 		case "$r" in "xff=10.77.0."*) ok "$ruta desde fuera de Cloudflare ignora CF-Connecting-IP" ;; *) mal "$ruta desde fuera de Cloudflare: $r" ;; esac
 	done
+done
+
+echo "Cambio de contenedor sin corte"
+for servicio in backend:8000:/api/v1/x frontend:3000:/tienda; do
+	nombre=${servicio%%:*}; resto=${servicio#*:}; puerto=${resto%%:*}; ruta=${resto#*:}
+	docker rm -f "$P-$nombre" >/dev/null
+	# Nadie atiende durante ~3 s; la visita llega en ese rato y Caddy debe esperar a que vuelva.
+	(sleep 3; docker run -d --name "$P-$nombre" --network "$P-cf" --network-alias "$nombre" -v "$TMP:/e:ro" $PY_IMG python /e/eco.py "$puerto" >/dev/null) &
+	r=$(pedir "$P-cf" "$ruta" 2>&1 || true)
+	wait
+	case "$r" in "xff="*) ok "$ruta espera a que $nombre vuelva en vez de dar 502" ;; *) mal "$ruta con $nombre caído: $r" ;; esac
 done
 
 if [ $fallos -gt 0 ]; then

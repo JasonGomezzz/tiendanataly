@@ -103,6 +103,11 @@
 	@backend path /api/* /health/ /{$ADMIN_URL_PATH}*
 	handle @backend {
 		reverse_proxy backend:8000 {
+			# Al actualizar, el backend o la tienda se cambian por uno nuevo (scripts/reiniciar-sin-corte.sh). Si una visita cae
+			# justo en ese cambio y la conexión no se puede abrir, Caddy reintenta hasta 30 s en vez de responder 502.
+			# Solo reintenta lo que no llegó a enviarse, así que no repite un pedido ni un pago.
+			lb_try_duration 30s
+			lb_try_interval 250ms
 			# El proxy es la única fuente de X-Forwarded-For: se descarta lo que envíe el cliente. {client_ip} es la IP de
 			# la conexión, o la de CF-Connecting-IP si la conexión viene de Cloudflare (PROXY_DELANTE=cloudflare).
 			header_up X-Forwarded-For {client_ip}
@@ -115,6 +120,9 @@
 	# a Django en sus peticiones internas: también aquí la pone solo Caddy.
 	handle {
 		reverse_proxy frontend:3000 {
+			# Igual que con el backend: mientras la tienda se cambia por una nueva, reintenta hasta 30 s en vez de dar 502.
+			lb_try_duration 30s
+			lb_try_interval 250ms
 			header_up X-Forwarded-For {client_ip}
 			import sin_cabeceras_internas
 		}
