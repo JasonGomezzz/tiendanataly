@@ -8,6 +8,7 @@ import { WhatsAppTopic } from "@/components/WhatsAppFloat";
 import { Accordion, PayBadges, ProductCard, StockBadge, offerText } from "@/components/ui";
 import { getProduct, getProducts, getRelated, getStore, isPublishedProduct } from "@/lib/api";
 import { absolute, money } from "@/lib/format";
+import { marcaVisible } from "@/lib/types";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const p = (await isPublishedProduct(slug)) ? await getProduct(slug) : null;
   if (!p) return { title: "Producto no encontrado", robots: { index: false } };
-  const description = (p.descripcion || `${p.nombre} de ${p.marca.nombre}.`).slice(0, 160);
+  const description = (p.descripcion || [p.nombre, marcaVisible(p.marca)].filter(Boolean).join(" de ")).slice(0, 160);
   const image = p.imagenes[0]?.url;
   const title = `${p.nombre} · ${money(p.precio_venta_pen)}`;
   return {
@@ -54,7 +55,7 @@ export default async function ProductPage({ params }: Params) {
     description: product.descripcion,
     image: product.imagenes.map((i) => absolute(i.url)),
     sku: product.variantes[0]?.sku,
-    brand: { "@type": "Brand", name: product.marca.nombre },
+    ...(marcaVisible(product.marca) && { brand: { "@type": "Brand", name: marcaVisible(product.marca) } }),
     offers: {
       "@type": "Offer",
       url: absolute(`/producto/${product.slug}`),
@@ -81,7 +82,7 @@ export default async function ProductPage({ params }: Params) {
             {product.agotado ? "Agotado" : product.ultimas_unidades ? "Últimas unidades" : preorder ? "Por encargo" : "Nueva llegada"}
           </p>
           <h1 className="mt-2 text-2xl font-semibold uppercase leading-snug tracking-wide">{product.nombre}</h1>
-          <p className="mt-1 text-xs uppercase tracking-[0.16em] text-umber">{product.marca.nombre}{product.linea ? ` · ${product.linea}` : ""}</p>
+          <p className="mt-1 text-xs uppercase tracking-[0.16em] text-umber">{[marcaVisible(product.marca), product.linea].filter(Boolean).join(" · ")}</p>
           <p className="mt-4 text-2xl">{money(product.precio_venta_pen)}</p>
           {offerText(product) && (
             <p className="mt-2 inline-block bg-blush px-3 py-1.5 text-xs font-medium uppercase tracking-[0.14em] text-rose-text">

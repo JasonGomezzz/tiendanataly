@@ -1,4 +1,8 @@
 export type Brand = { nombre: string; slug: string };
+
+/** Marcas internas que no se muestran en la tienda: productos sin marca (ropa de baño) o con la marca por confirmar. */
+const MARCAS_OCULTAS = new Set(["sin-marca", "por-confirmar"]);
+export const marcaVisible = (m: Brand): string | null => (MARCAS_OCULTAS.has(m.slug) ? null : m.nombre);
 export type Category = { nombre: string; slug: string };
 export type Publico = "mujer" | "hombre" | "unisex";
 

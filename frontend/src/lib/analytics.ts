@@ -8,6 +8,7 @@
  *   formularios) y el pedido se identifica con un id opaco que calcula el servidor (ref_analitica).
  */
 import type { Cart, CartLine, Order, ProductCard } from "./types";
+import { marcaVisible } from "./types";
 
 const RAW_ID = process.env.NEXT_PUBLIC_GA_ID ?? "";
 export const GA_ID = /^G-[A-Z0-9]{4,20}$/.test(RAW_ID) ? RAW_ID : "";
@@ -173,7 +174,7 @@ const num = (v: string | number) => Math.round(Number(v) * 100) / 100;
 export const itemFromProduct = (p: Pick<ProductCard, "slug" | "nombre" | "marca" | "categoria" | "precio_venta_pen">, index?: number): Item => ({
   item_id: p.slug,
   item_name: p.nombre,
-  item_brand: p.marca.nombre,
+  item_brand: marcaVisible(p.marca) ?? undefined,
   item_category: p.categoria.nombre,
   price: num(p.precio_venta_pen),
   ...(index === undefined ? {} : { index }),
