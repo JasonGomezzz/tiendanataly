@@ -19,7 +19,7 @@ def active_rates():
         q.Rate(
             id=r.pk, nombre=r.nombre, metodo=r.metodo, alcance=r.alcance, courier=r.courier, costo=r.costo,
             peso_base_kg=r.peso_base_kg, costo_kg_adicional=r.costo_kg_adicional, plazo_dias=r.plazo_dias,
-            envio_gratis_desde=r.envio_gratis_desde, instrucciones=r.instrucciones, orden=r.orden,
+            envio_gratis_desde=r.envio_gratis_desde, instrucciones=r.instrucciones, orden=r.orden, pago_en_destino=r.pago_en_destino,
         )
         for r in ShippingRate.objects.filter(activa=True)
     ]
@@ -43,7 +43,7 @@ def option_payload(option):
         "tarifa_id": option.tarifa_id, "metodo": option.metodo, "nombre": option.nombre, "courier": option.courier,
         "costo": str(option.costo), "gratis": option.gratis,
         "gratis_desde": str(option.gratis_desde) if option.gratis_desde is not None else None,
-        "plazo_dias": option.plazo_dias, "instrucciones": option.instrucciones,
+        "plazo_dias": option.plazo_dias, "instrucciones": option.instrucciones, "pago_en_destino": option.pago_en_destino,
     }
 
 
@@ -87,6 +87,6 @@ def checkout_shipping(metodo, tarifa_id, direccion, lines, merchandise_total):
     detalle = {
         "tarifa": option.nombre, "metodo": option.metodo, "courier": option.courier, "alcance": option.alcance,
         "plazo_dias": option.plazo_dias, "peso_kg": str(result.peso_kg), "peso_estimado": result.peso_estimado,
-        "gratis": option.gratis,
+        "gratis": option.gratis, "pago_en_destino": option.pago_en_destino,
     }
     return CheckoutShipping(rate=rate, costo=option.costo, ubigeo=code, direccion=direccion, detalle=detalle)

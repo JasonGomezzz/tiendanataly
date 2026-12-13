@@ -13,6 +13,7 @@ Reglas (las mismas que se explican a la administradora en docs/direcciones-y-env
    y la cotización lo indica (`peso_estimado`). Se suma por unidad: es una cota alta si van varias en una caja.
 6. Costo = costo base (incluye hasta `peso_base_kg`) + cada kg adicional o fracción × costo por kg adicional.
    Si la compra (con ofertas ya descontadas) llega a «envío gratis desde», el envío cuesta S/ 0.
+7. Con «pago en destino» la tienda no cobra el envío: la clienta lo paga al recoger en la agencia (no es gratis).
 """
 from dataclasses import dataclass
 from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
@@ -36,6 +37,7 @@ class Rate:
     envio_gratis_desde: Decimal | None = None
     instrucciones: str = ""
     orden: int = 0
+    pago_en_destino: bool = False
 
 
 @dataclass(frozen=True)
@@ -61,6 +63,7 @@ class Option:
     gratis_desde: Decimal | None
     plazo_dias: int | None
     instrucciones: str
+    pago_en_destino: bool = False
 
 
 @dataclass(frozen=True)
@@ -98,6 +101,8 @@ def billable_weight_kg(parcels, *, divisor, default_g):
 
 def rate_cost(rate, peso_kg, merchandise_total):
     """Costo del envío con esta tarifa. Devuelve (costo, gratis_por_monto)."""
+    if rate.pago_en_destino:
+        return Decimal("0.00"), False
     if rate.envio_gratis_desde is not None and merchandise_total >= rate.envio_gratis_desde:
         return Decimal("0.00"), True
     extra = max(peso_kg - rate.peso_base_kg, Decimal("0"))
@@ -135,7 +140,8 @@ def _option(rate, peso_kg, merchandise_total):
     costo, _ = rate_cost(rate, peso_kg, merchandise_total)
     return Option(
         tarifa_id=rate.id, metodo=rate.metodo, nombre=rate.nombre, courier=rate.courier, alcance=rate.alcance,
-        costo=costo, gratis=costo == 0, gratis_desde=rate.envio_gratis_desde, plazo_dias=rate.plazo_dias, instrucciones=rate.instrucciones,
+        costo=costo, gratis=costo == 0 and not rate.pago_en_destino, gratis_desde=rate.envio_gratis_desde, plazo_dias=rate.plazo_dias,
+        instrucciones=rate.instrucciones, pago_en_destino=rate.pago_en_destino,
     )
 
 

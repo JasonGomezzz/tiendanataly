@@ -10,7 +10,9 @@ def order_message(order):
         lines.append(f"• {item.cantidad} × {item.nombre_snapshot} — S/ {item.subtotal:.2f}")
     if order.descuento_pen:
         lines.append(f"Oferta aplicada: −S/ {order.descuento_pen:.2f}")
-    if order.envio_pen:
+    if (order.envio_detalle or {}).get("pago_en_destino"):
+        lines.append(f"Envío: lo pago al recoger en {order.envio_detalle.get('courier') or 'la agencia'}")
+    elif order.envio_pen:
         lines.append(f"Envío: S/ {order.envio_pen:.2f}")
     lines.append(f"Total: S/ {order.total_pen:.2f}")
     if order.tipo_venta == "por_encargo":

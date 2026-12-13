@@ -7,7 +7,7 @@ from .models import ShippingRate, Ubigeo
 
 @admin.register(ShippingRate)
 class ShippingRateAdmin(AuditedAdminMixin, admin.ModelAdmin):
-    list_display = ("nombre", "metodo", "alcance", "courier", "costo", "peso_base_kg", "costo_kg_adicional", "plazo_dias", "envio_gratis_desde", "activa", "orden")
+    list_display = ("nombre", "metodo", "alcance", "courier", "costo", "peso_base_kg", "costo_kg_adicional", "plazo_dias", "envio_gratis_desde", "pago_en_destino", "activa", "orden")
     list_filter = ("metodo", "activa", "courier")
     search_fields = ("nombre", "alcance", "courier")
 
