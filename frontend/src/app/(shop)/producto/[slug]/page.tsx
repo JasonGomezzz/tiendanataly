@@ -8,6 +8,7 @@ import { WhatsAppTopic } from "@/components/WhatsAppFloat";
 import { Accordion, PayBadges, ProductCard, StockBadge, offerText } from "@/components/ui";
 import { getProduct, getProducts, getRelated, getStore, isPublishedProduct } from "@/lib/api";
 import { absolute, money } from "@/lib/format";
+import { RETURN_POLICY_ID } from "@/lib/seo";
 import { marcaVisible } from "@/lib/types";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -63,6 +64,8 @@ export default async function ProductPage({ params }: Params) {
       priceCurrency: "PEN",
       price: product.precio_venta_pen,
       availability: product.agotado ? "https://schema.org/OutOfStock" : preorder ? "https://schema.org/PreOrder" : "https://schema.org/InStock",
+      // La política de la tienda (declarada en el inicio); Google la toma por su @id.
+      hasMerchantReturnPolicy: { "@id": RETURN_POLICY_ID },
     },
   };
 
