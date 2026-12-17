@@ -221,8 +221,18 @@ La tienda manda correos (recuperar contraseña) por el SMTP de `EMAIL_HOST`. Par
 ## 3. Actualizar
 
 ```bash
-git pull && IMAGE_TAG=local $P up -d --build          # migra solo; las reservas y pedidos no se pierden
+git pull && IMAGE_TAG=local $P build backend frontend      # compila mientras la tienda sigue atendiendo
+IMAGE_TAG=local scripts/reiniciar-sin-corte.sh backend frontend   # cambia backend y tienda sin dejar la web caída
+IMAGE_TAG=local $P up -d                                   # worker, beat y el resto (backend y tienda ya están al día)
 ```
+`up -d --build` también actualiza, pero apaga el backend antes de prender el nuevo: durante los 30-40 s que tarda en
+arrancar, las páginas y las fotos que Next aún no había convertido fallan (salen cuadros grises). `reiniciar-sin-corte.sh`
+prende el contenedor nuevo al lado del actual, espera su healthcheck y recién ahí apaga el viejo; probado en el
+ensayo el 13 dic 2026 con 206 consultas durante el cambio y 0 fallas. Además, Caddy reintenta hasta 30 s
+(`lb_try_duration`) si una visita cae justo en el cambio (`scripts/probar-caddy.sh` lo comprueba).
+Las migraciones corren al arrancar el contenedor nuevo, mientras el viejo atiende: si una cambia o borra columnas que
+la versión vieja usa, haz la actualización en dos pasos (primero agregar, luego quitar) o en un horario sin ventas.
+
 Antes de actualizar, haz un respaldo manual (`$P exec backup sh /scripts/backup.sh`). Si algo sale mal: `git checkout <commit anterior>` y `up -d --build`; si hubo migraciones destructivas, restaura el respaldo (ver `docs/respaldos.md`).
 Con las imágenes de GHCR, `scripts/deploy.sh` hace el respaldo, las migraciones, el chequeo y la vuelta atrás (sección 7).
 
@@ -309,7 +319,7 @@ cd ~/tiendanataly && git pull --ff-only          # compose, Caddyfile, scripts y
 1. Descarga las dos imágenes (si el tag no existe todavía, se detiene sin tocar nada).
 2. Respaldo completo con `scripts/backup.sh` (base, fotos y comprobantes; también la copia externa si está configurada).
 3. Migra con la imagen nueva en un contenedor aparte: si una migración falla, la versión actual sigue atendiendo.
-4. `up -d --wait`: espera a que backend, worker y tienda queden *healthy* (`ESPERA_MAXIMA`, 300 s). Si falla, o si falla `URL_SALUD=https://tu-dominio.pe/health/` cuando la pasas, vuelve solo al tag anterior.
+4. Cambia backend y tienda sin corte con `scripts/reiniciar-sin-corte.sh` (sección 3) y después `up -d --wait` para el resto; espera a que todo quede *healthy* (`ESPERA_MAXIMA`, 300 s). Si falla, o si falla `URL_SALUD=https://tu-dominio.pe/health/` cuando la pasas, vuelve solo al tag anterior.
 5. Solo si todo salió bien guarda `IMAGE_TAG=<sha>` en `.env.prod`, así `$P ps`, `$P exec`, `$P up -d` usan la misma versión.
 
 - **Volver a mano** a una versión anterior: `./scripts/deploy.sh <sha-anterior>` (los tags SHA no se borran de GHCR).
