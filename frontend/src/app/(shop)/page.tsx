@@ -5,17 +5,18 @@ import { ProductCard } from "@/components/ui";
 import { getCategories, getProducts, getStore } from "@/lib/api";
 import { btnOutline } from "@/components/ui";
 import { SITE, whatsappLink } from "@/lib/format";
+import { returnPolicy } from "@/lib/seo";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const NAME = process.env.NEXT_PUBLIC_STORE_NAME || "Naty’s";
 
-/** Datos para Google: el nombre del sitio que muestra en los resultados (también si buscan «natalyimport») y el logo de la tienda. */
+/** Datos para Google: el nombre del sitio que muestra en los resultados (también si buscan «natalyimport»), el logo de la tienda y su política de cambios. */
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     { "@type": "WebSite", "@id": `${SITE}/#web`, url: `${SITE}/`, name: NAME, alternateName: ["Nataly Import", "natalyimport.com"], inLanguage: "es-PE" },
-    { "@type": "OnlineStore", "@id": `${SITE}/#tienda`, url: `${SITE}/`, name: NAME, logo: `${SITE}/brand/logo.png`, image: `${SITE}/brand/compartir.jpg`, areaServed: "PE" },
+    { "@type": "OnlineStore", "@id": `${SITE}/#tienda`, url: `${SITE}/`, name: NAME, logo: `${SITE}/brand/logo.png`, image: `${SITE}/brand/compartir.jpg`, areaServed: "PE", hasMerchantReturnPolicy: returnPolicy },
   ],
 };
 

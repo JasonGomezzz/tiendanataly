@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/Legal";
+import { returnPolicy } from "@/lib/seo";
+
+/** La misma política que referencian los productos por su @id, declarada en su propia página. */
+const jsonLd = { "@context": "https://schema.org", ...returnPolicy };
 
 export const metadata: Metadata = { title: "Cambios y devoluciones" };
 
 export default function Returns() {
   return (
     <LegalPage title="Cambios y devoluciones">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <section>
         <h2>Cuándo puedes pedir un cambio</h2>
         <ul>
