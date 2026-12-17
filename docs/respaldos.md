@@ -20,6 +20,24 @@ Un respaldo que vive solo en el servidor no sirve si el servidor se pierde. El s
 
 Probado con un destino local cifrado: los nombres de archivo salen ilegibles en el destino y `rclone ls` los muestra descifrados.
 
+### Con un bucket S3 de AWS en vez de R2 (lo que usa la tienda desde el 17 dic 2026)
+
+Sirve cuando el servidor ya está en AWS: 30 días de copias son ~1 GB, unos centavos al mes que salen de los créditos.
+
+1. **Bucket en otra región** que el servidor (si está en São Paulo, `us-east-1`): privado (*Block all public access*), **con versiones** y una regla de ciclo de vida que borre las versiones antiguas a los 30 días. Así, si alguien entra al servidor y borra las copias, siguen 30 días como versiones anteriores, y si el servidor desaparece las copias se quedan.
+2. **Usuario IAM sin consola** con este único permiso (solo ese bucket y solo desde la IP fija del servidor), y una llave de acceso que va directo a `.env.offsite`:
+   ```json
+   {"Version": "2012-10-17", "Statement": [
+     {"Effect": "Allow", "Action": ["s3:ListBucket"], "Resource": "arn:aws:s3:::NOMBRE-DEL-BUCKET",
+      "Condition": {"IpAddress": {"aws:SourceIp": "IP-DEL-SERVIDOR/32"}}},
+     {"Effect": "Allow", "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
+      "Resource": "arn:aws:s3:::NOMBRE-DEL-BUCKET/*", "Condition": {"IpAddress": {"aws:SourceIp": "IP-DEL-SERVIDOR/32"}}}
+   ]}
+   ```
+3. En `.env.offsite`, el remoto `s3` de AWS (las líneas están comentadas en `.env.offsite.example`) y `RCLONE_CONFIG_OFFSITE_REMOTE=s3:NOMBRE-DEL-BUCKET/nataly`. El resto, igual que con R2 (pasos 3 y 4); para que el servicio lea el archivo nuevo: `$P up -d --no-deps backup`.
+
+Probado en producción el 17 dic 2026: la primera corrida subió los 9 respaldos del servidor, en AWS solo se ven nombres ilegibles, y la base bajada desde afuera era idéntica a la del servidor (`cmp`), con sus 46 tablas en `pg_restore -l`.
+
 ## Aviso si el respaldo falla o deja de llegar
 
 Pon en `.env.prod` `BACKUP_PING_URL` con la dirección de un monitor gratuito (por ejemplo healthchecks.io: crea un chequeo diario y copia su URL de «ping»). El servicio la llama al terminar bien, y le agrega `/fail` si algo falla; si un día no llega ningún aviso, el monitor te escribe. Así te enteras tú antes que la dueña.
@@ -48,7 +66,9 @@ $P exec backup sh /scripts/restore.sh /backups/db-AAAAMMDD-HHMMSS.dump nataly
 $P up -d
 $P exec backend python manage.py audit_stock    # confirma que el stock coincide con los movimientos
 ```
-(`nataly` = valor de `POSTGRES_DB`; `restore.sh` borra y recrea esa base.) Fotos: `tar -xzf media-AAAAMMDD-HHMMSS.tar.gz -C <volumen media>`. Comprobantes: `tar -xzf media-privado-AAAAMMDD-HHMMSS.tar.gz -C <volumen private_media>`.
+(`nataly` = valor de `POSTGRES_DB`; `restore.sh` borra y recrea esa base.)
+
+**3. Si el servidor ya no existe:** en uno nuevo con este repo, el mismo `.env.offsite` (la frase de cifrado es la que se guardó fuera) y `$P up -d db backup`, baja el respaldo con `$P exec backup rclone copy offsite:nataly-respaldos/db-AAAAMMDD-HHMMSS.dump /backups` (y el `media-…tar.gz` del mismo día) y sigue el punto 2. En Lightsail también sirve crear la instancia nueva desde una instantánea automática (`docs/despliegue.md`, sección 8, paso 9): trae todo el servidor del día. Fotos: `tar -xzf media-AAAAMMDD-HHMMSS.tar.gz -C <volumen media>`. Comprobantes: `tar -xzf media-privado-AAAAMMDD-HHMMSS.tar.gz -C <volumen private_media>`.
 
 ## Con la base o los archivos fuera del servidor (no se usa hoy)
 
