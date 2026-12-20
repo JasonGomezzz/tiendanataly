@@ -328,6 +328,26 @@ cd ~/tiendanataly && git pull --ff-only          # compose, Caddyfile, scripts y
 - **Permisos:** el backend corre como `app` (UID 10001) y solo escribe en `media`, `private_media` y `static`. `deploy.sh` les cambia el dueño si vienen de una versión anterior que corría como root (o de restaurar un respaldo viejo). A mano: `$P run --rm --no-deps --user root --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --entrypoint chown backend -R app:app /app/media /app/private_media /app/staticfiles`.
 - **Disco:** cada versión deja su imagen. Una vez al mes: `docker image prune -a --filter until=720h` (borra las que ningún contenedor usa y tienen más de 30 días).
 
+### Desplegar solo, sin entrar por SSH
+
+El workflow `.github/workflows/desplegar.yml` corre estos mismos pasos por su cuenta en cuanto `main` tiene
+el check verde de *Imágenes de producción* (o a mano, desde Actions → «Desplegar en producción» → Run
+workflow, para desplegar cualquier SHA o volver atrás sin entrar por SSH).
+
+Hace falta cargar estos secretos una sola vez en GitHub → Settings → Secrets and variables → Actions:
+
+| Secreto | Valor |
+|---|---|
+| `LIGHTSAIL_HOST` | IP o dominio del servidor (el real del Lightsail, no el de Cloudflare) |
+| `LIGHTSAIL_USER` | normalmente `ubuntu` |
+| `LIGHTSAIL_SSH_KEY` | el contenido completo de la llave privada (la misma de `ssh -i ...`) |
+
+Nadie de GitHub ni este repo ve esos valores fuera de la propia acción. Si falta alguno, el despliegue
+automático falla sin tocar el servidor (sigue funcionando el camino manual de arriba).
+
+Para pedir que alguien apruebe antes de tocar el servidor en cada despliegue (no solo que quede en verde la
+compilación): Settings → Environments → crear `produccion` → *Required reviewers*.
+
 ## 8. Lightsail São Paulo (2 GB) paso a paso
 
 Precios vistos en la consola el 8 dic 2026 para São Paulo (sin IGV): **2 GB, US$ 12 al mes** (2 vCPU, 60 GB SSD, 1.5 TB de transferencia) y 4 GB, US$ 24 (2 vCPU, 80 GB SSD, 2 TB). Los dos planes tienen los mismos 2 vCPU: el de 4 GB solo agrega RAM, disco y transferencia. Con las imágenes de GHCR el servidor no compila, así que 2 GB alcanza para la tienda entera (base, Redis, backend, worker, beat, tienda y Caddy) con el swap del paso 5. Si algún día queda chico: instantánea → nueva instancia más grande desde la instantánea → mover la IP estática.
