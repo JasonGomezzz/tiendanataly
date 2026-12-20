@@ -1,15 +1,10 @@
 name: Desplegar en producción
 
-# Corre scripts/deploy.sh en el servidor en cuanto "Imágenes de producción" termina bien en main (o a mano,
-# para desplegar o volver atrás a cualquier SHA sin entrar por SSH). Antes esto lo hacía Jason a mano:
-# ver docs/despliegue.md, sección «Desplegar y volver atrás».
-#
-# Secretos que hacen falta (GitHub → Settings → Secrets and variables → Actions → New repository secret),
-# ninguno se toca desde este workflow ni desde el repo:
-#   LIGHTSAIL_HOST     IP o dominio del servidor (no el de Cloudflare: el real del Lightsail)
-#   LIGHTSAIL_USER     normalmente "ubuntu"
-#   LIGHTSAIL_SSH_KEY  contenido completo de la llave privada (la misma que usas para `ssh -i ...`)
-# Variable opcional (no secreta): LIGHTSAIL_REPO_PATH (por defecto "~/tiendanataly").
+# Corre scripts/deploy.sh directamente en el servidor en cuanto "Imágenes de producción" termina bien en
+# main (o a mano, para desplegar o volver atrás a cualquier SHA). El propio servidor (nataly-prod) tiene
+# instalado un runner de GitHub Actions (ver docs/despliegue.md, «Desplegar solo, sin entrar por SSH»):
+# el runner llama hacia afuera a GitHub a buscar trabajo, nunca al revés, así que no hace falta abrir el
+# firewall a nadie nuevo ni guardar ninguna llave SSH como secreto.
 on:
   workflow_run:
     workflows: ["Imágenes de producción"]
@@ -28,7 +23,7 @@ concurrency:
 jobs:
   desplegar:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, nataly-prod]
     environment: produccion
     steps:
       - name: Elegir el SHA a desplegar
@@ -39,18 +34,10 @@ jobs:
           SHA="${SHA:-${{ github.sha }}}"
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
-      - name: scripts/deploy.sh por SSH
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.LIGHTSAIL_HOST }}
-          username: ${{ secrets.LIGHTSAIL_USER }}
-          key: ${{ secrets.LIGHTSAIL_SSH_KEY }}
-          command_timeout: 15m
-          script: |
-            set -euo pipefail
-            cd "${LIGHTSAIL_REPO_PATH:-$HOME/tiendanataly}"
-            git fetch --quiet origin main
-            git pull --ff-only
-            ./scripts/deploy.sh "${{ steps.sha.outputs.sha }}"
-        env:
-          LIGHTSAIL_REPO_PATH: ${{ vars.LIGHTSAIL_REPO_PATH }}
+      - name: scripts/deploy.sh
+        run: |
+          set -euo pipefail
+          cd "$HOME/tiendanataly"
+          git fetch --quiet origin main
+          git pull --ff-only
+          ./scripts/deploy.sh "${{ steps.sha.outputs.sha }}"

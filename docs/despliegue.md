@@ -334,16 +334,36 @@ El workflow `.github/workflows/desplegar.yml` corre estos mismos pasos por su cu
 el check verde de *Imágenes de producción* (o a mano, desde Actions → «Desplegar en producción» → Run
 workflow, para desplegar cualquier SHA o volver atrás sin entrar por SSH).
 
-Hace falta cargar estos secretos una sola vez en GitHub → Settings → Secrets and variables → Actions:
+Para que ese workflow pueda tocar el servidor, el propio `nataly-prod` tiene instalado un **runner de
+GitHub Actions** (`~/actions-runner`, corriendo como servicio systemd
+`actions.runner.JasonGomezzz-tiendanataly.nataly-prod.service`, usuario `ubuntu`). El workflow usa
+`runs-on: [self-hosted, nataly-prod]`, así que ese job se ejecuta directamente en el servidor: el runner
+es el que llama hacia GitHub a buscar trabajo (igual que un `git pull`), nunca al revés. Por eso no hace
+falta ningún secreto (`LIGHTSAIL_HOST`, `LIGHTSAIL_SSH_KEY`, etc.) ni abrir el firewall a las IPs de
+GitHub — la única IP que el firewall de Lightsail debe permitir para el puerto 22 sigue siendo la de quien
+entra a mano por SSH (ver paso 8).
 
-| Secreto | Valor |
-|---|---|
-| `LIGHTSAIL_HOST` | IP o dominio del servidor (el real del Lightsail, no el de Cloudflare) |
-| `LIGHTSAIL_USER` | normalmente `ubuntu` |
-| `LIGHTSAIL_SSH_KEY` | el contenido completo de la llave privada (la misma de `ssh -i ...`) |
+Si el runner se cae o hay que reinstalarlo (servidor nuevo, por ejemplo):
 
-Nadie de GitHub ni este repo ve esos valores fuera de la propia acción. Si falta alguno, el despliegue
-automático falla sin tocar el servidor (sigue funcionando el camino manual de arriba).
+```bash
+# en el servidor, como ubuntu
+mkdir -p ~/actions-runner && cd ~/actions-runner
+curl -fsSL -o runner.tar.gz https://github.com/actions/runner/releases/download/v2.339.1/actions-runner-linux-x64-2.339.1.tar.gz
+tar xzf runner.tar.gz && rm runner.tar.gz
+./config.sh --url https://github.com/JasonGomezzz/tiendanataly --token <TOKEN> \
+  --name nataly-prod --labels nataly-prod --work _work --unattended --replace
+sudo ./svc.sh install ubuntu
+sudo ./svc.sh start
+```
+
+El `<TOKEN>` se genera (vale una hora, de un solo uso) con:
+
+```bash
+gh api -X POST repos/JasonGomezzz/tiendanataly/actions/runners/registration-token --jq '.token'
+```
+
+Revisar que quedó en línea: GitHub → Settings → Actions → Runners, o `gh api
+repos/JasonGomezzz/tiendanataly/actions/runners`.
 
 Para pedir que alguien apruebe antes de tocar el servidor en cada despliegue (no solo que quede en verde la
 compilación): Settings → Environments → crear `produccion` → *Required reviewers*.
