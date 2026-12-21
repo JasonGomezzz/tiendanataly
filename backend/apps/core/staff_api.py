@@ -11,7 +11,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Count, F, Q, Sum
+from django.db.models import Count, F, Max, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.text import slugify
@@ -320,23 +320,39 @@ class ProductStateView(StaffView):
 
 class ProductImagesView(StaffView):
     parser_classes = [MultiPartParser, FormParser]
-    perm_map = {"POST": ["catalog.add_productimage"], "DELETE": ["catalog.delete_productimage"]}
+    perm_map = {
+        "POST": ["catalog.add_productimage"], "PATCH": ["catalog.change_productimage"], "DELETE": ["catalog.delete_productimage"],
+    }
 
     def post(self, request, pk):
         product = get_object_or_404(Product, pk=pk)
         files = request.FILES.getlist("imagen")
         if not files:
             return Response({"detail": "Selecciona al menos una foto."}, status=status.HTTP_400_BAD_REQUEST)
-        created = []
-        base = product.imagenes.count()
-        for i, f in enumerate(files):
+        # Primero se revisan todas: si una falla no se guarda ninguna, y al reintentar no quedan fotos repetidas.
+        for f in files:
             try:
                 validate_image_file(f)
             except Exception as exc:  # noqa: BLE001 - ValidationError de Django
                 return Response({"detail": "; ".join(getattr(exc, "messages", [str(exc)]))}, status=status.HTTP_400_BAD_REQUEST)
-            created.append(ProductImage.objects.create(producto=product, imagen=f, alt=product.nombre, orden=base + i))
+        # Después de la última (no «cuántas hay»: al borrar una quedarían dos con el mismo orden).
+        last = product.imagenes.aggregate(m=Max("orden"))["m"]
+        base = 0 if last is None else last + 1
+        created = [ProductImage.objects.create(producto=product, imagen=f, alt=product.nombre, orden=base + i) for i, f in enumerate(files)]
         audit(request, AuditLog.Accion.ACCION, product, accion="subir_fotos", cantidad=len(created))
         return Response(AdminImageSerializer(created, many=True).data, status=status.HTTP_201_CREATED)
+
+    @transaction.atomic
+    def patch(self, request, pk):
+        """Pone una foto primera: es la que sale en la tienda y al abrir el producto. Las demás conservan su orden."""
+        first = get_object_or_404(ProductImage, pk=request.query_params.get("imagen"), producto_id=pk)
+        rest = ProductImage.objects.filter(producto_id=pk).exclude(pk=first.pk)
+        for i, image in enumerate([first, *rest]):
+            if image.orden != i:
+                image.orden = i
+                image.save(update_fields=["orden"])
+        audit(request, AuditLog.Accion.ACCION, first.producto, accion="foto_principal", imagen=first.pk)
+        return Response(AdminImageSerializer(first.producto.imagenes.all(), many=True).data)
 
     def delete(self, request, pk):
         image = get_object_or_404(ProductImage, pk=request.query_params.get("imagen"), producto_id=pk)
