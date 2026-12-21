@@ -81,7 +81,7 @@ export default async function ProductPage({ params }: Params) {
       <div className="grid gap-8 lg:grid-cols-[1.45fr_1fr] lg:gap-12">
         <Gallery images={product.imagenes} name={product.nombre} />
 
-        <div className="lg:sticky lg:top-6 lg:self-start">
+        <div>
           <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-rose-text">
             {product.agotado ? "Agotado" : product.ultimas_unidades ? "Últimas unidades" : preorder ? "Por encargo" : "Nueva llegada"}
           </p>
