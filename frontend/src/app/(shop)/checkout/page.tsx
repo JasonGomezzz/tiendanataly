@@ -258,7 +258,7 @@ export default function CheckoutPage() {
           {cart.items.map((i) => (
             <li key={i.id} className="flex justify-between gap-3">
               <span>{i.cantidad} × {i.nombre}{i.variante ? ` (${i.variante})` : ""}</span>
-              <span>{money(i.subtotal)}</span>
+              <span className="whitespace-nowrap">{money(i.subtotal)}</span>
             </li>
           ))}
         </ul>
