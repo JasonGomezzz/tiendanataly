@@ -107,8 +107,8 @@ export default function EditProduct() {
         <ul className="divide-y divide-stone/30 border border-stone/40 bg-white">
           {p.variantes.map((v) => (
             <li key={v.id} className="p-3 text-sm">
-              <div className="flex items-center justify-between gap-3">
-                <div>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
                   <p className={`font-medium ${v.activo ? "" : "text-umber line-through"}`}>{v.nombre}</p>
                   <p className="text-xs text-umber">{v.sku} · en Lima {v.stock_disponible} · reservadas {v.stock_reservado} · libres <strong className="text-ink">{v.libre}</strong></p>
                   <p className="text-xs text-umber">{v.peso_g ? `${v.peso_g} g` : "Sin peso (se usa el de Ajustes)"}{v.largo_cm && v.ancho_cm && v.alto_cm ? ` · ${Number(v.largo_cm)} × ${Number(v.ancho_cm)} × ${Number(v.alto_cm)} cm` : ""}</p>

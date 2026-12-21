@@ -40,7 +40,7 @@ export default function ProductsAdmin() {
         </select>
       </div>
       {rows === null ? <p className="text-umber">Cargando…</p> : rows.length === 0 ? <p className="text-umber">No hay productos.</p> : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {rows.map((p) => (
             <li key={p.id}>
               <Link href={`/admin/productos/${p.id}`} className="flex gap-3 border border-stone/40 bg-white p-3 hover:border-ink">
