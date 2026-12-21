@@ -98,20 +98,49 @@ export function ProductFields({ draft, onChange }: { draft: ProductDraft; onChan
   );
 }
 
-/** Selector de fotos: cámara trasera del celular o galería. */
+const MAX_SIDE = 2400;
+const MAX_BYTES = 4.5 * 1024 * 1024;
+
+/** Las fotos de celular suelen pasar de 5 MB (el tope del servidor): se achican aquí, sin que se note, antes de subirlas. */
+async function shrink(file: File): Promise<File> {
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size <= MAX_BYTES) return file;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    // Un PNG transparente saldría con fondo negro al pasarlo a JPG.
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.92));
+    return blob ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
+  } catch {
+    return file; // El servidor la revisa y explica qué pasó.
+  }
+}
+
+/** Selector de fotos: cámara trasera del celular o galería. La primera es la principal. */
 export function PhotoPicker({ files, onChange }: { files: File[]; onChange: (f: File[]) => void }) {
-  const add = (list: FileList | null) => list && onChange([...files, ...Array.from(list)]);
+  const add = async (list: FileList | null) => {
+    if (!list?.length) return;
+    onChange([...files, ...(await Promise.all(Array.from(list).map(shrink)))]);
+  };
   const btn = "flex min-h-14 flex-1 cursor-pointer items-center justify-center border border-ink text-xs font-medium uppercase tracking-[0.16em]";
   return (
     <div>
       <div className="flex gap-2">
         <label className={btn}>
           📷 Tomar foto
-          <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+          <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { const input = e.target; void add(input.files).finally(() => { input.value = ""; }); }} />
         </label>
         <label className={btn}>
           Galería
-          <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(e) => { const input = e.target; void add(input.files).finally(() => { input.value = ""; }); }} />
         </label>
       </div>
       {files.length > 0 && (
@@ -120,12 +149,15 @@ export function PhotoPicker({ files, onChange }: { files: File[]; onChange: (f: 
             <li key={`${f.name}-${i}`} className="relative aspect-4/5 bg-paper">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={URL.createObjectURL(f)} alt={`Foto nueva ${i + 1} (vista previa: ${f.name})`} className="h-full w-full object-cover" />
+              {i > 0 && (
+                <button type="button" onClick={() => onChange([f, ...files.filter((_, j) => j !== i)])} className="absolute inset-x-0 bottom-0 min-h-11 bg-white/90 text-[10px] uppercase tracking-widest">Poner primera</button>
+              )}
               <button type="button" aria-label={`Quitar foto ${i + 1}`} onClick={() => onChange(files.filter((_, j) => j !== i))} className="absolute right-1 top-1 h-8 w-8 bg-white/90 text-lg leading-none">×</button>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-2 text-xs text-umber">Fondo liso, luz de ventana, producto centrado. Máx. 5 MB por foto.</p>
+      <p className="mt-2 text-xs text-umber">Puedes elegir varias: de frente, de lado, la etiqueta… La primera es la que se ve en la tienda. Fondo liso, luz de ventana y producto centrado.</p>
     </div>
   );
 }

@@ -83,6 +83,11 @@ export default function EditProduct() {
           {p.imagenes.map((img, i) => (
             <li key={img.id} className="relative aspect-4/5 bg-paper">
               <Image src={img.url} alt={img.alt || `${p.nombre}, foto ${i + 1}`} fill sizes="160px" className="object-cover" />
+              {i === 0 ? (
+                <span className="absolute inset-x-0 bottom-0 bg-ink py-1.5 text-center text-[10px] uppercase tracking-widest text-white">Principal</span>
+              ) : can("catalog.change_productimage") && (
+                <button type="button" disabled={busy} onClick={() => run(() => api(`/admin/products/${p.id}/images/?imagen=${img.id}`, { method: "PATCH", json: {} }), "Listo: esa foto ahora sale primera.")} className="absolute inset-x-0 bottom-0 min-h-11 bg-white/90 text-[10px] uppercase tracking-widest">Poner primera</button>
+              )}
               {can("catalog.delete_productimage") && <button aria-label="Eliminar foto" disabled={busy} onClick={() => confirm("¿Eliminar esta foto?") && run(() => api(`/admin/products/${p.id}/images/?imagen=${img.id}`, { method: "DELETE" }), "Foto eliminada.")} className="absolute right-1 top-1 h-8 w-8 bg-white/90 text-lg leading-none">×</button>}
             </li>
           ))}
@@ -155,9 +160,9 @@ export default function EditProduct() {
           ))}
         </ul>
         {can("catalog.add_productvariant") && (
-          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void run(async () => { await api(`/admin/products/${p.id}/variants/`, { json: { nombre: newVariant, atributo: "color" } }); setNewVariant(""); }, "Variante agregada. Ahora súmale stock."); }}>
+          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void run(async () => { await api(`/admin/products/${p.id}/variants/`, { json: { nombre: newVariant, atributo: p.variantes.find((v) => v.atributo !== "unico")?.atributo ?? "color" } }); setNewVariant(""); }, "Variante agregada. Ahora súmale stock."); }}>
             <label className="sr-only" htmlFor="nv">Nueva variante</label>
-            <input id="nv" required value={newVariant} onChange={(e) => setNewVariant(e.target.value)} placeholder="Nueva variante (color, fragancia…)" className={inputClass} />
+            <input id="nv" required value={newVariant} onChange={(e) => setNewVariant(e.target.value)} placeholder="Nueva variante (talla, color…)" className={inputClass} />
             <button disabled={busy} className="shrink-0 border border-ink px-5 text-xs uppercase tracking-widest">Agregar</button>
           </form>
         )}
