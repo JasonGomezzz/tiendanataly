@@ -18,7 +18,7 @@ from tests.factories import make_product
 pytestmark = pytest.mark.django_db
 
 SEED = Path(settings.BASE_DIR).parent / "seed"
-TOTAL_SEED = 107  # 20 iniciales + 48 de noviembre, menos 1 fusionado, 7 descartados por la tía (4 bolsos y 3 productos que nunca llegaron), más las toallas, el corazón rosado y los 23 del 9 dic; menos 7 vendidos y más 29 nuevos el 13 dic
+TOTAL_SEED = 146  # 20 iniciales + 48 de noviembre, menos 1 fusionado, 7 descartados por la tía (4 bolsos y 3 productos que nunca llegaron), más las toallas, el corazón rosado y los 23 del 9 dic; menos 7 vendidos y más 29 nuevos el 13 dic y 39 el 21 dic
 
 EXPECTED_STOCK = {
     "bolso-corazon-rosado": 1,
@@ -73,6 +73,9 @@ NUEVOS_DIC = {"polo-tommy-guinda-franja-azul-blanca", "babydoll-jessica-simpson-
 # Productos nuevos del 13 dic 2026 (fotos de Jason con precio y talla en el nombre): salen todos publicados.
 NUEVOS_13_DIC = {"set-reloj-beverly-hills-polo-dorado", "set-reloj-collar-cruz-american-exchange", "juego-collar-aretes-danecraft", "perfume-guess-woman", "barbie-set-bolsos-moda", "vestido-polo-us-polo-negro", "vestido-polo-rosado", "vestido-polo-ralph-lauren-azul-marino", "enterizo-jean-guess-corto", "enterizo-jean-guess-largo-celeste", "cartera-crossbody-calvin-klein-negra", "sandalias-tommy-hilfiger-marrones", "sandalias-nine-west-negras", "sandalias-marrones-piedras", "sandalias-guess-crema", "zapatillas-guess-marrones", "ropa-bano-enteriza-leopardo", "bikini-cebra-estrella-dorada", "bikini-crochet-naranja", "bikini-floral-tropical", "bikini-botanico-verde", "bikini-cebra-neon", "bikini-leopardo-crema", "bikini-azul-marmoleado-pareo", "ropa-bano-enteriza-turquesa-piton", "lentes-tommy-hilfiger-cat-eye", "lentes-tommy-hilfiger-doble-puente", "lentes-steve-madden-aviador", "lentes-guess-mascara-azul"}
 
+# Productos nuevos del 21 dic 2026 (mismo criterio): salen todos publicados.
+NUEVOS_21_DIC = {"gorra-calvin-klein-jean-claro", "gorra-calvin-klein-jean-oscuro", "gorra-calvin-klein-negra-logo-pequeno", "sombrero-calvin-klein-jean", "gorra-calvin-klein-jean-gris", "gorra-calvin-klein-beige", "gorra-calvin-klein-negra-bordada", "sombrero-calvin-klein-negro", "polo-calvin-klein-blanco-monograma-gris", "polo-calvin-klein-negro-corto-dama", "polo-calvin-klein-blanco-franjas-negras", "polo-calvin-klein-blanco-universitario", "polo-calvin-klein-blanco-ciudad", "polo-calvin-klein-jeans-blanco-cursiva", "polo-calvin-klein-carbon-monograma", "polo-calvin-klein-carbon-letras", "polo-calvin-klein-jeans-negro-monograma", "polo-calvin-klein-jeans-blanco-new-york", "polo-calvin-klein-jeans-gris-monograma", "polo-calvin-klein-jeans-azul-monograma", "top-calvin-klein-blanco-ribete-negro", "polo-calvin-klein-jeans-blanco-logos", "polo-calvin-klein-jeans-blanco-monograma-negro", "pack-3-bikinis-calvin-klein", "pack-5-tangas-steve-madden-platanos", "zapatillas-guess-camel-borrego", "zapatillas-guess-negras-franja-blanca", "alpargatas-guess-negras", "cartera-tote-tommy-hilfiger-monograma-negro", "cartera-tote-tommy-hilfiger-camel", "cartera-tote-guess-monograma-marron", "mochila-tommy-hilfiger-azul-marino", "mochila-tommy-hilfiger-beige", "jogger-calvin-klein-negro", "jogger-calvin-klein-gris", "pantalon-pijama-calvin-klein-gris", "sandalias-calvin-klein-jeans-rosa", "vestido-calvin-klein-jeans-negro", "vestido-calvin-klein-jeans-crema"}
+
 def test_seed_carga_los_precios_confirmados_y_publica_solo_lo_completo():
     call_command("seed_inventory", dir=str(SEED), verbosity=0)
     assert Product.objects.count() == TOTAL_SEED
@@ -81,7 +84,7 @@ def test_seed_carga_los_precios_confirmados_y_publica_solo_lo_completo():
     # Sin costos cargados: la administradora los completa con la calculadora.
     assert not Product.objects.exclude(precio_compra_usd=None, margen=None).exists()
     publicados = set(Product.objects.filter(estado="publicado").values_list("slug", flat=True))
-    assert publicados == {"bolso-corazon-rosado", "bolso-corazon-negro-brillos"} | CONFIRMADOS_DIC | NUEVOS_DIC | NUEVOS_13_DIC
+    assert publicados == {"bolso-corazon-rosado", "bolso-corazon-negro-brillos"} | CONFIRMADOS_DIC | NUEVOS_DIC | NUEVOS_13_DIC | NUEVOS_21_DIC
 
     # El polo Michael Kors ya se vendió: sigue visible, marcado como agotado y con su precio.
     polo = Product.objects.get(slug="polo-michael-kors-negro")
