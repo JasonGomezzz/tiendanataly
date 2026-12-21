@@ -6,7 +6,7 @@ import { Gallery } from "@/components/Gallery";
 import { ProductBuy } from "@/components/ProductBuy";
 import { WhatsAppTopic } from "@/components/WhatsAppFloat";
 import { Accordion, PayBadges, ProductCard, StockBadge, offerText } from "@/components/ui";
-import { getProduct, getProducts, getRelated, getStore, isPublishedProduct } from "@/lib/api";
+import { getAllProducts, getProduct, getRelated, getStore, isPublishedProduct } from "@/lib/api";
 import { absolute, money } from "@/lib/format";
 import { RETURN_POLICY_ID } from "@/lib/seo";
 import { marcaVisible } from "@/lib/types";
@@ -21,7 +21,7 @@ const HYGIENE_CATEGORIES = new Set(["ropa-interior", "ropa-de-bano"]);
 
 // Los productos existentes se generan al compilar; los nuevos, bajo demanda (ISR) y se regeneran al editar.
 export async function generateStaticParams() {
-  const data = await getProducts({ page_size: "200" });
+  const data = await getAllProducts();
   return (data?.results ?? []).map((p) => ({ slug: p.slug }));
 }
 

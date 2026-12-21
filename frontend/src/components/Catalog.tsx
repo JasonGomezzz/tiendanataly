@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { TrackViewItemList } from "@/components/AnalyticsEvents";
 import { ProductCard } from "@/components/ui";
-import { getBrands, getCategories, getProducts, getProductsForVisitor } from "@/lib/api";
+import { getAllProducts, getAllProductsForVisitor, getBrands, getCategories } from "@/lib/api";
 import { one, PUBLICOS, SHOP_PARAMS, shopHeading, shopHref, type PublicoFiltro, type ShopParams, type SP } from "@/lib/catalog";
 import type { ProductCard as Card } from "@/lib/types";
 import { marcaVisible } from "@/lib/types";
@@ -29,8 +29,8 @@ export async function Catalog({ publico, sp }: { publico?: PublicoFiltro; sp: SP
   const byVisitor = SHOP_PARAMS.some((k) => current[k]);
 
   const [data, catalog, categories, brands] = await Promise.all([
-    byVisitor ? getProductsForVisitor(query) : getProducts(query),
-    getProducts({ page_size: "200" }),
+    byVisitor ? getAllProductsForVisitor(query) : getAllProducts(query),
+    getAllProducts(),
     getCategories(),
     getBrands(),
   ]);
