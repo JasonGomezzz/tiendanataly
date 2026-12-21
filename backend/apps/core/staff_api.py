@@ -75,16 +75,37 @@ def audit(request, kind, obj, **cambios):
 
 # --- Meta -------------------------------------------------------------------
 
+# Todo permiso que el panel consulta con can("…") tiene que estar aquí: si falta, el botón no aparece para la
+# Administradora ni para Staff aunque sí tengan el permiso (el superusuario lo ve igual y el error pasa inadvertido).
+PANEL_PERMISSIONS = [
+    "catalog.add_product",
+    "catalog.add_productimage",
+    "catalog.add_productvariant",
+    "catalog.change_product",
+    "catalog.change_productimage",
+    "catalog.change_productvariant",
+    "catalog.delete_productimage",
+    "catalog.ver_finanzas",
+    "core.add_exchangerate",
+    "core.change_storesettings",
+    "core.view_auditlog",
+    "orders.change_order",
+    "payments.change_bankaccount",
+    "payments.change_payment",
+    "payments.view_payment",
+    "shipping.change_shippingrate",
+]
+
+
 class MeStaffView(StaffView):
     perm_map = {"GET": []}
 
     def get(self, request):
         u = request.user
-        perms = ["shipping.change_shippingrate", "payments.change_bankaccount", "catalog.add_product", "catalog.change_product", "catalog.ver_finanzas", "payments.view_payment", "payments.change_payment", "core.change_storesettings", "core.view_auditlog", "core.add_exchangerate", "orders.change_order"]
         return Response({
             "id": u.pk, "email": u.email, "nombre": u.get_full_name() or u.get_username(),
             "rol": "superusuario" if u.is_superuser else ("administradora" if u.groups.filter(name=ADMINISTRADORA).exists() else "staff"),
-            "permisos": {p: u.has_perm(p) for p in perms},
+            "permisos": {p: u.has_perm(p) for p in PANEL_PERMISSIONS},
         })
 
 

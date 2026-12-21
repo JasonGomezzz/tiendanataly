@@ -152,6 +152,27 @@ def test_subir_fotos_valida_el_tipo_real(as_admin, settings, tmp_path):
     assert as_admin.delete(f"{A}/products/{product.pk}/images/?imagen={image_id}").status_code == 204
 
 
+def test_la_administradora_recibe_los_permisos_de_fotos_y_variantes(as_admin):
+    permisos = as_admin.get(f"{A}/me/").json()["permisos"]
+    for p in ("catalog.add_productimage", "catalog.change_productimage", "catalog.delete_productimage", "catalog.add_productvariant", "catalog.change_productvariant"):
+        assert permisos[p] is True, p
+
+
+def test_el_panel_no_consulta_permisos_que_la_api_no_manda():
+    import re
+    from pathlib import Path
+
+    from django.conf import settings
+
+    from apps.core.staff_api import PANEL_PERMISSIONS
+
+    src = Path(settings.BASE_DIR).parent / "frontend" / "src"
+    if not src.exists():
+        pytest.skip("El código de la tienda no está en este contenedor")
+    usados = {p for f in src.rglob("*.tsx") for p in re.findall(r'(?:can\(|perm: )"([a-z_]+\.[a-z_]+)"', f.read_text())}
+    assert usados and usados <= set(PANEL_PERMISSIONS)
+
+
 def test_ajuste_de_stock_exige_motivo_y_respeta_lo_reservado(as_admin):
     _, (v,) = make_product(stock_units=2)
     url = f"{A}/variants/{v.pk}/adjust-stock/"
