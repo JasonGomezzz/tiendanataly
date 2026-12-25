@@ -49,6 +49,8 @@ export type BankAccount = { id: number; banco: string; etiqueta: string; numero:
 export type StoreInfo = {
   nombre_tienda: string;
   whatsapp: string;
+  /** Usuario de Instagram, sin @ (vacío = no se muestra). */
+  instagram?: string;
   aviso_legal: string;
   costo_envio_default: string;
   pct_adelanto: string;

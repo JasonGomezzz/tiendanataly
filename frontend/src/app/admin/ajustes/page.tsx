@@ -14,6 +14,7 @@ type AuditRow = { id: number; fecha: string; usuario: string | null; accion: str
 const FIELDS: { key: string; label: string; hint?: string; group: string; type?: "email" }[] = [
   { key: "nombre_tienda", label: "Nombre de la tienda", group: "Tienda" },
   { key: "whatsapp", label: "WhatsApp para pedidos", hint: "Con código de país, sin +. Ej: 51999999999", group: "Tienda" },
+  { key: "instagram", label: "Instagram de la tienda", hint: "Tu usuario o el enlace de tu perfil. Sale al final de todas las páginas. Vacío = no se muestra.", group: "Tienda" },
   { key: "correo_avisos", label: "Correo para avisos de pagos", hint: "Cuando una clienta sube su Yape, Plin o transferencia, llega aquí un correo con la captura. Vacío = sin avisos.", group: "Tienda", type: "email" },
   { key: "razon_social", label: "Razón social / titular", group: "Tienda" },
   { key: "ruc", label: "RUC (si tiene)", group: "Tienda" },

@@ -22,6 +22,10 @@ export function whatsappLink(number: string | undefined, text: string): string |
   return n ? `https://wa.me/${n}?text=${encodeURIComponent(text)}` : null;
 }
 
+export function instagramUrl(usuario: string): string {
+  return `https://www.instagram.com/${encodeURIComponent(usuario)}/`;
+}
+
 export const STATE_LABEL: Record<string, string> = {
   PENDIENTE_PAGO: "Pendiente de pago",
   PAGADO: "Pagado",

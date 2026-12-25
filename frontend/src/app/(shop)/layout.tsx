@@ -7,6 +7,7 @@ import { ConsentBanner, CookieSettingsButton } from "@/components/ConsentBanner"
 import { Header } from "@/components/Header";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { getStore } from "@/lib/api";
+import { instagramUrl } from "@/lib/format";
 
 const NAME = process.env.NEXT_PUBLIC_STORE_NAME || "Naty’s";
 
@@ -48,6 +49,11 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             {store?.whatsapp && (
               <a href={`https://wa.me/${store.whatsapp}`} className="mt-3 inline-block underline underline-offset-4 hover:text-ink">
                 Escríbenos por WhatsApp
+              </a>
+            )}
+            {store?.instagram && (
+              <a href={instagramUrl(store.instagram)} rel="me" className="mt-3 block w-fit underline underline-offset-4 hover:text-ink">
+                Síguenos en Instagram
               </a>
             )}
           </div>

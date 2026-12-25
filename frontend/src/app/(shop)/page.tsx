@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ProductCard } from "@/components/ui";
 import { getAllProducts, getCategories, getProducts, getStore } from "@/lib/api";
 import { btnOutline } from "@/components/ui";
-import { SITE, whatsappLink } from "@/lib/format";
+import { SITE, instagramUrl, whatsappLink } from "@/lib/format";
 import { returnPolicy } from "@/lib/seo";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -12,13 +12,13 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 const NAME = process.env.NEXT_PUBLIC_STORE_NAME || "Naty’s";
 
 /** Datos para Google: el nombre del sitio que muestra en los resultados (también si buscan «natalyimport»), el logo de la tienda y su política de cambios. */
-const jsonLd = {
+const jsonLd = (instagram?: string) => ({
   "@context": "https://schema.org",
   "@graph": [
     { "@type": "WebSite", "@id": `${SITE}/#web`, url: `${SITE}/`, name: NAME, alternateName: ["Nataly Import", "natalyimport.com"], inLanguage: "es-PE" },
-    { "@type": "OnlineStore", "@id": `${SITE}/#tienda`, url: `${SITE}/`, name: NAME, logo: `${SITE}/brand/logo.png`, image: `${SITE}/brand/compartir.jpg`, areaServed: "PE", hasMerchantReturnPolicy: returnPolicy },
+    { "@type": "OnlineStore", "@id": `${SITE}/#tienda`, url: `${SITE}/`, name: NAME, logo: `${SITE}/brand/logo.png`, image: `${SITE}/brand/compartir.jpg`, areaServed: "PE", ...(instagram && { sameAs: [instagramUrl(instagram)] }), hasMerchantReturnPolicy: returnPolicy },
   ],
-};
+});
 
 export default async function Home() {
   const [all, last, categories, store] = await Promise.all([
@@ -36,7 +36,7 @@ export default async function Home() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(store?.instagram)).replace(/</g, "\\u003c") }} />
       <section className="bg-blush">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-8 lg:grid-cols-2 lg:py-16">
           <div>

@@ -72,7 +72,7 @@ class PublicStoreSettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = StoreSettings
         fields = (
-            "nombre_tienda", "whatsapp", "aviso_legal", "costo_envio_default", "pct_adelanto",
+            "nombre_tienda", "whatsapp", "instagram", "aviso_legal", "costo_envio_default", "pct_adelanto",
             "minutos_reserva", "yape_numero", "yape_titular", "plin_numero", "plin_titular", "payments_provider", "culqi_public_key", "cuentas",
             "punto_recojo_nombre", "punto_recojo_direccion", "mapa_embed_key", "direcciones_google", "retencion",
             "registro_con_correo", "acceso_google",
