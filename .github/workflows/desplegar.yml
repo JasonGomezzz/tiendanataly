@@ -1,0 +1,43 @@
+name: Desplegar en producción
+
+# Corre scripts/deploy.sh directamente en el servidor en cuanto "Imágenes de producción" termina bien en
+# main (o a mano, para desplegar o volver atrás a cualquier SHA). El propio servidor (nataly-prod) tiene
+# instalado un runner de GitHub Actions (ver docs/despliegue.md, «Desplegar solo, sin entrar por SSH»):
+# el runner llama hacia afuera a GitHub a buscar trabajo, nunca al revés, así que no hace falta abrir el
+# firewall a nadie nuevo ni guardar ninguna llave SSH como secreto.
+on:
+  workflow_run:
+    workflows: ["Imágenes de producción"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "SHA a desplegar (vacío = el del último push a main). Para volver atrás, el SHA anterior."
+        required: false
+
+concurrency:
+  group: desplegar-produccion
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: [self-hosted, nataly-prod]
+    environment: produccion
+    steps:
+      - name: Elegir el SHA a desplegar
+        id: sha
+        run: |
+          SHA="${{ inputs.sha }}"
+          SHA="${SHA:-${{ github.event.workflow_run.head_sha }}}"
+          SHA="${SHA:-${{ github.sha }}}"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: scripts/deploy.sh
+        run: |
+          set -euo pipefail
+          cd "$HOME/tiendanataly"
+          git fetch --quiet origin main
+          git pull --ff-only
+          ./scripts/deploy.sh "${{ steps.sha.outputs.sha }}"

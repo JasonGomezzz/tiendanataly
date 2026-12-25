@@ -328,6 +328,46 @@ cd ~/tiendanataly && git pull --ff-only          # compose, Caddyfile, scripts y
 - **Permisos:** el backend corre como `app` (UID 10001) y solo escribe en `media`, `private_media` y `static`. `deploy.sh` les cambia el dueño si vienen de una versión anterior que corría como root (o de restaurar un respaldo viejo). A mano: `$P run --rm --no-deps --user root --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --entrypoint chown backend -R app:app /app/media /app/private_media /app/staticfiles`.
 - **Disco:** cada versión deja su imagen. Una vez al mes: `docker image prune -a --filter until=720h` (borra las que ningún contenedor usa y tienen más de 30 días).
 
+### Desplegar solo, sin entrar por SSH
+
+El workflow `.github/workflows/desplegar.yml` corre estos mismos pasos por su cuenta en cuanto `main` tiene
+el check verde de *Imágenes de producción* (o a mano, desde Actions → «Desplegar en producción» → Run
+workflow, para desplegar cualquier SHA o volver atrás sin entrar por SSH).
+
+Para que ese workflow pueda tocar el servidor, el propio `nataly-prod` tiene instalado un **runner de
+GitHub Actions** (`~/actions-runner`, corriendo como servicio systemd
+`actions.runner.JasonGomezzz-tiendanataly.nataly-prod.service`, usuario `ubuntu`). El workflow usa
+`runs-on: [self-hosted, nataly-prod]`, así que ese job se ejecuta directamente en el servidor: el runner
+es el que llama hacia GitHub a buscar trabajo (igual que un `git pull`), nunca al revés. Por eso no hace
+falta ningún secreto (`LIGHTSAIL_HOST`, `LIGHTSAIL_SSH_KEY`, etc.) ni abrir el firewall a las IPs de
+GitHub — la única IP que el firewall de Lightsail debe permitir para el puerto 22 sigue siendo la de quien
+entra a mano por SSH (ver paso 8).
+
+Si el runner se cae o hay que reinstalarlo (servidor nuevo, por ejemplo):
+
+```bash
+# en el servidor, como ubuntu
+mkdir -p ~/actions-runner && cd ~/actions-runner
+curl -fsSL -o runner.tar.gz https://github.com/actions/runner/releases/download/v2.339.1/actions-runner-linux-x64-2.339.1.tar.gz
+tar xzf runner.tar.gz && rm runner.tar.gz
+./config.sh --url https://github.com/JasonGomezzz/tiendanataly --token <TOKEN> \
+  --name nataly-prod --labels nataly-prod --work _work --unattended --replace
+sudo ./svc.sh install ubuntu
+sudo ./svc.sh start
+```
+
+El `<TOKEN>` se genera (vale una hora, de un solo uso) con:
+
+```bash
+gh api -X POST repos/JasonGomezzz/tiendanataly/actions/runners/registration-token --jq '.token'
+```
+
+Revisar que quedó en línea: GitHub → Settings → Actions → Runners, o `gh api
+repos/JasonGomezzz/tiendanataly/actions/runners`.
+
+Para pedir que alguien apruebe antes de tocar el servidor en cada despliegue (no solo que quede en verde la
+compilación): Settings → Environments → crear `produccion` → *Required reviewers*.
+
 ## 8. Lightsail São Paulo (2 GB) paso a paso
 
 Precios vistos en la consola el 8 dic 2026 para São Paulo (sin IGV): **2 GB, US$ 12 al mes** (2 vCPU, 60 GB SSD, 1.5 TB de transferencia) y 4 GB, US$ 24 (2 vCPU, 80 GB SSD, 2 TB). Los dos planes tienen los mismos 2 vCPU: el de 4 GB solo agrega RAM, disco y transferencia. Con las imágenes de GHCR el servidor no compila, así que 2 GB alcanza para la tienda entera (base, Redis, backend, worker, beat, tienda y Caddy) con el swap del paso 5. Si algún día queda chico: instantánea → nueva instancia más grande desde la instantánea → mover la IP estática.
