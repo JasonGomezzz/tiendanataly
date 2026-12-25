@@ -22,4 +22,4 @@ sentry-sdk>=2.78.0,<3
 django-storages[s3]>=1.14.6
 boto3>=1.44.19
 # «Continuar con Google»: verificación del ID token en el servidor (ver apps/accounts/google.py).
-google-auth>=2.63.3,<3
+google-auth>=2.63.5,<3
