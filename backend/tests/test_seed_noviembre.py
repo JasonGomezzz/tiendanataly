@@ -11,7 +11,7 @@ pytestmark = pytest.mark.django_db
 
 SEED = Path(settings.BASE_DIR).parent / "seed"
 CATEGORIAS_EN_ORDEN = [
-    "Bolsos", "Polos", "Conjuntos y polerones", "Vestidos y enterizos", "Ropa interior", "Ropa de baño",
+    "Bolsos", "Mochilas", "Polos", "Conjuntos y polerones", "Pantalones y joggers", "Vestidos y enterizos", "Ropa interior", "Ropa de baño",
     "Gorras", "Calzado", "Lentes de sol", "Relojes y accesorios", "Fragancias", "Cuidado personal", "Juguetes", "Hogar",
 ]
 
@@ -175,5 +175,22 @@ def test_los_productos_nuevos_del_13_dic_salen_con_foto_de_frente_y_espalda(api)
     assert (azul.marca.slug, azul.precio_venta_pen) == ("ralph-lauren", 160)
     assert dict(azul.variantes.values_list("nombre", "stock_disponible")) == {"S": 1, "M": 1}
     assert Product.objects.filter(categoria__slug="lentes-de-sol").count() == 4
+    vitrina = {p["slug"] for p in api.get("/api/v1/products/?page_size=200").json()["results"]}
+    assert set(nuevos.values_list("slug", flat=True)) <= vitrina
+
+
+def test_los_productos_nuevos_del_21_dic_salen_publicados_con_foto_talla_y_stock(api):
+    seed()
+    nuevos = Product.objects.filter(notas_internas__contains="21 dic 2026")
+    assert nuevos.count() == 39
+    assert not nuevos.exclude(estado=Product.Estado.PUBLICADO).exists()
+    for p in nuevos.prefetch_related("variantes", "imagenes"):
+        assert p.imagenes.all(), p.slug
+        assert all(v.stock_disponible >= 1 for v in p.variantes.all()), p.slug
+    # «Hay 2 unidades» en el nombre de la foto.
+    assert ProductVariant.objects.get(producto__slug="gorra-calvin-klein-jean-oscuro").stock_disponible == 2
+    assert Product.objects.filter(categoria__slug="mochilas").count() == 2
+    tallas = dict(ProductVariant.objects.filter(producto__slug="polo-calvin-klein-blanco-monograma-gris").values_list("nombre", "stock_disponible"))
+    assert tallas == {"S": 1, "M": 1, "L": 1}
     vitrina = {p["slug"] for p in api.get("/api/v1/products/?page_size=200").json()["results"]}
     assert set(nuevos.values_list("slug", flat=True)) <= vitrina

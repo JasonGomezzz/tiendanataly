@@ -7,9 +7,10 @@
 
 categorias:
   - {nombre: Bolsos, slug: bolsos, orden: 1}
-  # «Mochilas» se quitó el 8 dic 2026 (las dos mochilas se cancelaron); se vuelve a agregar cuando lleguen nuevas.
+  - {nombre: Mochilas, slug: mochilas, orden: 2}
   - {nombre: Polos, slug: polos, orden: 3}
   - {nombre: Conjuntos y polerones, slug: conjuntos-polerones, orden: 4}
+  - {nombre: Pantalones y joggers, slug: pantalones, orden: 4}
   - {nombre: Vestidos y enterizos, slug: vestidos, orden: 5}
   - {nombre: Ropa interior, slug: ropa-interior, orden: 6}
   - {nombre: Ropa de baño, slug: ropa-de-bano, orden: 7}
@@ -1489,3 +1490,518 @@ productos:
     estado: publicado
     variantes:
       - {sku: GU-LMA-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: gorra-calvin-klein-jean-claro
+    nombre: Gorra Calvin Klein de jean celeste
+    marca: calvin-klein
+    categoria: gorras
+    publico: unisex
+    descripcion: "Gorra de jean celeste con el monograma CK bordado y correa ajustable."
+    orden: 121
+    precio_venta_pen: 110
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-GJC-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: gorra-calvin-klein-jean-oscuro
+    nombre: Gorra Calvin Klein de jean azul
+    marca: calvin-klein
+    categoria: gorras
+    publico: unisex
+    descripcion: "Gorra de jean azul con el monograma CK bordado y correa ajustable."
+    orden: 122
+    precio_venta_pen: 110
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-GJA-01, nombre: "Única", atributo: unico, stock: 2}
+
+  - slug: gorra-calvin-klein-negra-logo-pequeno
+    nombre: Gorra Calvin Klein negra con logo pequeño
+    marca: calvin-klein
+    categoria: gorras
+    publico: unisex
+    descripcion: "Gorra negra con el monograma CK pequeño bordado a un costado y correa ajustable."
+    orden: 123
+    precio_venta_pen: 110
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-GNP-01, nombre: "Única", atributo: unico, stock: 2}
+
+  - slug: sombrero-calvin-klein-jean
+    nombre: Sombrero Calvin Klein de jean
+    marca: calvin-klein
+    categoria: gorras
+    publico: unisex
+    descripcion: "Sombrero tipo pescador de jean celeste con el monograma CK bordado."
+    orden: 124
+    precio_venta_pen: 120
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-SBJ-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: gorra-calvin-klein-jean-gris
+    nombre: Gorra Calvin Klein de jean gris
+    marca: calvin-klein
+    categoria: gorras
+    publico: unisex
+    descripcion: "Gorra de jean gris lavado con el monograma CK bordado y correa ajustable."
+    orden: 125
+    precio_venta_pen: 110
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-GJG-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: gorra-calvin-klein-beige
+    nombre: Gorra Calvin Klein beige
+    marca: calvin-klein
+    categoria: gorras
+    publico: unisex
+    descripcion: "Gorra beige con el nombre de la marca bordado en negro y correa ajustable."
+    orden: 126
+    precio_venta_pen: 110
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-GBE-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: gorra-calvin-klein-negra-bordada
+    nombre: Gorra Calvin Klein negra con letras
+    marca: calvin-klein
+    categoria: gorras
+    publico: unisex
+    descripcion: "Gorra negra con el nombre de la marca bordado en crema y correa ajustable."
+    orden: 127
+    precio_venta_pen: 110
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-GNB-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: sombrero-calvin-klein-negro
+    nombre: Sombrero Calvin Klein negro
+    marca: calvin-klein
+    categoria: gorras
+    publico: unisex
+    descripcion: "Sombrero tipo pescador negro con el monograma CK bordado en blanco."
+    orden: 128
+    precio_venta_pen: 120
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-SBN-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: polo-calvin-klein-blanco-monograma-gris
+    nombre: Polo Calvin Klein blanco con monograma gris
+    marca: calvin-klein
+    categoria: polos
+    publico: unisex
+    descripcion: "Polo blanco de manga corta con el monograma CK en gris. Tallas S, M y L."
+    orden: 129
+    precio_venta_pen: 120
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-PMG-01, nombre: "S", atributo: talla, stock: 1}
+      - {sku: CK-PMG-02, nombre: "M", atributo: talla, stock: 1}
+      - {sku: CK-PMG-03, nombre: "L", atributo: talla, stock: 1}
+
+  - slug: polo-calvin-klein-negro-corto-dama
+    nombre: Polo corto Calvin Klein negro
+    marca: calvin-klein
+    categoria: polos
+    publico: mujer
+    descripcion: "Polo corto y holgado para dama, negro, con el nombre de la marca en gris. Talla M."
+    orden: 130
+    precio_venta_pen: 110
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-PCN-01, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: polo-calvin-klein-blanco-franjas-negras
+    nombre: Polo Calvin Klein blanco con franjas negras
+    marca: calvin-klein
+    categoria: polos
+    publico: unisex
+    descripcion: "Polo blanco de manga corta con el nombre de la marca sobre franjas negras. Tallas S y M."
+    orden: 131
+    precio_venta_pen: 120
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-PFN-01, nombre: "S", atributo: talla, stock: 1}
+      - {sku: CK-PFN-02, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: polo-calvin-klein-blanco-universitario
+    nombre: Polo Calvin Klein blanco estilo universitario
+    marca: calvin-klein
+    categoria: polos
+    publico: unisex
+    descripcion: "Polo blanco de manga corta con letras estilo universitario en azul oscuro. Talla M."
+    orden: 132
+    precio_venta_pen: 120
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-PUN-01, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: polo-calvin-klein-blanco-ciudad
+    nombre: Polo Calvin Klein blanco con estampado de ciudad
+    marca: calvin-klein
+    categoria: polos
+    publico: unisex
+    descripcion: "Polo blanco de manga corta con un estampado de ciudad y el nombre de la marca. Tallas S y M."
+    orden: 133
+    precio_venta_pen: 120
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-PCI-01, nombre: "S", atributo: talla, stock: 1}
+      - {sku: CK-PCI-02, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: polo-calvin-klein-jeans-blanco-cursiva
+    nombre: Polo Calvin Klein Jeans blanco con letra cursiva
+    marca: calvin-klein
+    categoria: polos
+    publico: unisex
+    descripcion: "Polo blanco de manga corta con «calvin klein jeans» en letra cursiva. Talla M."
+    orden: 134
+    precio_venta_pen: 120
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-PCU-01, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: polo-calvin-klein-carbon-monograma
+    nombre: Polo Calvin Klein gris oscuro con monograma
+    marca: calvin-klein
+    categoria: polos
+    publico: hombre
+    descripcion: "Polo para caballero, gris oscuro, con el monograma CK en gris claro. Talla M."
+    orden: 135
+    precio_venta_pen: 120
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-PGM-01, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: polo-calvin-klein-carbon-letras
+    nombre: Polo Calvin Klein gris oscuro con letras bordadas
+    marca: calvin-klein
+    categoria: polos
+    publico: hombre
+    descripcion: "Polo para caballero, gris oscuro, con el nombre de la marca en letras con contorno blanco. Talla M."
+    orden: 136
+    precio_venta_pen: 120
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-PGL-01, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: polo-calvin-klein-jeans-negro-monograma
+    nombre: Polo Calvin Klein Jeans negro con monograma
+    marca: calvin-klein
+    categoria: polos
+    publico: mujer
+    descripcion: "Polo negro para dama con el monograma CK en color crema. Tallas XS y M."
+    orden: 137
+    precio_venta_pen: 90
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-PJN-01, nombre: "XS", atributo: talla, stock: 1}
+      - {sku: CK-PJN-02, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: polo-calvin-klein-jeans-blanco-new-york
+    nombre: Polo Calvin Klein Jeans blanco New York
+    marca: calvin-klein
+    categoria: polos
+    publico: mujer
+    descripcion: "Polo blanco de corte ceñido para dama, con estampado morado New York. Tallas S y M."
+    orden: 138
+    precio_venta_pen: 90
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-PNY-01, nombre: "S", atributo: talla, stock: 1}
+      - {sku: CK-PNY-02, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: polo-calvin-klein-jeans-gris-monograma
+    nombre: Polo Calvin Klein Jeans gris con monograma azul
+    marca: calvin-klein
+    categoria: polos
+    publico: mujer
+    descripcion: "Polo gris jaspeado para dama con el monograma CK en azul. Talla S."
+    orden: 139
+    precio_venta_pen: 90
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-PJG-01, nombre: "S", atributo: talla, stock: 1}
+
+  - slug: polo-calvin-klein-jeans-azul-monograma
+    nombre: Polo Calvin Klein Jeans azul con monograma
+    marca: calvin-klein
+    categoria: polos
+    publico: mujer
+    descripcion: "Polo azul añil para dama con el monograma CK en celeste. Talla S."
+    orden: 140
+    precio_venta_pen: 90
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-PJA-01, nombre: "S", atributo: talla, stock: 1}
+
+  - slug: top-calvin-klein-blanco-ribete-negro
+    nombre: Top Calvin Klein blanco con ribete negro
+    marca: calvin-klein
+    categoria: polos
+    publico: mujer
+    descripcion: "Top de tirantes blanco con ribete negro y logo CK en el pecho. Talla M."
+    orden: 141
+    precio_venta_pen: 90
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-TOP-01, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: polo-calvin-klein-jeans-blanco-logos
+    nombre: Polo Calvin Klein Jeans blanco con logos
+    marca: calvin-klein
+    categoria: polos
+    publico: mujer
+    descripcion: "Polo blanco de corte ceñido para dama, con logos CK en toda la prenda. Talla M."
+    orden: 142
+    precio_venta_pen: 90
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-PJL-01, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: polo-calvin-klein-jeans-blanco-monograma-negro
+    nombre: Polo Calvin Klein Jeans blanco con monograma negro
+    marca: calvin-klein
+    categoria: polos
+    publico: hombre
+    descripcion: "Polo blanco para caballero con el monograma CK en gris y negro. Tallas S y M."
+    orden: 143
+    precio_venta_pen: 99
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-PJB-01, nombre: "S", atributo: talla, stock: 1}
+      - {sku: CK-PJB-02, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: pack-3-bikinis-calvin-klein
+    nombre: Pack de 3 calzones bikini Calvin Klein
+    marca: calvin-klein
+    categoria: ropa-interior
+    publico: mujer
+    descripcion: "Pack de 3 calzones tipo bikini de algodón acanalado en negro, gris y verde. Talla M."
+    orden: 144
+    precio_venta_pen: 100
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-BK3-01, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: pack-5-tangas-steve-madden-platanos
+    nombre: Pack de 5 tangas Steve Madden surtidas
+    marca: steve-madden
+    categoria: ropa-interior
+    publico: mujer
+    descripcion: "Pack de 5 tangas de microfibra suave en colores surtidos y estampado de plátanos. Talla S."
+    orden: 145
+    precio_venta_pen: 100
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: SM-PT5-01, nombre: "S", atributo: talla, stock: 1}
+
+  - slug: zapatillas-guess-camel-borrego
+    nombre: Zapatillas Guess camel con borrego
+    marca: guess
+    categoria: calzado
+    publico: mujer
+    descripcion: "Zapatillas camel para dama con forro de borrego y plataforma blanca. Talla 5."
+    orden: 146
+    precio_venta_pen: 150
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: GU-ZCB-01, nombre: "5", atributo: talla, stock: 1}
+
+  - slug: zapatillas-guess-negras-franja-blanca
+    nombre: Zapatillas Guess negras con franja blanca
+    marca: guess
+    categoria: calzado
+    publico: mujer
+    descripcion: "Zapatillas negras con franja blanca, detalles dorados y plataforma. Talla 6.5."
+    orden: 147
+    precio_venta_pen: 200
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: GU-ZNB-01, nombre: "6.5", atributo: talla, stock: 1}
+
+  - slug: alpargatas-guess-negras
+    nombre: Alpargatas Guess negras
+    marca: guess
+    categoria: calzado
+    publico: mujer
+    descripcion: "Alpargatas negras destalonadas con hebilla y suela de yute. Talla 7.5."
+    orden: 148
+    precio_venta_pen: 130
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: GU-ALP-01, nombre: "7.5", atributo: talla, stock: 1}
+
+  - slug: cartera-tote-tommy-hilfiger-monograma-negro
+    nombre: Cartera tote Tommy Hilfiger monograma negro y blanco
+    marca: tommy-hilfiger
+    categoria: bolsos
+    publico: mujer
+    descripcion: "Cartera tote con monograma TH en negro y blanco, asas negras y cierre."
+    orden: 149
+    precio_venta_pen: 210
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: TH-CTN-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: cartera-tote-tommy-hilfiger-camel
+    nombre: Cartera tote Tommy Hilfiger camel con franja azul
+    marca: tommy-hilfiger
+    categoria: bolsos
+    publico: mujer
+    descripcion: "Cartera tote color camel con franja central azul marino y logo TH dorado."
+    orden: 150
+    precio_venta_pen: 210
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: TH-CTC-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: cartera-tote-guess-monograma-marron
+    nombre: Cartera tote Guess monograma marrón
+    marca: guess
+    categoria: bolsos
+    publico: mujer
+    descripcion: "Cartera tote con monograma Guess, asas marrones y bolsillo delantero."
+    orden: 151
+    precio_venta_pen: 210
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: GU-CTM-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: mochila-tommy-hilfiger-azul-marino
+    nombre: Mochila Tommy Hilfiger monograma azul marino
+    marca: tommy-hilfiger
+    categoria: mochilas
+    publico: mujer
+    descripcion: "Mochila con monograma TH en azul marino y blanco, con bolsillo delantero."
+    orden: 152
+    precio_venta_pen: 210
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: TH-MAM-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: mochila-tommy-hilfiger-beige
+    nombre: Mochila Tommy Hilfiger monograma beige
+    marca: tommy-hilfiger
+    categoria: mochilas
+    publico: mujer
+    descripcion: "Mochila con monograma TH beige, detalles camel y bolsillo delantero."
+    orden: 153
+    precio_venta_pen: 210
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: TH-MBE-01, nombre: "Única", atributo: unico, stock: 1}
+
+  - slug: jogger-calvin-klein-negro
+    nombre: Jogger Calvin Klein negro
+    marca: calvin-klein
+    categoria: pantalones
+    publico: mujer
+    descripcion: "Pantalón jogger negro para dama con el logo CK. Talla S."
+    orden: 154
+    precio_venta_pen: 140
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-JNE-01, nombre: "S", atributo: talla, stock: 1}
+
+  - slug: jogger-calvin-klein-gris
+    nombre: Jogger Calvin Klein gris
+    marca: calvin-klein
+    categoria: pantalones
+    publico: mujer
+    descripcion: "Pantalón jogger gris para dama con el logo CK. Talla M."
+    orden: 155
+    precio_venta_pen: 140
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-JGR-01, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: pantalon-pijama-calvin-klein-gris
+    nombre: Pantalón de pijama Calvin Klein gris
+    marca: calvin-klein
+    categoria: pantalones
+    publico: mujer
+    descripcion: "Pantalón de pijama gris de pierna ancha con la marca en la pretina. Talla S, queda también a una M."
+    orden: 156
+    precio_venta_pen: 160
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-PPG-01, nombre: "S", atributo: talla, stock: 1}
+
+  - slug: sandalias-calvin-klein-jeans-rosa
+    nombre: Sandalias Calvin Klein Jeans rosadas
+    marca: calvin-klein
+    categoria: calzado
+    publico: mujer
+    descripcion: "Sandalias planas de tiras en tono coral rosado con logo metálico. Talla 39 (9)."
+    orden: 157
+    precio_venta_pen: 130
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-SRO-01, nombre: "39 (9)", atributo: talla, stock: 1}
+
+  - slug: vestido-calvin-klein-jeans-negro
+    nombre: Vestido Calvin Klein Jeans negro acanalado
+    marca: calvin-klein
+    categoria: vestidos
+    publico: mujer
+    descripcion: "Vestido negro acanalado de manga corta con logo CK en el pecho. Tallas S y M."
+    orden: 158
+    precio_venta_pen: 150
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-VNE-01, nombre: "S", atributo: talla, stock: 1}
+      - {sku: CK-VNE-02, nombre: "M", atributo: talla, stock: 1}
+
+  - slug: vestido-calvin-klein-jeans-crema
+    nombre: Vestido Calvin Klein Jeans crema sin mangas
+    marca: calvin-klein
+    categoria: vestidos
+    publico: mujer
+    descripcion: "Vestido color crema sin mangas con el nombre de la marca en el pecho. Talla M."
+    orden: 159
+    precio_venta_pen: 140
+    notas_internas: "Foto y datos del nombre del archivo que pasó Jason (21 dic 2026)."
+    estado: publicado
+    variantes:
+      - {sku: CK-VCR-01, nombre: "M", atributo: talla, stock: 1}
