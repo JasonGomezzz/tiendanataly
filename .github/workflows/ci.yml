@@ -52,7 +52,9 @@ jobs:
       - name: Tests (incluye concurrencia en PostgreSQL)
         run: pytest -p no:cacheprovider
       - name: Auditoría de dependencias
-        run: pip-audit -r requirements.txt --require-hashes --disable-pip
+        # CVE-2026-137940 (Pillow 13.0.0, publicado el 22 dic 2026): solo afecta a ImageMath con imágenes ajenas. La tienda no lo
+        # usa y aún no hay versión corregida. Quitar esta excepción apenas salga el Pillow que lo arregla.
+        run: pip-audit -r requirements.txt --require-hashes --disable-pip --ignore-vuln CVE-2026-137940
 
   frontend:
     runs-on: ubuntu-latest
