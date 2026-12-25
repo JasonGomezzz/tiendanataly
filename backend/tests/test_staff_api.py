@@ -243,6 +243,29 @@ def test_ajustes_de_tienda_solo_administradora(as_admin):
     assert r.status_code == 200 and StoreSettings.load().minutos_reserva == 20
 
 
+@pytest.mark.parametrize(
+    "escrito,guardado",
+    [
+        ("natys.import", "natys.import"),
+        (" @natys.import ", "natys.import"),
+        ("https://www.instagram.com/natys.import/?igsh=abc123==", "natys.import"),
+        ("instagram.com/natys.import", "natys.import"),
+        ("", ""),
+    ],
+)
+def test_instagram_acepta_el_usuario_o_el_enlace_del_perfil(as_admin, api, escrito, guardado):
+    r = as_admin.patch(f"{A}/store-settings/", {"instagram": escrito}, format="json")
+    assert r.status_code == 200 and r.json()["instagram"] == guardado
+    assert api.get("/api/v1/store-settings/public/").json()["instagram"] == guardado
+
+
+@pytest.mark.parametrize("escrito", ["naty import", "https://www.instagram.com/p/ABC123/", "https://otra-web.com/natys", "javascript:alert(1)"])
+def test_instagram_rechaza_lo_que_no_es_un_perfil(as_admin, escrito):
+    r = as_admin.patch(f"{A}/store-settings/", {"instagram": escrito}, format="json")
+    assert r.status_code == 400 and "instagram" in r.json()
+    assert StoreSettings.load().instagram == ""
+
+
 # --- Pedidos y pagos -------------------------------------------------------------
 
 def test_tablero_de_pedidos_filtra_por_estado_y_busca(as_admin):

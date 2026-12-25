@@ -1,9 +1,21 @@
+import re
 from decimal import Decimal
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+
+
+def usuario_instagram(valor):
+    """Deja solo el usuario aunque peguen «@usuario» o el enlace del perfil. Vacío = sin Instagram."""
+    valor = (valor or "").strip()
+    enlace = re.fullmatch(r"(?:https?://)?(?:www\.|m\.)?instagram\.com/([^/?#]+)/?(?:[?#].*)?", valor, re.IGNORECASE)
+    usuario = (enlace[1] if enlace else valor).removeprefix("@")
+    if usuario and not re.fullmatch(r"[A-Za-z0-9._]{1,30}", usuario):
+        raise ValidationError("Escribe solo el usuario de Instagram o pega el enlace del perfil.")
+    return usuario
 
 
 class StoreSettings(models.Model):
@@ -11,6 +23,10 @@ class StoreSettings(models.Model):
 
     nombre_tienda = models.CharField(max_length=120, default="Naty’s")
     whatsapp = models.CharField("WhatsApp para pedidos", max_length=20, blank=True, help_text="Con código de país, sin +. Ej: 51999999999")
+    instagram = models.CharField(
+        max_length=200, blank=True, default="",
+        help_text="El usuario o el enlace del perfil. Sale en el pie de la tienda; vacío = no se muestra.",
+    )
     aviso_legal = models.CharField(
         max_length=255,
         default="Tienda independiente de importación. No estamos afiliados a las marcas que vendemos.",
@@ -75,6 +91,12 @@ class StoreSettings(models.Model):
 
     def __str__(self):
         return self.nombre_tienda
+
+    def clean(self):
+        try:
+            self.instagram = usuario_instagram(self.instagram)
+        except ValidationError as e:
+            raise ValidationError({"instagram": e.messages}) from e
 
     def save(self, *args, **kwargs):
         self.pk = 1

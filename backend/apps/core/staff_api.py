@@ -23,7 +23,7 @@ from rest_framework.views import APIView
 
 from apps.catalog.models import Brand, Category, Collection, Product, ProductImage, ProductVariant
 from apps.core.audit import log_action
-from apps.core.models import AuditLog, ExchangeRate, StoreSettings
+from apps.core.models import AuditLog, ExchangeRate, StoreSettings, usuario_instagram
 from apps.core.roles import ADMINISTRADORA, STAFF
 from apps.core.validators import validate_image_file
 from apps.inventory import services as stock
@@ -483,6 +483,9 @@ class StoreSettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = StoreSettings
         exclude = ("id",)
+
+    def validate_instagram(self, value):
+        return usuario_instagram(value)
 
 
 class StoreSettingsView(StaffView):
