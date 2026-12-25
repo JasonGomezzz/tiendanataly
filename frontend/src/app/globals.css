@@ -38,3 +38,10 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Tailwind 4 quitó el cursor de mano por defecto en los botones (lo traía la v3). Se restituye aquí
+   en vez de agregar "cursor-pointer" a cada botón uno por uno. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
