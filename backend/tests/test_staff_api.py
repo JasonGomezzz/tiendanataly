@@ -152,6 +152,54 @@ def test_subir_fotos_valida_el_tipo_real(as_admin, settings, tmp_path):
     assert as_admin.delete(f"{A}/products/{product.pk}/images/?imagen={image_id}").status_code == 204
 
 
+def test_la_administradora_recibe_los_permisos_de_fotos_y_variantes(as_admin):
+    permisos = as_admin.get(f"{A}/me/").json()["permisos"]
+    for p in ("catalog.add_productimage", "catalog.change_productimage", "catalog.delete_productimage", "catalog.add_productvariant", "catalog.change_productvariant"):
+        assert permisos[p] is True, p
+
+
+def test_el_panel_no_consulta_permisos_que_la_api_no_manda():
+    import re
+    from pathlib import Path
+
+    from django.conf import settings
+
+    from apps.core.staff_api import PANEL_PERMISSIONS
+
+    src = Path(settings.BASE_DIR).parent / "frontend" / "src"
+    if not src.exists():
+        pytest.skip("El código de la tienda no está en este contenedor")
+    usados = {p for f in src.rglob("*.tsx") for p in re.findall(r'(?:can\(|perm: )"([a-z_]+\.[a-z_]+)"', f.read_text())}
+    assert usados and usados <= set(PANEL_PERMISSIONS)
+
+
+def test_elegir_la_foto_principal_y_no_repetir_el_orden(as_admin, settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+    product, _ = make_product(slug="lentes")
+    url = f"{A}/products/{product.pk}/images/"
+    frente, lado, marca = [i["id"] for i in as_admin.post(url, {"imagen": [png("a.png"), png("b.png"), png("c.png")]}, format="multipart").json()]
+
+    def orden():
+        return list(ProductImage.objects.filter(producto=product).values_list("id", flat=True))
+
+    assert [i["id"] for i in as_admin.patch(f"{url}?imagen={marca}", {}, format="json").json()] == [marca, frente, lado]
+    # Al borrar una y subir otra, la nueva va al final y ninguna queda con el orden repetido.
+    as_admin.delete(f"{url}?imagen={marca}")
+    nueva = as_admin.post(url, {"imagen": png("d.png")}, format="multipart").json()[0]["id"]
+    assert orden() == [frente, lado, nueva]
+    assert ProductImage.objects.filter(producto=product).values("orden").distinct().count() == 3
+    otro, _ = make_product(slug="otro")
+    assert as_admin.patch(f"{A}/products/{otro.pk}/images/?imagen={frente}", {}, format="json").status_code == 404
+
+
+def test_si_una_foto_no_sirve_no_se_guarda_ninguna(as_admin, settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+    product, _ = make_product(slug="fotos-mixtas")
+    fake = SimpleUploadedFile("virus.jpg", b"MZ no soy imagen", content_type="image/jpeg")
+    r = as_admin.post(f"{A}/products/{product.pk}/images/", {"imagen": [png("a.png"), fake]}, format="multipart")
+    assert r.status_code == 400 and not ProductImage.objects.filter(producto=product).exists()
+
+
 def test_ajuste_de_stock_exige_motivo_y_respeta_lo_reservado(as_admin):
     _, (v,) = make_product(stock_units=2)
     url = f"{A}/variants/{v.pk}/adjust-stock/"

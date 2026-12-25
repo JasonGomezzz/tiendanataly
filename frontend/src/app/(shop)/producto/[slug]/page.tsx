@@ -6,7 +6,7 @@ import { Gallery } from "@/components/Gallery";
 import { ProductBuy } from "@/components/ProductBuy";
 import { WhatsAppTopic } from "@/components/WhatsAppFloat";
 import { Accordion, PayBadges, ProductCard, StockBadge, offerText } from "@/components/ui";
-import { getProduct, getProducts, getRelated, getStore, isPublishedProduct } from "@/lib/api";
+import { getAllProducts, getProduct, getRelated, getStore, isPublishedProduct } from "@/lib/api";
 import { absolute, money } from "@/lib/format";
 import { RETURN_POLICY_ID } from "@/lib/seo";
 import { marcaVisible } from "@/lib/types";
@@ -21,7 +21,7 @@ const HYGIENE_CATEGORIES = new Set(["ropa-interior", "ropa-de-bano"]);
 
 // Los productos existentes se generan al compilar; los nuevos, bajo demanda (ISR) y se regeneran al editar.
 export async function generateStaticParams() {
-  const data = await getProducts({ page_size: "200" });
+  const data = await getAllProducts();
   return (data?.results ?? []).map((p) => ({ slug: p.slug }));
 }
 
@@ -81,7 +81,7 @@ export default async function ProductPage({ params }: Params) {
       <div className="grid gap-8 lg:grid-cols-[1.45fr_1fr] lg:gap-12">
         <Gallery images={product.imagenes} name={product.nombre} />
 
-        <div className="lg:sticky lg:top-6 lg:self-start">
+        <div>
           <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-rose-text">
             {product.agotado ? "Agotado" : product.ultimas_unidades ? "Últimas unidades" : preorder ? "Por encargo" : "Nueva llegada"}
           </p>

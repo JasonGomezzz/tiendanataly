@@ -59,6 +59,24 @@ export const getProducts = (params: ProductParams = {}) =>
   get<Paginated<ProductCard>>(productsPath(params), { tags: ["catalog"], revalidate: 120 });
 
 /**
+ * El listado entero, página por página. La API entrega 24 productos si no se pide más y nunca más de 200 de una vez:
+ * sin esto, la tienda se quedaba en los primeros 24 y el resto no se podía ver. Si falla una página, devuelve null
+ * (mejor nada que un catálogo a medias que parece completo).
+ */
+async function everyPage(params: ProductParams, read: (params: ProductParams) => ReturnType<typeof getProducts>) {
+  const results: ProductCard[] = [];
+  for (let page = 1; ; page++) {
+    const list = await read({ ...params, page_size: "200", page: page > 1 ? String(page) : undefined });
+    if (!list) return null;
+    results.push(...list.results);
+    if (!list.next) return { ...list, next: null, results };
+  }
+}
+
+export const getAllProducts = (params: ProductParams = {}) => everyPage(params, getProducts);
+export const getAllProductsForVisitor = (params: ProductParams) => everyPage(params, getProductsForVisitor);
+
+/**
  * Listado con la búsqueda o los filtros que eligió la visitante (q, categoría, marca, precio, disponibilidad, orden).
  * Sin caché y con su IP: cada combinación es casi única, así que el caché no ayuda, y por el cupo compartido del
  * servidor (THROTTLE_SSR) cualquiera podría agotarlo con búsquedas al azar y dejar la tienda vacía para todas.
@@ -75,12 +93,12 @@ const PRODUCT_SLUG = /^[-a-zA-Z0-9_]{1,160}$/;
  * responde 404 sin consultar a Django: Django no guarda en caché sus 404, y cada una gastaría el cupo del servidor
  * (THROTTLE_SSR). Un producto recién publicado: al guardarlo, Django pide la revalidación (REVALIDATE_SECRET) y el
  * listado se renueva al momento; si esa llamada falla, a lo más en 2 minutos (el revalidate del listado).
- * Sin listado (Django no respondió) o con el listado incompleto (más de 200 productos) se pregunta a Django, como antes.
+ * Sin listado (Django no respondió) se pregunta a Django, como antes.
  */
 export async function isPublishedProduct(slug: string): Promise<boolean> {
   if (!PRODUCT_SLUG.test(slug)) return false;
-  const list = await getProducts({ page_size: "200" });
-  if (!list || list.count > list.results.length) return true;
+  const list = await getAllProducts();
+  if (!list) return true;
   return list.results.some((p) => p.slug === slug);
 }
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ProductCard } from "@/components/ui";
-import { getCategories, getProducts, getStore } from "@/lib/api";
+import { getAllProducts, getCategories, getProducts, getStore } from "@/lib/api";
 import { btnOutline } from "@/components/ui";
 import { SITE, whatsappLink } from "@/lib/format";
 import { returnPolicy } from "@/lib/seo";
@@ -22,7 +22,7 @@ const jsonLd = {
 
 export default async function Home() {
   const [all, last, categories, store] = await Promise.all([
-    getProducts({ ordering: "orden", page_size: "60" }),
+    getAllProducts({ ordering: "orden" }),
     getProducts({ ultimas: "true" }),
     getCategories(),
     getStore(),
